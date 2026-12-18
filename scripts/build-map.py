@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Render the Bostanlı neighbourhood map as a themeable SVG.
 
-Data: OpenStreetMap contributors, ODbL. Fetch once (do not hammer the API):
-  curl -A 'site-map-build/1.0' -o /tmp/osm.xml \
-    'https://api.openstreetmap.org/api/0.6/map?bbox=27.0950,38.4485,27.1100,38.4595'
-Then: python3 scripts/build-map.py /tmp/osm.xml
+Data: OpenStreetMap contributors, ODbL.
+  npm run map                 fetches the bounding box once from the OSM API (one request)
+  npm run map -- /path/x.osm  uses a file you already have
 Output: src/assets/map/bostanli.svg (classes only, colours come from CSS).
+Only redraw when the neighbourhood changes; don't hammer the API.
 """
-import math, sys, xml.etree.ElementTree as ET
+import math, sys, tempfile, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
+
+BBOX = '27.0950,38.4485,27.1100,38.4595'  # w,s,e,n; a little wider than VIEW so roads run off the edge
 
 SHOP = (38.454437, 27.102812)            # plus code 8GC9F433+Q4
 VIEW = dict(s=38.4500, n=38.4578, w=27.0950, e=27.1082)
@@ -135,5 +137,12 @@ def main(src):
     OUT.write_text('\n'.join(svg))
     print(f'{OUT.name}: {W}x{H}, {OUT.stat().st_size/1024:.0f} KB, buildings {len(groups["bldg"])}, roads {len(groups["major"])+len(groups["minor"])}, labels {len(texts)}')
 
+def fetch():
+    url = f'https://api.openstreetmap.org/api/0.6/map?bbox={BBOX}'
+    req = urllib.request.Request(url, headers={'User-Agent': 'static-site-map-build/1.0'})
+    dst = Path(tempfile.gettempdir()) / 'bostanli.osm'
+    with urllib.request.urlopen(req, timeout=60) as r: dst.write_bytes(r.read())
+    return dst
+
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1] if len(sys.argv) > 1 else fetch())

@@ -73,8 +73,8 @@ Every swatch is named after the thing it was sampled from.
 | Spec lines | **IBM Plex Mono** 400 / 500 | The voice of measurements, prices, hours and labels: `TEL .010–.046 · 12. PERDE 1,6 mm`. |
 
 - All three are SIL Open Font License and **self-hosted**: no request ever goes to Google Fonts.
-- `scripts/build-fonts.py` subsets each into a Latin file plus a tiny Turkish file holding only Ğ ğ İ Ş ş ₺.
-  - The whole set is 256 KB across 12 files.
+- `scripts/build-fonts.py` subsets Fraunces and Instrument Sans into a Latin file plus a tiny Turkish file holding only Ğ ğ İ Ş ş ₺. IBM Plex Mono ships unmodified, because IBM reserves the name "Plex" and the OFL counts a subset as a modified version.
+  - The whole set is 292 KB across 12 files.
   - Fraunces' Turkish file went from 103 KB to 11 KB.
   - Instrument Sans has no ₺ glyph, so prices are set in mono or serif.
 - `font-variant-ligatures: no-common-ligatures` is on site-wide, because the `fi` ligature swallows the dot that tells *i* from *ı*.

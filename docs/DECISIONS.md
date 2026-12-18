@@ -1,0 +1,107 @@
+# Decisions
+
+Each entry is a **default** chosen while building, with the reason and the alternative. None is a rule. Change any of them, and if the change touches code, the "to change" line says where.
+
+---
+
+### D1 · Brand architecture and primary domain
+**Default:** the house is **Luthier · Coffee & Workshop**, as printed on the cups. **Gitarabak** is the workshop line. The primary domain is **`luthier.coffee`**, and `gitarabak.com` redirects to `/atolye` once it's recovered.
+**Why:**
+- The owners already unified the place under "Luthier" on the cups and the box.
+- `luthier.coffee` is unregistered and costs $37.20/yr at Cloudflare.
+- `gitarabak.com` sits in an unknown GoDaddy and Cloudflare account, and launch shouldn't wait on recovering it.
+
+**Alternative** (the domains research lane's pick): `gitarabak.com` as primary, with mail on it.
+- For: it's older, it's a `.com`, and it may read more credibly to guitar brands.
+- Against: it under-sells the café, and it can't be used until recovered.
+
+**To change:**
+1. `site` in `astro.config.mjs` and `url` in `src/data/site.ts`.
+2. The emails in `site.ts` and `wrangler.jsonc`.
+3. The domain in `ops/mta-sts/wrangler.jsonc`.
+4. `public/.well-known/security.txt`.
+5. Re-run `npm run og`.
+
+### D2 · Register: *sen* for customers, *siz* for brands and legal text
+**Why:** it's how a neighbourhood café and workshop talk to people, and how a business writes to another business.
+**Alternative:** *siz* everywhere, safer but colder.
+**To change:** the page copy, plus the `L` dictionary in `ContactForm.astro`.
+
+### D3 · No third-party scripts, including no Turnstile
+**Default:** a honeypot plus a minimum fill time on the form; no CAPTCHA.
+**Why:**
+- It keeps the CSP at `'self'`.
+- Turnstile reads browser characteristics, which goes against the privacy brief.
+
+**If spam arrives:** a Cloudflare rate-limiting rule on `/api/form` first, Turnstile second.
+
+### D4 · No analytics, no cookies
+**Why:** a privacy-first brief, no consent banner needed, and nothing to disclose.
+**Alternative:** Cloudflare Web Analytics.
+- It's cookieless, free, takes minutes to set up, and can exclude EU visitors.
+- KVKK's cookie guide doesn't cover beacons, so a lawyer should confirm the wording first.
+- Don't "add site" in Web Analytics casually: it turns on automatic script injection.
+
+### D5 · Mail on Google Workspace Business Starter
+**Why:**
+- It's priced in TRY (₺71.20/user/month on an annual plan), the cheapest real mailbox found.
+- Brands mostly run Google or Microsoft, so deliverability is good once aligned.
+- Groups and aliases are free.
+- The Turkish UI suits the owners.
+
+**Alternative:** Proton Mail Essentials ($6.99/user/month). Swiss jurisdiction and zero-access storage, but no groups, about 4× the cost, and desktop clients need the Bridge app.
+
+**Not chosen:**
+- **Yandex 360:** dearer, controlled by a Russian company, and a lapsed balance makes it read-only.
+- **Free Gmail + Email Routing:** fails DMARC alignment.
+
+**Worth knowing:** any foreign mail host is a KVKK Art. 9 transfer (see [06](06-legal-checklist.md) A5).
+
+### D6 · Form mail from a subdomain (`bildirim.luthier.coffee`)
+**Why:** onboarding a domain to Cloudflare Email Service adds `p=reject` DMARC if the domain has none. On a subdomain, that can't interfere with Workspace mail on the apex.
+**To change:** `MAIL_FROM` and `allowed_sender_addresses` in `wrangler.jsonc`.
+
+### D7 · Wrangler now, `cf` later
+**Why:**
+- Cloudflare's `cf` CLI reached 1.0 on 08.12.2026, ten days ago. Astro's Cloudflare adapter v15, which requires it, is seven days old.
+- Cloudflare's own Workers Builds pages still describe Wrangler, and Wrangler gets 18 months of maintenance.
+- A static site with one small Worker needs none of the adapter's features.
+
+**When to switch:** once Workers Builds documents `cf`. `npx cf migrate --dry-run` shows the diff.
+
+### D8 · Static Astro with no adapter, plus a separate Worker for `/api/*`
+**Why:**
+- Every page is prerendered, and static asset requests are free and unlimited.
+- The Worker only runs for the form.
+
+**Alternative:** `@astrojs/cloudflare` with an on-demand API route. That puts all of it in one project, but makes the whole build depend on the newest tooling (D7).
+
+### D9 · Self-hosted, self-subset fonts instead of the Astro Fonts API
+**Why:**
+- Subsetting by hand (Fraunces and Instrument Sans only; Plex ships unmodified for licence reasons) cuts Fraunces' Turkish file from 103 KB to 11 KB, keeping only Ğ ğ İ Ş ş ₺.
+- Every axis stays available (`SOFT`, `WONK`, `opsz`).
+
+**Alternative:** the Fonts API (stable since Astro 6) with the Fontsource provider. It's simpler, but ships the full latin-ext range.
+
+### D10 · Our own map from OpenStreetMap instead of a Google Maps embed
+**Why:**
+- No cookies and no third-party requests.
+- It uses the site's palette, and it shows the ferry pier as the landmark.
+
+**Trade-off:** it doesn't update by itself. Redraw with `npm run map` if the streets change. Links to Google, Apple and Yandex Maps sit next to it for directions.
+
+### D11 · Prices hidden until confirmed
+**Why:** wrong prices online are worse than none. The café's chalkboard was unreadable in the photos, and a workshop price depends on the instrument.
+**To change:** add `fiyat:` to items in `menu.yaml`, or `baslangicFiyati:` to services.
+
+### D12 · Unconfirmed facts are marked, not guessed (`teyit`)
+**Why:** hours, services, the story and legal identity came from public listings and photos. The `teyit` list keeps every one of them visible until the owners confirm it.
+**To change:** delete a line from `teyit` in `site.ts` once it's confirmed.
+
+### D13 · Product checkout is a link, not a cart (for now)
+**Default:** product cards show "Mesajla sipariş" (WhatsApp) until a `satinAl` URL exists; then "Satın al".
+**Why:** zero fixed cost and no trackers on the site. It can grow into iyzico Link product links, and later a hosted shop ([05](05-commerce-roadmap.md)).
+
+### D14 · Two Google listings: claim and merge, keep both names visible
+**Default:** claim the unclaimed **Luthier** listing (Kahve dükkanı, Kadir Turunç Sk. No:37) as the main one. Fix the **Gitarabak** listing's wrong *Depo* category to a repair category, or ask Google to merge the two if they're judged duplicates ([08](08-local-presence.md)).
+**Why:** one place, two listings, and one of them filed as a warehouse.

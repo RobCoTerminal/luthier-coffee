@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Cut the Fontsource woff2 files down to what Turkish pages use.
 
+IBM Plex Mono is the exception: IBM's licence reserves the font name "Plex",
+and a subset is a Modified Version under the OFL, so Plex ships exactly as
+Fontsource distributes it (latin + latin-ext files, with their unicode-ranges).
+
 Fontsource ships each family as a 'latin' file plus a large 'latin-ext' file.
 Turkish needs only six code points from latin-ext (Ğ ğ İ Ş ş and ₺), so the
 ext file is subset to those and the latin file to printable Latin-1 plus
@@ -10,6 +14,7 @@ Run after changing font packages:  python3 scripts/build-fonts.py
 Needs: pip install fonttools brotli
 Output: src/assets/fonts/*.woff2 and src/styles/fonts.css (both committed).
 """
+import re, shutil
 from pathlib import Path
 from fontTools import subset
 
@@ -30,6 +35,15 @@ FACES = [
     ("IBM Plex Mono", "400", "normal", "@fontsource/ibm-plex-mono/files/ibm-plex-mono-{sub}-400-normal.woff2", "plex-mono-400"),
     ("IBM Plex Mono", "500", "normal", "@fontsource/ibm-plex-mono/files/ibm-plex-mono-{sub}-500-normal.woff2", "plex-mono-500"),
 ]
+COPY_ONLY = {"IBM Plex Mono"}  # Reserved Font Name: never modify, ship as distributed
+
+def fontsource_range(pkg, filename, weight):
+    """unicode-range of the @font-face in Fontsource's {weight}.css that points at filename."""
+    css = (NM / pkg / f"{weight}.css").read_text()
+    for block in css.split("@font-face")[1:]:
+        if filename in block:
+            return re.search(r"unicode-range:\s*([^;]+);", block).group(1).strip()
+    raise SystemExit(f"no unicode-range for {filename}")
 
 def parse_ranges(spec):
     cps = []
@@ -66,8 +80,14 @@ def main():
     for family, weight, style, pattern, stem in FACES:
         for sub, ranges, suffix in (("latin", LATIN, ""), ("latin-ext", TR_EXT, "-tr")):
             src = NM / pattern.format(sub=sub)
-            dst = OUT / f"{stem}{suffix}.woff2"
-            size = cut(src, dst, ranges)
+            if family in COPY_ONLY:
+                dst = OUT / src.name
+                shutil.copyfile(src, dst)
+                ranges = fontsource_range(pattern.split("/files/")[0], src.name, weight)
+                size = dst.stat().st_size
+            else:
+                dst = OUT / f"{stem}{suffix}.woff2"
+                size = cut(src, dst, ranges)
             total += size
             print(f"{dst.name:34s} {size/1024:6.1f} KB  (from {src.stat().st_size/1024:.1f} KB)")
             fmt = "woff2-variations" if " " in weight else "woff2"
