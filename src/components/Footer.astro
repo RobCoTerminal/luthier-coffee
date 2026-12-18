@@ -38,8 +38,8 @@ const year = 2026;
   .ftr { background: var(--mermer-2); color: var(--murekkep); --fg: var(--murekkep); --fg-2: var(--murekkep-2); --rule: var(--mermer-3); margin-top: auto; }
   .ftr__floor { height: 120px; }
   .ftr__floor :global(.terrazzo) { height: 100%; }
-  .ftr__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: var(--space-l); padding-block: var(--space-2xl) var(--space-xl); }
-  @media (max-width: 64rem) { .ftr__grid { grid-template-columns: 1fr 1fr; } }
+  .ftr__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-l); padding-block: var(--space-2xl) var(--space-xl); }
+  @media (max-width: 80rem) { .ftr__grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 36rem) { .ftr__grid { grid-template-columns: 1fr; } }
   .ftr__brand { display: grid; gap: var(--space-s); align-content: start; max-width: 26ch; }
   .ftr__contact ul { list-style: none; padding: 0; margin-top: 0.6em; display: grid; gap: 0.35em; }

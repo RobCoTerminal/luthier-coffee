@@ -115,9 +115,9 @@ export const isDev = import.meta.env.DEV;
 export const t = (key: string) => (isDev && key in teyit ? { 'data-teyit': key, title: teyit[key] } : {});
 
 export const dayNames = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-export const dayShort = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 
-/** Group hours into human ranges: "Pzt–Cum 10.00–17.00". */
+/** Group hours into human ranges: "Pazartesi–Cuma 10.00–17.00". Days are spelled out:
+ *  TDK lists no weekday abbreviations. */
 export function hoursRows(rows: readonly DayHours[]) {
   const order = [1, 2, 3, 4, 5, 6, 0];
   const out: { label: string; value: string }[] = [];
@@ -128,7 +128,7 @@ export function hoursRows(rows: readonly DayHours[]) {
     const v = byDay.get(order[i]) ?? 'Kapalı';
     let j = i;
     while (j + 1 < order.length && (byDay.get(order[j + 1]) ?? 'Kapalı') === v) j++;
-    const label = i === j ? dayShort[order[i]] : `${dayShort[order[i]]}–${dayShort[order[j]]}`;
+    const label = i === j ? dayNames[order[i]] : `${dayNames[order[i]]}–${dayNames[order[j]]}`;
     out.push({ label, value: v });
     i = j + 1;
   }

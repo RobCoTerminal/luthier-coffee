@@ -5,7 +5,7 @@ sira: 2
 kapsam:
   - Perde tesviyesi, taçlama ve parlatma
   - Taşan perde uçlarının düzeltilmesi
-  - Kısmi ya da tam perde değişimi
+  - Kısmi ya da tam perde değişimi (refret)
   - Sap düzlüğünün gergin tel altında kontrolü
 olcu: Sap düzlüğü jigde, tel gerginliği altında ölçülür
 ---

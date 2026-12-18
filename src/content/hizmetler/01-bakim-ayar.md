@@ -5,9 +5,9 @@ sira: 1
 kapsam:
   - Tel değişimi, gövde ve klavye temizliği
   - Klavye ve perde bakımı
-  - Sap ayarı (sap demiri)
+  - Sap ayarı (truss rod)
   - Tel yüksekliği (aksiyon) ayarı
-  - Entonasyon, yani oktav ayarı
+  - Entonasyon ayarı
   - Manyetik yüksekliği, pot ve jak kontrolü
 olcu: Aksiyon 12. perdede, milimetreyle · Entonasyon 12. perdede, akort cihazıyla
 ---
