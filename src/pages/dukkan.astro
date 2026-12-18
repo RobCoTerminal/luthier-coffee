@@ -7,7 +7,11 @@ import { site } from '~/data/site';
 import { fiyat } from '~/lib/tr';
 const urunler = (await getCollection('urunler', ({ data }) => !data.taslak)).sort((a, b) => a.data.sira - b.data.sira);
 const turAd: Record<string, string> = { kahve: 'Kahve', 'kayış': 'Kayış', giyim: 'Giyim', aksesuar: 'Aksesuar' };
-const acik = urunler.some((u) => u.data.durum === 'stokta' && u.data.satinAl);
+const acik = urunler.some((u) => u.data.durum === 'stokta');
+// Phase 0 of docs/05: no checkout yet → a plain wa.me link with the product
+// name prefilled. When a product gets a `satinAl` URL (e.g. an iyzico Link
+// product link), the button switches to "Satın al" by itself.
+const waSiparis = (ad: string) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Merhaba, “${ad}” için yazıyorum.`)}`;
 ---
 <Base title="Dükkân" description="Luthier dükkânı: tezgâhın çekirdekleri, atölyede yapılan deri gitar kayışları ve sade baskılı ürünler. Yakında.">
   <section class="wrap d-head">
@@ -27,7 +31,9 @@ const acik = urunler.some((u) => u.data.durum === 'stokta' && u.data.satinAl);
           <div class="urun__alt">
             <span class:list={['durum mono', `durum--${u.data.durum}`]}>{u.data.durum}</span>
             {u.data.fiyat && <span class="mono num">{fiyat(u.data.fiyat)}</span>}
-            {u.data.satinAl && u.data.durum === 'stokta' && <a class="btn" href={u.data.satinAl} rel="noopener">Satın al</a>}
+            {u.data.durum === 'stokta' && (u.data.satinAl
+              ? <a class="btn" href={u.data.satinAl} rel="noopener">Satın al</a>
+              : <a class="btn btn--ghost" href={waSiparis(u.data.ad)} rel="noopener">Mesajla sipariş</a>)}
           </div>
         </Etiket>
       ))}

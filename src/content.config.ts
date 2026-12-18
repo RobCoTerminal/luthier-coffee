@@ -47,6 +47,9 @@ const cekirdekler = defineCollection({
     satista: z.boolean().default(false),        // sold by the bag (later)
     fiyat: z.number().int().positive().optional(),
     gramaj: z.number().int().positive().optional(),
+    // Needed on the page before beans are sold online (TGK Etiketleme m.12, m.17; docs/06 B13):
+    kayitNo: z.string().optional(),            // roaster's / packer's food registration number
+    sorumlu: z.string().optional(),            // operator the bag is sold under, if not the roaster
     taslak: z.boolean().default(false),
   }),
 });
