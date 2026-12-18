@@ -11,7 +11,7 @@
 | Domain | **`luthier.coffee` is still unregistered.** `gitarabak.com` exists but sits in an unknown GoDaddy + Cloudflare account (runs to 23.11.2028) |
 | Mail | Nothing set up. `gitarabak.com` has a half-working Yandex MX and no SPF/DKIM/DMARC |
 | Docs | 01–08, DECISIONS, this file. [06](06-legal-checklist.md) now has a premises section (C): music licensing, guest Wi-Fi, workshop paperwork, municipal licence, trademarks |
-| Repo | Local git, `main`. GitHub repo to be created by the owner of the work, then pushed |
+| Repo | This GitHub repo (`luthier-coffee`, **public**), branch `main`, pushed 18.12.2026. Workers Builds can deploy straight from it ([03](03-domain-dns-email.md) step 3) |
 
 ## Next steps, in order
 
