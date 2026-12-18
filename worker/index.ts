@@ -61,7 +61,7 @@ async function handleForm(req: Request, env: Env): Promise<Response> {
   if (String(form.get('web') || '') !== '' || (started && Date.now() - started < MIN_FILL_MS)) {
     return wantsJson ? json({ ok: true }) : redirect('/tesekkurler'); // look successful, send nothing
   }
-  if (form.get('kvkk') !== 'evet') return fail('Aydınlatma metni onayı eksik');
+  if (form.get('kvkk') !== 'evet') return fail('Aydınlatma metnini okuduğunu işaretlemelisin'); // an acknowledgement, not consent (KVKK Kurul 2026/347)
 
   const konu = (['genel', 'atolye', 'isbirligi'].includes(String(form.get('konu'))) ? form.get('konu') : 'genel') as Konu;
   const data: Record<string, string> = {};

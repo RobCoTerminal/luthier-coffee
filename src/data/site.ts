@@ -80,9 +80,11 @@ export const site = {
   // — legal identity (fill in from the tax/trade registration) —
   legal: {
     unvan: '',            // e.g. "Ad Soyad – Gitarabak" (şahıs) or "… Ltd. Şti."
+    tur: '' as '' | 'esnaf' | 'tacir', // esnaf shows name + VKN, tacir shows unvan + MERSİS (6563 / ETHS Yön. m.5)
     vergiDairesi: '',
     vergiNo: '',
     mersis: '',
+    kep: '',              // required only once the site takes orders (docs/06)
     kvkkEposta: 'kvkk@luthier.coffee',
   },
 
@@ -105,6 +107,7 @@ export const teyit: Record<string, string> = {
   'hikaye': 'Hikâye metni taslaktır: kuruluş yılı, ustanın adı ve geçmişi teyit edilecek.',
   'legal.unvan': 'Veri sorumlusunun unvanı, vergi dairesi ve numarası (KVKK metni ve ileride e-ticaret künyesi için).',
   'foto.izin': 'Fotoğraflardaki kişilerden kullanım izni alınmalı.',
+  'kvkk.aktarim': 'Yurt dışı aktarım cümlesi: Cloudflare ve Google ile KVKK standart sözleşmesi imzalanıp 5 iş günü içinde Kurul’a bildirildi mi? Bir KVKK avukatına sorulmalı (docs/06).',
 };
 
 export const isDev = import.meta.env.DEV;

@@ -3,7 +3,21 @@ import Base from '~/layouts/Base.astro';
 import MapBlock from '~/components/MapBlock.astro';
 import Hours from '~/components/Hours.astro';
 import ContactForm from '~/components/ContactForm.astro';
-import { site, t } from '~/data/site';
+import { site, t, fullAddress, isDev } from '~/data/site';
+
+// Künye: who runs the site (6563 m.5). Only filled fields are shown; in dev the
+// empty ones appear outlined so they don't get forgotten (npm run teyit).
+const L = site.legal;
+const kunye = [
+  { k: 'İşletme', v: `${site.house.name} · ${site.lanes.atolye.name}` },
+  { k: L.tur === 'tacir' ? 'Ticaret unvanı' : 'Unvan', v: L.unvan },
+  { k: 'MERSİS no', v: L.tur === 'tacir' ? L.mersis : '' },
+  { k: 'Vergi dairesi / no', v: L.vergiDairesi && L.vergiNo ? `${L.vergiDairesi} · ${L.vergiNo}` : '' },
+  { k: 'KEP', v: L.kep },
+  { k: 'Adres', v: fullAddress() },
+  { k: 'Telefon', v: site.phone.display },
+  { k: 'E-posta', v: site.email.general },
+].filter((r) => r.v || (isDev && r.k !== 'KEP'));
 ---
 <Base title="İletişim" description="Luthier ve Gitarabak atölyesi: Bostanlı, Karşıyaka. Adres, çalışma saatleri, telefon, WhatsApp ve e-posta.">
   <section class="wrap i-head">
@@ -43,6 +57,15 @@ import { site, t } from '~/data/site';
       <ContactForm konu="genel" id="genel-form" />
     </div>
   </section>
+
+  <section class="wrap kunye" aria-labelledby="kunye-baslik">
+    <h2 id="kunye-baslik" class="eyebrow">Künye</h2>
+    <dl>
+      {kunye.map((r) => (
+        <div {...(r.v ? {} : t('legal.unvan'))}><dt>{r.k}</dt><dd>{r.v || '—'}</dd></div>
+      ))}
+    </dl>
+  </section>
 </Base>
 
 <style>
@@ -55,6 +78,10 @@ import { site, t } from '~/data/site';
   .kanallar dt { font-family: var(--font-mono); font-size: var(--step-n1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); padding-top: 0.3em; }
   .big { font-family: var(--font-display); font-size: var(--step-2); font-variation-settings: 'SOFT' 100; text-decoration: none; }
   .i-hours { display: grid; gap: var(--space-l); align-content: start; }
+  .kunye { padding-block: var(--space-xl) var(--space-2xl); }
+  .kunye dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-2xs) var(--space-l); margin-top: var(--space-s); font-size: var(--step-n1); color: var(--fg-2); }
+  .kunye dl > div { display: grid; grid-template-columns: 9rem 1fr; gap: var(--space-xs); padding-block: var(--space-3xs); border-top: 1px solid var(--rule); }
+  .kunye dt { font-family: var(--font-mono); letter-spacing: 0.04em; }
   .form-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--space-2xl); align-items: start; }
   @media (max-width: 56rem) { .form-grid { grid-template-columns: 1fr; } }
 </style>
