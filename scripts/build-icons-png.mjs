@@ -1,13 +1,16 @@
 // Rasterise public/favicon.svg into the PNG/ICO sizes browsers and phones ask for.
 import sharp from 'sharp';
 import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 const svg = await readFile(new URL('../public/favicon.svg', import.meta.url));
-for (const [name, size] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512], ['favicon-32.png', 32]]) {
-  await sharp(svg, { density: 600 }).resize(size, size).png({ compressionLevel: 9 }).toFile(new URL(`../public/${name}`, import.meta.url).pathname);
+const raster = (size) => sharp(svg, { density: 600 }).resize(size, size).png({ compressionLevel: 9 });
+for (const [name, size] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
+  await raster(size).toFile(fileURLToPath(new URL(`../public/${name}`, import.meta.url)));
   console.log(name, size);
 }
-// ICO with a single 32px PNG entry (valid for all current browsers).
-const png = await readFile(new URL('../public/favicon-32.png', import.meta.url));
+// ICO with a single 32px PNG entry (valid for all current browsers). The PNG
+// stays in memory, so no stray favicon-32.png ends up in public/.
+const png = await raster(32).toBuffer();
 const header = Buffer.alloc(22);
 header.writeUInt16LE(0, 0); header.writeUInt16LE(1, 2); header.writeUInt16LE(1, 4);
 header.writeUInt8(32, 6); header.writeUInt8(32, 7); header.writeUInt8(0, 8); header.writeUInt8(0, 9);

@@ -33,7 +33,7 @@ Every swatch is named after the thing it was sampled from.
 | `--adacayi-acik` | `#DCE5DF` | | café lane wash |
 | `--mese` / `-koyu` | `#C38A47` / `#7E5226` | oak butcher block | warm accents, text-safe oak |
 | `--hardal` | `#D8A83C` | mustard stool, the yellow box | primary button on charcoal |
-| `--kiremit` / `-koyu` | `#B9522B` / `#9C4220` | terracotta terrazzo chip | the pin, links, accent |
+| `--kiremit` / `-koyu` | `#B9522B` / `#9C4220` | terracotta terrazzo chip | the map pin, the closed-status dot; text accents (prices, FAQ markers, current page in the mobile menu, the e-mail signature link) |
 | `--lacivert` | `#25395B` | navy terrazzo chip | focus ring, the pier marker |
 | `--nane` | `#C3E2D5` | mint chairs | terrazzo chips, small highlights |
 
@@ -46,7 +46,7 @@ Every swatch is named after the thing it was sampled from.
 | `adacayi-koyu` on `mermer` | 6.53 | body text, buttons |
 | `adacayi-koyu` on `adacayi-acik` | 5.77 | body text |
 | `mese-koyu` on `mermer` | 5.92 | body text |
-| `kiremit-koyu` on `mermer` | 5.75 | links, body text |
+| `kiremit-koyu` on `mermer` | 5.75 | text accents, body text |
 | `kiremit` on `mermer` | 4.29 | **large text only**, graphics |
 | `lacivert` on `mermer` | 10.18 | everything |
 | `mermer` on `pano` | 11.20 | everything |
@@ -90,7 +90,7 @@ Each motif is a component. None is decoration for its own sake: each one is a re
 | **Etiket**: the paper tag a luthier ties to a headstock | `Etiket.astro` | The card shape used for services, offers and products, with a punched hole and clipped corners. The same object becomes the bag label and the hang tag (§7). |
 | **Six strings** | `Strings.astro` | A section divider whose line weights follow a real 10–46 set (.010 .013 .017 .026 .036 .046). The three wound strings carry a winding texture. |
 | **Fret rule** | `FretRule.astro` | Fret positions for a 648 mm (25.5″) scale, *L × (1 − 2^(−n/12))*, like a slotting template. |
-| **Terrazzo** | `Terrazzo.astro` | Seeded chips in navy, terracotta, mint and oak, as on the floor. The same seed always gives the same pattern. |
+| **Terrazzo** | `Terrazzo.astro` | Seeded chips in terracotta, mustard, navy, sage, oak, mint, ink and a pale blue (#6C8FB5), as on the floor; `tone="quiet"` uses four muted greys for placeholders. The same seed always gives the same pattern. |
 | **Fluting** | CSS on the café hero | The sage fluted bar front. |
 | **Spec line** | `.mono` / `.eyebrow` | Workshop measurements and café recipes written the same way. |
 
@@ -115,6 +115,7 @@ The contact form switches labels by topic for this reason.
 | Phone | **0532 620 10 80** |
 | Prices | **₺150** or **150 TL**. A suffix attaches to *TL*: *150 TL’den başlayan*. |
 | Dates | **18.12.2026** in tables, *18 Aralık 2026* in prose. |
+| Weekdays | Spelled out: **Pazartesi–Cuma**, **Cumartesi**. TDK lists no weekday abbreviations, so "Pzt" isn't a standard form. |
 | Apostrophe | ’ (U+2019), never '. |
 
 **Words.**
@@ -131,7 +132,7 @@ Where the English trade word is what players actually say, keep it: *Floyd Rose*
 
 Only real photographs of the room and the work. No stock images and no AI-made images.
 
-**What the site needs next.** Each slot is marked with a dev-only brief in `PhotoSlot.astro`:
+**What the site needs next.** `PhotoSlot.astro` draws a placeholder that shows its brief in dev builds; no page uses it yet. To mark a gap, put `<PhotoSlot brief="…" />` where the photo should go. The shots still needed:
 
 1. Storefront from across the street, daylight, door open.
 2. Hands on a guitar mid-setup: feeler gauge or straightedge on the neck.
@@ -156,7 +157,7 @@ Only real photographs of the room and the work. No stock images and no AI-made i
 | **Bean bag label** | An *etiket*, 70 × 110 mm: house name, then spec lines `KÖKEN · İŞLEM · KAVRUM · NOTLAR · KAVURMA TARİHİ`, then `luthier.coffee`. |
 | **Setup card** (goes back with every repaired guitar) | The same etiket on stiffer card: `TEL .010–.046 · SAP EĞİMİ 0,25 mm · 12. PERDE AKSİYON 1,6 / 1,8 mm · TARİH · USTA`. The coffee recipe card uses the same layout: `DOZ 18 g · ÇIKTI 36 g · SÜRE 28 sn`. |
 | **Strap hang tag** | An etiket with leather type, length and care line. |
-| **Email signature** | Plain text first: name, role, `Luthier · Coffee & Workshop`, address, phone, `luthier.coffee`. The HTML version is in `brand/email-signature.html`: one line of Fraunces-style serif (falls back to Georgia), no images, no tracking pixels. |
-| **Instagram** | Highlight covers in `pano` and `adacayi-acik` with mono labels (`MENÜ`, `ATÖLYE`, `SAAT`, `YOL`). Both bios link to `luthier.coffee`. |
+| **Email signature** | Plain text first: name, role, `Luthier · Coffee & Workshop`, address, phone, `luthier.coffee`. The HTML version is in `brand/email-signature.html`: the name and the LUTHIER line in Georgia (no web fonts), no images, no tracking pixels. |
+| **Instagram** | Highlight covers in `pano` and `adacayi-acik` with mono labels (`MENÜ`, `ATÖLYE`, `SAAT`, `YOL`). The café bio links to `luthier.coffee`, the workshop bio to `luthier.coffee/atolye` ([08](08-local-presence.md#instagram)). |
 | **Window vinyl** | The old decals read `@orecords_` and `@gitarabak`. Replace them with `LUTHIER · COFFEE & WORKSHOP`, the hours, and `luthier.coffee`. |
 | **Short links** for print | `luthier.coffee/menu`, `/randevu`, `/instagram`, `/gitarabak` (see `public/_redirects`). |

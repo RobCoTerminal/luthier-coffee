@@ -35,8 +35,8 @@ All domains live in **one Cloudflare account that the owners own**. The builder 
 
 ## 3. Decisions the owners need to make
 
-1. **Which name leads.** My default is `luthier.coffee`: it matches the cups, it's free to register, and it doesn't wait on recovering the `.com`. The research lane argued for `gitarabak.com`: it's older, it's a `.com`, and it reads more credibly to guitar brands. Both work. See D1.
-2. **Mail host.** My default is Google Workspace Business Starter, priced in TRY and the cheapest real mailbox. The runner-up is Proton Mail Essentials, which costs more but has Swiss jurisdiction and zero-access storage. See D5.
+1. **Which name leads.** My default is `luthier.coffee`: it matches the cups, it's still unregistered (about $37.20/yr), and it doesn't wait on recovering the `.com`. The research lane argued for `gitarabak.com`: it's older, it's a `.com`, and it reads more credibly to guitar brands. Both work. See D1.
+2. **Mail host.** My default is Google Workspace Business Starter: priced in TRY, groups and aliases included, and what most brands' own mail runs on. It isn't the cheapest. Zoho Mail Lite is US$1/user/month (about ₺51), and Proton Mail Essentials costs about 5× Google but has Swiss jurisdiction and zero-access storage. See D5.
 3. **How many seats.** One seat plus free aliases is enough to start. Add a second when the café lead needs their own login.
 4. **Registrant name** for every domain: the person or company that legally holds it. Use the business's correct legal name from the start, because changing it later starts a 60-day transfer lock.
 
@@ -44,7 +44,7 @@ All domains live in **one Cloudflare account that the owners own**. The builder 
 
 ## 4. Step by step
 
-The order matters: steps 1–6 get the site and mail live on the new domain without waiting on the `.com`. Steps 8–9 run in parallel and can take weeks.
+The order matters: steps 1–6 get the site and mail live on the new domain without waiting on the `.com`, and step 7 hardens mail right after. Steps 8–9 run in parallel and can take weeks.
 
 ### Step 1 · The Cloudflare account (owner, 20 min)
 
@@ -85,8 +85,9 @@ Cloudflare Registrar requires Cloudflare DNS, and it can't register `.tr` / `.co
    - Prices shown 18.12.2026; the checkout page has the final figure.
 2. Billing → Payment accounts → choose **Business** account type. Google then adds no KDV and the business self-assesses 20% (reverse charge) ([Google](https://knowledge.workspace.google.com/admin/billing/taxes-in-your-region?hl=en)). Whether that KDV is deductible depends on the tax regime, so ask the accountant.
 3. Verify the domain with the TXT record Google gives (`google-site-verification=…`).
-4. Add the mail records from the table in §5: MX, SPF, then generate DKIM (2048-bit) in Admin → Apps → Gmail → Authenticate email, add the TXT and press *Start authentication*, then DMARC at `p=none`.
+4. Add the mail records from the table in [Step 5](#step-5--dns-records-for-luthiercoffee): MX, SPF, then generate DKIM (2048-bit) in Admin → Apps → Gmail → Authenticate email, add the TXT and press *Start authentication*, then DMARC at `p=none`.
 5. Turn on **Cloudflare DMARC Management** for the zone (free, all plans). It creates the `rua` address and a dashboard of who sends as the domain.
+6. Admin → Security → Authentication → **2-Step Verification**: allow it, give each person a week, then set **Enforcement: On**. Each person registers a passkey or security key plus the Google Authenticator app, and prints their backup codes.
 
 **Address scheme** (ASCII only; [about 71% of mail servers](https://icann.org/ua-evaluations-en) can't take `ş`/`ğ`/`ı` in addresses):
 
@@ -129,7 +130,7 @@ The form Worker sends through Cloudflare's **Email Service** `send_email` bindin
    - Onboarding adds `p=reject` DMARC on whatever domain you onboard, if that domain has none. On a subdomain it can't touch the apex, where Workspace sends real mail ([docs](https://developers.cloudflare.com/email-service/configuration/domains/)).
 2. **Email Routing → Destination addresses**: add `merhaba@`, `atolye@`, `isbirligi@` and click the verification links that arrive in Workspace.
 3. In `wrangler.jsonc`, uncomment the `send_email` block. It already restricts the sender to `form@bildirim.luthier.coffee` and the recipients to those three. Push.
-4. Send one form of each kind from the live site and check that each lands in the right inbox, with *Reply* going to the visitor.
+4. Send one form of each kind from the live site and check that each lands in the right inbox, with *Reply* going to the visitor (when they entered an e-mail address).
 
 Don't turn on **Email Routing** (inbound) for the apex: it requires Cloudflare MX and would take mail away from Workspace.
 
@@ -144,7 +145,7 @@ The form was tested locally with `wrangler dev` on 18.12.2026:
 MTA-STS tells other mail servers to deliver to Google only over verified TLS.
 
 1. `cd ops/mta-sts && npx wrangler deploy`. This puts the policy at `https://mta-sts.luthier.coffee/.well-known/mta-sts.txt` in **testing** mode.
-2. Add the `_mta-sts` and `_smtp._tls` records from §5.
+2. Add the `_mta-sts` and `_smtp._tls` records from [Step 5](#step-5--dns-records-for-luthiercoffee).
 3. Check after a day: [Hardenize](https://www.hardenize.com/) or `curl https://mta-sts.luthier.coffee/.well-known/mta-sts.txt`.
 
 **Do not** use Cloudflare's one-click MTA-STS. It serves `mode: enforce` for `*.mx.cloudflare.net` only, and on a Google-MX domain it would make senders refuse delivery ([docs](https://developers.cloudflare.com/dmarc-management/)).
@@ -189,7 +190,7 @@ GoDaddy turns off its domain privacy during transfer-out. Whether the contact da
    - Enable IMAP and app passwords in Yandex Mail settings.
 4. Take an offline backup, for example with Thunderbird.
 5. In Workspace, add `gitarabak.com` as a **secondary domain**, so each user also gets `<name>@gitarabak.com`. Run Admin → Data → **Data Migration (New)** → IMAP from Yandex.
-6. Lower the MX TTL a day ahead, then swap the MX to `smtp.google.com`, add SPF, DKIM and DMARC for `gitarabak.com` as in §5, and run a delta migration.
+6. Lower the MX TTL a day ahead, then swap the MX to `smtp.google.com`, add SPF, DKIM and DMARC for `gitarabak.com` as in [Step 5](#step-5--dns-records-for-luthiercoffee), and run a delta migration.
 7. Keep the Yandex org alive for two weeks. Then remove the `yandex-verification` TXT and cancel.
 
 ### Step 10 · Tighten, then leave it alone

@@ -1,6 +1,7 @@
 ---
 import Wordmark from './Wordmark.astro';
 import OpenStatus from './OpenStatus.astro';
+import { pagePath } from '~/lib/path';
 const nav = [
   { href: '/atolye', label: 'Atölye' },
   { href: '/kahve', label: 'Kahve' },
@@ -9,12 +10,12 @@ const nav = [
   { href: '/isbirligi', label: 'İş birliği' },
   { href: '/iletisim', label: 'İletişim' },
 ];
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = pagePath(Astro.url);
 const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
 ---
 <header class="hdr">
   <div class="wrap hdr__in">
-    <a href="/" class="hdr__home" aria-label="Luthier, ana sayfa"><Wordmark size="sm" /></a>
+    <a href="/" class="hdr__home"><Wordmark size="sm" /><span class="visually-hidden">, ana sayfa</span></a>
     <nav class="hdr__nav" aria-label="Ana menü">
       <ul>
         {nav.map((n) => <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
@@ -42,6 +43,17 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   </div>
 </header>
 
+<script>
+  // The sheet covers the whole screen, so keep Tab inside it while it is open.
+  // beforetoggle (not toggle): the menu button must stop being inert before
+  // the popover hands focus back to it.
+  const sheet = document.getElementById('mobil-menu');
+  sheet?.addEventListener('beforetoggle', (e) => {
+    const open = (e as ToggleEvent).newState === 'open';
+    document.querySelectorAll('.skip, .hdr__in, main, footer').forEach((el) => el.toggleAttribute('inert', open));
+  });
+</script>
+
 <style>
   .hdr { position: sticky; top: 0; z-index: 50; background: color-mix(in oklab, var(--mermer) 92%, transparent); backdrop-filter: saturate(1.2) blur(10px); -webkit-backdrop-filter: saturate(1.2) blur(10px); border-bottom: 1px solid var(--mermer-3); color: var(--murekkep); --fg: var(--murekkep); --fg-2: var(--murekkep-2); }
   .hdr__in { display: flex; align-items: center; gap: var(--space-l); min-height: 4.25rem; }
@@ -66,4 +78,11 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   .sheet ul { list-style: none; padding: 0; display: grid; gap: 0.2em; }
   .sheet nav a { font-family: var(--font-display); font-size: var(--step-4); font-variation-settings: 'SOFT' 100; text-decoration: none; line-height: 1.15; }
   .sheet nav a[aria-current='page'] { color: var(--kiremit-koyu); }
+
+  /* Browsers without popover (Safari ≤ 16.3) would show the sheet in the page
+     flow on every page. There, hide it and let the nav scroll sideways. */
+  @supports not selector(:popover-open) {
+    .sheet, .hdr__menu { display: none !important; }
+    @media (max-width: 56rem) { .hdr__nav { display: block; overflow-x: auto; } }
+  }
 </style>

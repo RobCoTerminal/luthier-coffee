@@ -5,12 +5,15 @@
  * Reads the `teyit` list in src/data/site.ts, finds where each key is used,
  * lists draft (taslak) content and empty legal fields. Plain text, no deps.
  * Exit code is 0 either way: this is a to-do list, not a gate. Pass --strict
- * to make it exit 1 while anything is open (useful before launch).
+ * to make it exit 1 while anything is open (useful before launch). Only the
+ * legal fields the künye needs count: unvan, tur, vergi dairesi and no, plus
+ * MERSİS for a tacir. KEP is due only once the site takes orders (docs/06 B1).
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const siteTs = readFileSync(join(root, 'src/data/site.ts'), 'utf8');
 
 // teyit block: 'key': 'text',   or   key: 'text',
@@ -31,7 +34,9 @@ const usedIn = (key) => files.filter((f) => {
 
 const drafts = files.filter((f) => /^taslak:\s*true/m.test(texts[f])).map((f) => relative(root, f));
 const legal = siteTs.match(/legal:\s*\{([\s\S]*?)\}/)?.[1] ?? '';
-const emptyLegal = [...legal.matchAll(/(\w+):\s*''/g)].map((m) => m[1]);
+const val = (k) => legal.match(new RegExp(`\\b${k}:\\s*'([^']*)'`))?.[1] ?? '';
+const required = ['unvan', 'tur', 'vergiDairesi', 'vergiNo', ...(val('tur') === 'tacir' ? ['mersis'] : [])];
+const emptyLegal = required.filter((k) => !val(k));
 
 const out = [];
 out.push(`TEYİT · ${items.length} açık madde\n`);

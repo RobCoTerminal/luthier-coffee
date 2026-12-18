@@ -3,7 +3,8 @@ import { getCollection } from 'astro:content';
 import Base from '~/layouts/Base.astro';
 import Etiket from '~/components/Etiket.astro';
 import Terrazzo from '~/components/Terrazzo.astro';
-import { site } from '~/data/site';
+import Photo from '~/components/Photo.astro';
+import { site, t } from '~/data/site';
 import { fiyat } from '~/lib/tr';
 const urunler = (await getCollection('urunler', ({ data }) => !data.taslak)).sort((a, b) => a.data.sira - b.data.sira);
 const turAd: Record<string, string> = { kahve: 'Kahve', 'kayış': 'Kayış', giyim: 'Giyim', aksesuar: 'Aksesuar' };
@@ -17,17 +18,28 @@ const waSiparis = (ad: string) => `https://wa.me/${site.whatsapp}?text=${encodeU
   <section class="wrap d-head">
     <p class="eyebrow">Dükkân</p>
     <h1>{acik ? 'Raflar' : 'Raflar hazırlanıyor.'}</h1>
-    {!acik && <p class="lead">Barda demlediğimiz çekirdekler, atölyede kesilen deri kayışlar ve birkaç sade baskı. Çevrim içi satış yakında; o zamana kadar tezgâhta ya da mesajla.</p>}
+    {!acik && <p class="lead" {...t('dukkan.durum')}>Barda demlediğimiz çekirdekler, atölyede kesilen deri kayışlar ve birkaç sade baskı. Hazır olunca burada duyuracağız.</p>}
   </section>
 
   <section class="wrap section--tight">
     <ul class="urunler">
       {urunler.map((u, i) => (
         <Etiket as="li" no={`D-${String(i + 1).padStart(2, '0')}`}>
-          <div class="urun__gorsel"><Terrazzo seed={31 + i} height={300} density={0.8} /></div>
+          <div class="urun__gorsel">
+            {u.data.gorsel
+              ? <Photo src={u.data.gorsel} alt={u.data.gorselAlt ?? u.data.ad} ratio="4 / 3" sizes="(min-width: 64rem) 30vw, 100vw" widths={[480, 800, 1200]} />
+              : <Terrazzo seed={31 + i} height={300} density={0.8} />}
+          </div>
           <p class="eyebrow">{turAd[u.data.tur]}</p>
           <h2 class="urun__ad">{u.data.ad}</h2>
           <p>{u.data.ozet}</p>
+          {(u.data.gramaj || u.data.kayitNo || u.data.sorumlu) && (
+            <dl class="urun__etiket mono">
+              {u.data.gramaj && (<><dt>Net</dt><dd>{u.data.gramaj} g</dd></>)}
+              {u.data.kayitNo && (<><dt>Kayıt no</dt><dd>{u.data.kayitNo}</dd></>)}
+              {u.data.sorumlu && (<><dt>Sorumlu</dt><dd>{u.data.sorumlu}</dd></>)}
+            </dl>
+          )}
           <div class="urun__alt">
             <span class:list={['durum mono', `durum--${u.data.durum}`]}>{u.data.durum}</span>
             {u.data.fiyat && <span class="mono num">{fiyat(u.data.fiyat)}</span>}
@@ -41,23 +53,26 @@ const waSiparis = (ad: string) => `https://wa.me/${site.whatsapp}?text=${encodeU
   </section>
 
   <section class="wrap section d-not">
-    <h2 class="h3">Şimdilik nasıl alırım?</h2>
-    <p>Tezgâha uğrayabilir ya da <a href={site.social.instagramKahve} rel="noopener">Instagram’dan</a> veya <a href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp’tan</a> yazabilirsin. Kayışlar için boy ve renk tercihini de ekle.</p>
+    <h2 class="h3">{acik ? 'Şimdilik nasıl alırım?' : 'Merak ettiğin bir şey mi var?'}</h2>
+    <p>{acik ? 'Tezgâha uğrayabilir' : 'Tezgâhta sorabilir'} ya da <a href={site.social.instagramKahve} rel="noopener">Instagram’dan</a> veya <a href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp’tan</a> yazabilirsin. {acik ? 'Kayışlar için' : 'Kayış istiyorsan'} boy ve renk tercihini de ekle.</p>
   </section>
 </Base>
 
 <style>
   .d-head { padding-block: var(--space-2xl) var(--space-l); display: grid; gap: var(--space-m); }
-  .d-head h1 { font-size: var(--step-6); }
+  .d-head h1 { font-size: min(var(--step-6), 15vw); }
   .urunler { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-m); }
   .urunler :global(.etiket) { --tag-bg: var(--mermer-2); }
   .urun__gorsel { aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--mermer); margin-bottom: var(--space-xs); }
   .urun__gorsel :global(.terrazzo) { height: 100%; }
   .urun__ad { font-size: var(--step-2); }
+  .urun__etiket { display: grid; grid-template-columns: auto 1fr; gap: 0.2em 1em; font-size: var(--step-n1); color: var(--fg-2); }
+  .urun__etiket dd { margin: 0; overflow-wrap: anywhere; }
   .urun__alt { display: flex; align-items: center; gap: var(--space-s); margin-top: var(--space-xs); flex-wrap: wrap; }
   .durum { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35em 0.7em; border-radius: 999px; border: 1px solid currentColor; }
   .durum--yakında { color: var(--mese-koyu); }
   .durum--stokta { color: var(--adacayi-koyu); }
   .durum--tükendi { color: var(--murekkep-2); }
-  .d-not { display: grid; gap: var(--space-s); max-width: 60ch; }
+  .d-not { display: grid; gap: var(--space-s); }
+  .d-not > * { max-width: 60ch; }
 </style>

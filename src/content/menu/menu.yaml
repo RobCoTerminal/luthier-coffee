@@ -1,5 +1,5 @@
 # Kahve menüsü. Fiyat (TL, KDV dahil) eklendiğinde sayfada görünür.
-# Kalemler tezgâhtaki karatahtadan alındı (Aralık 2026); fiyatlar teyit bekliyor.
+# Kalemler tezgâhtaki kara tahtadan alındı (Aralık 2026); fiyatlar teyit bekliyor.
 - id: espresso-bazli
   baslik: Espresso bazlı
   sira: 1

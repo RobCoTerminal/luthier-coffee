@@ -12,7 +12,7 @@ npm run build      # → dist/
 npm run check      # type-check
 ```
 
-Node 22.23+ (see `.nvmrc`). Deploys to Cloudflare Workers with Static Assets: Workers Builds runs `npm run build` then `npx wrangler deploy` on every push to `main`.
+Node 22.23.4+ (Astro 7's minimum; `.nvmrc` pins 22). Deploys to Cloudflare Workers with Static Assets: Workers Builds runs `npm run build` then `npx wrangler deploy` on every push to `main`.
 
 ## Read first
 

@@ -48,9 +48,18 @@ const { compact = false } = Astro.props;
   .mapblock__map :global(.map-street) { font: 500 15px/1 var(--font-mono); fill: #6B6455; letter-spacing: 0.04em; dominant-baseline: middle; }
   .mapblock__map :global(.map-poi) { font: 600 17px/1 var(--font-text); fill: var(--lacivert); }
   .mapblock__map :global(.map-ferry circle) { fill: var(--lacivert); }
-  .mapblock__map :global(.map-sea-label) { font: italic 400 30px/1 var(--font-display); fill: #5F7D72; letter-spacing: 0.06em; }
+  .mapblock__map :global(.map-sea-label) { font: italic 400 30px/1 var(--font-display); fill: #3A554C; letter-spacing: 0.06em; }
   .mapblock__map :global(.map-pin-halo) { fill: var(--kiremit); opacity: 0.18; }
   .mapblock__map :global(.map-pin-dot) { fill: var(--kiremit); stroke: #FBF8F2; stroke-width: 4; }
   .mapblock__map :global(.map-pin-label) { font: 600 26px/1 var(--font-display); fill: var(--murekkep); letter-spacing: 0.12em; }
-  .mapblock__map :global(.map-credit) { font: 11px/1 var(--font-text); fill: #8A8272; }
+  .mapblock__map :global(.map-credit) { font: 11px/1 var(--font-text); fill: #6B6455; }
+
+  /* Phones: the whole 1200×905 drawing would shrink street names to ~4px.
+     Crop to the pin, the street and the pier instead (SVG x 150–890, y 30–770);
+     labels then render about 1.6× larger. The OSM credit stays in the caption. */
+  @media (max-width: 40rem) {
+    .mapblock__map { aspect-ratio: 1; }
+    .mapblock__map :global(svg) { width: 162.2%; height: auto; max-width: none; transform: translate(-12.5%, -3.3%); }
+    .mapblock__map :global(.map-sea-label) { display: none; }
+  }
 </style>

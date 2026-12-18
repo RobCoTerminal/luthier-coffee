@@ -1,6 +1,6 @@
 ---
 baslik: Parçadan gitar ve modifikasyon
-ozet: Gövde, sap ve donanımdan sıfırdan gitar toplama; var olan gitara yeni bir karakter.
+ozet: Seçilen gövde, sap ve donanımla parçadan gitar toplama; var olan gitara yeni bir karakter kazandırma.
 sira: 7
 kapsam:
   - Parçadan gitar montajı ve ilk ayar

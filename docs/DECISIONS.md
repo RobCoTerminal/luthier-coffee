@@ -17,10 +17,13 @@ Each entry is a **default** chosen while building, with the reason and the alter
 
 **To change:**
 1. `site` in `astro.config.mjs` and `url` in `src/data/site.ts`.
-2. The emails in `site.ts` and `wrangler.jsonc`.
-3. The domain in `ops/mta-sts/wrangler.jsonc`.
-4. `public/.well-known/security.txt`.
-5. Re-run `npm run og`.
+2. The emails in `site.ts`, and in `wrangler.jsonc` the `vars`, the commented `send_email` block and the commented `routes` pattern (the custom domain).
+3. The domain in `ops/mta-sts/wrangler.jsonc` and the header comment in `ops/mta-sts/worker.ts`.
+4. `public/.well-known/security.txt` and the `Sitemap:` line in `public/robots.txt`.
+5. `brand/email-signature.txt` and `brand/email-signature.html`.
+6. The `luthier.coffee` label in `worker/index.ts` (mail body) and in `scripts/build-og.mjs` (`<p class="url">`), then re-run `npm run og`.
+
+`grep -rn luthier.coffee --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=docs .` should then come back empty.
 
 ### D2 · Register: *sen* for customers, *siz* for brands and legal text
 **Why:** it's how a neighbourhood café and workshop talk to people, and how a business writes to another business.
@@ -44,12 +47,12 @@ Each entry is a **default** chosen while building, with the reason and the alter
 
 ### D5 · Mail on Google Workspace Business Starter
 **Why:**
-- It's priced in TRY (₺71.20/user/month on an annual plan), the cheapest real mailbox found.
+- It's priced in TRY (₺71.20/user/month on an annual plan). It isn't the cheapest: **Zoho Mail Lite** is US$1/user/month, annual only (about ₺51 at the TCMB rate of 51.32 on 18.12.2026). Zoho is the pick if every lira counts. Google wins on familiarity (the Gmail app is already on most phones) and on calendar and Drive in the same account, for about ₺20 more per person per month.
 - Brands mostly run Google or Microsoft, so deliverability is good once aligned.
 - Groups and aliases are free.
 - The Turkish UI suits the owners.
 
-**Alternative:** Proton Mail Essentials ($6.99/user/month). Swiss jurisdiction and zero-access storage, but no groups, about 4× the cost, and desktop clients need the Bridge app.
+**Alternative:** Proton Mail Essentials ($6.99/user/month). Swiss jurisdiction and zero-access storage, but no groups, about 5× the cost (about ₺359 against ₺71.20 per user per month), and desktop clients need the Bridge app.
 
 **Not chosen:**
 - **Yandex 360:** dearer, controlled by a Russian company, and a lapsed balance makes it read-only.
@@ -79,7 +82,7 @@ Each entry is a **default** chosen while building, with the reason and the alter
 ### D9 · Self-hosted, self-subset fonts instead of the Astro Fonts API
 **Why:**
 - Subsetting by hand (Fraunces and Instrument Sans only; Plex ships unmodified for licence reasons) cuts Fraunces' Turkish file from 103 KB to 11 KB, keeping only Ğ ğ İ Ş ş ₺.
-- Every axis stays available (`SOFT`, `WONK`, `opsz`).
+- Every axis stays available on the roman (`opsz`, `wght`, `SOFT`, `WONK`). The italic is cut from Fontsource's `wght-italic` file and has `wght` only; its one use is the map's sea label.
 
 **Alternative:** the Fonts API (stable since Astro 6) with the Fontsource provider. It's simpler, but ships the full latin-ext range.
 

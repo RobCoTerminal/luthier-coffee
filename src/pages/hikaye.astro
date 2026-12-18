@@ -16,7 +16,7 @@ import kahveBar from '~/assets/photos/kahve-bar.jpg';
     <div class="wrap story__body" {...t('hikaye')}>
       <div class="prose story__text">
         <p class="lead">Gitarabak, bir müzisyenin atölyesi olarak başladı. Adı da işini anlatıyordu: gitara bakmak.</p>
-        <p>Bostanlı’da bir köşe dükkânda teller değişti, perdeler düzeltildi, sesi kısılmış gitarlar yeniden çalınır oldu. Tezgâhın başında gitarı yalnızca onaran değil, çalan biri vardı. Bir gitarın nasıl hissettirmesi gerektiğini elleriyle bilen biri.</p>
+        <p>Bostanlı’da bir köşe dükkânda teller değişti, perdeler düzeltildi, sesi kısılmış gitarlar yeniden çalınır oldu. Tezgâhın başında gitarı yalnızca onaran değil, çalan biri vardı. İyi bir gitarın elde nasıl durması gerektiğini çalarak bilen biri.</p>
         <p>Sonra odanın bir yanına bir kahve tezgâhı kuruldu. Gitarını getiren beklerken kahvesini içsin, kahveye gelen de tezgâhta ne yapıldığını görsün diye.</p>
         <h2>Neden Luthier?</h2>
         <p><em>Luthier</em>, Fransızcada telli çalgı yapan ve onaran usta demek; sözcük, lavta anlamına gelen <em>luth</em>’ten geliyor. Kahve barına da bu adı verdik, çünkü bu oda hâlâ her şeyden önce bir ustanın odası.</p>
@@ -33,7 +33,7 @@ import kahveBar from '~/assets/photos/kahve-bar.jpg';
 
 <style>
   .story__head { padding-block: var(--space-2xl) var(--space-xl); }
-  .story__head h1 { font-size: var(--step-7); line-height: 0.95; margin-top: var(--space-s); }
+  .story__head h1 { font-size: min(var(--step-7), 17vw); line-height: 0.95; margin-top: var(--space-s); }
   .story__body { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-2xl); padding-bottom: var(--space-2xl); }
   @media (max-width: 56rem) { .story__body { grid-template-columns: 1fr; } }
   .story__text .lead { max-width: 30ch; }

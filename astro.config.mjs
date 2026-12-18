@@ -10,7 +10,7 @@ export default defineConfig({
   build: { format: 'file' },
   integrations: [
     sitemap({
-      filter: (page) => !/\/(tesekkurler|404)$/.test(page),
+      filter: (page) => !/\/(tesekkurler|hata|404)$/.test(page),
       i18n: { defaultLocale: 'tr', locales: { tr: 'tr-TR' } },
     }),
   ],
@@ -19,6 +19,9 @@ export default defineConfig({
     responsiveStyles: true,
     layout: 'constrained',
   },
-  prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   devToolbar: { enabled: false },
+  // Never inline fonts as data: URIs. The CSP says font-src 'self', so the
+  // three small Turkish subsets (2–4 KB, under Vite's 4 KB default) would be
+  // blocked and Ğ ğ İ Ş ş would fall back to a system font.
+  vite: { build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined) } },
 });

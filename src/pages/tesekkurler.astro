@@ -2,13 +2,13 @@
 import Base from '~/layouts/Base.astro';
 import Strings from '~/components/Strings.astro';
 ---
-<Base title="Teşekkürler" description="Mesajın bize ulaştı." noindex>
+<Base title="Teşekkürler" description="Mesaj bize ulaştı." noindex>
   <section class="wrap section ok">
     <p class="eyebrow">Gönderildi</p>
-    <h1>Mesajın bize ulaştı.</h1>
+    <h1>Mesaj bize ulaştı.</h1>
     <p class="lead">Teşekkürler. En kısa zamanda dönüyoruz.</p>
     <Strings />
     <p><a class="btn" href="/">Ana sayfaya dön</a></p>
   </section>
 </Base>
-<style>.ok { display: grid; gap: var(--space-m); max-width: 46rem; }</style>
+<style>.ok { display: grid; gap: var(--space-m); } .ok > :global(*) { max-width: 46rem; }</style>

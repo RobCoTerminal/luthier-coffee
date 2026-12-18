@@ -37,7 +37,7 @@ const menuLd = {
       <div class="k-hero__text">
         <p class="eyebrow">Kahve · <span lang="en">{site.lanes.kahve.name}</span></p>
         <h1>Kahve, <br />gitarların <br />yanında.</h1>
-        <p class="lead">Espresso, filtre ve Türk kahvesi. Tezgâhın bir ucunda kahve demlenirken öbür ucunda bir gitarın ayarı yapılıyor.</p>
+        <p class="lead">Espresso, filtre ve Türk kahvesi. Bir tezgâhta kahve demlenirken öbüründe bir gitarın ayarı yapılıyor.</p>
         <OpenStatus lane="kahve" />
       </div>
       <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu ön yüzlü kahve tezgâhı; meşe tezgâh, espresso makinesi, rafta kahve paketleri ve terrazzo zemin." sizes="(min-width: 56rem) 40vw, 100vw" ratio="3 / 4" position="45% 55%" eager radius="arch" />
@@ -84,6 +84,10 @@ const menuLd = {
               {c.data.koken && (<><dt>Köken</dt><dd>{c.data.koken}</dd></>)}
               {c.data.islem && (<><dt>İşlem</dt><dd>{c.data.islem}</dd></>)}
               {c.data.kavrum && (<><dt>Kavrum</dt><dd>{c.data.kavrum}</dd></>)}
+              {c.data.kullanim.length > 0 && (<><dt>Demleme</dt><dd>{c.data.kullanim.join(', ')}</dd></>)}
+              {c.data.satista && c.data.gramaj && (<><dt>Paket</dt><dd>{c.data.gramaj} g{c.data.fiyat ? ` · ${fiyat(c.data.fiyat)}` : ''}</dd></>)}
+              {c.data.kayitNo && (<><dt>Kayıt no</dt><dd>{c.data.kayitNo}</dd></>)}
+              {c.data.sorumlu && (<><dt>Sorumlu</dt><dd>{c.data.sorumlu}</dd></>)}
             </dl>
             {c.data.notlar.length > 0 && <p class="cekirdek__notlar">{c.data.notlar.join(' · ')}</p>}
           </Etiket>

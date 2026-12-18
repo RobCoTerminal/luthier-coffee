@@ -8,4 +8,4 @@ kapsam:
   - Tel yuvalarının açılması ve ayarı
 olcu: Üst eşikte yuva derinliği · Alt eşikte tel başına kompanzasyon
 ---
-Akordu tutmayan, ilk perdelerde fazla sert basılan ya da tel takılan bir gitarın sorunu çoğu zaman üst eşiktedir.
+Akordu tutmayan, ilk perdelerde basması zor olan ya da telleri yuvasında takılan bir gitarın sorunu çoğu zaman üst eşiktedir.

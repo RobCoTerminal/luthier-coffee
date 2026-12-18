@@ -8,7 +8,7 @@
  * the submission to the right inbox through Cloudflare Email Service's
  * `send_email` binding. On the Workers Free plan that binding can only deliver
  * to verified destination addresses, which here are the business's own
- * inboxes. Nothing is stored and nothing is tracked.
+ * inboxes. Form content is never stored and nothing is tracked.
  *
  * The sender is a subdomain (bildirim.luthier.coffee) onboarded to Email
  * Service, so its automatic DMARC record never touches the apex, where
@@ -35,6 +35,7 @@ const FIELDS: Record<string, { label: string; max: number; required?: boolean }>
   mesaj: { label: 'Mesaj', max: 4000, required: true },
 };
 const MIN_FILL_MS = 2500;
+const MAX_BODY = 20_000;
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
@@ -47,18 +48,24 @@ export default {
 
 async function handleForm(req: Request, env: Env): Promise<Response> {
   const wantsJson = (req.headers.get('accept') || '').includes('application/json');
-  const fail = (msg: string, status = 400) => (wantsJson ? json({ error: msg }, status) : redirect('/iletisim?hata=1'));
-  if (req.method !== 'POST') return json({ error: 'Yalnızca POST' }, 405);
+  const fail = (msg: string, status = 400) => (wantsJson ? json({ error: msg }, status) : redirect('/hata'));
+  if (req.method !== 'POST') return json({ error: 'Yalnızca POST' }, 405, { allow: 'POST' });
 
-  const len = Number(req.headers.get('content-length') || 0);
-  if (len > 20_000) return fail('Mesaj çok uzun', 413);
+  // Cap the body whether or not the client sends a length (chunked requests don't).
+  if (Number(req.headers.get('content-length')) > MAX_BODY) return fail('Mesaj çok uzun', 413);
+  const raw = await readCapped(req, MAX_BODY);
+  if (raw === null) return fail('Mesaj çok uzun', 413);
 
   let form: FormData;
-  try { form = await req.formData(); } catch { return fail('Form okunamadı'); }
+  try {
+    form = await new Response(raw, { headers: { 'content-type': req.headers.get('content-type') ?? '' } }).formData();
+  } catch { return fail('Form okunamadı'); }
 
-  // Bots: honeypot filled or form sent faster than a person could type.
-  const started = Number(form.get('t') || 0);
-  if (String(form.get('web') || '') !== '' || (started && Date.now() - started < MIN_FILL_MS)) {
+  // Bots: honeypot filled, or the form sent faster than a person could type.
+  // `t` is the time spent on the form in ms, measured in the browser (so no
+  // clock comparison); it is empty without JavaScript and then not checked.
+  const elapsed = Number(form.get('t') || 0);
+  if (String(form.get('web') || '') !== '' || (elapsed > 0 && elapsed < MIN_FILL_MS)) {
     return wantsJson ? json({ ok: true }) : redirect('/tesekkurler'); // look successful, send nothing
   }
   if (form.get('kvkk') !== 'evet') return fail('Aydınlatma metnini okuduğunu işaretlemelisin'); // an acknowledgement, not consent (KVKK Kurul 2026/347)
@@ -78,22 +85,24 @@ async function handleForm(req: Request, env: Env): Promise<Response> {
     return fail('Form şu an çalışmıyor', 503);
   }
 
-  const replyTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.iletisim) ? data.iletisim : undefined;
+  // Reply-To only when the contact field holds a plain address (no quotes, brackets or commas).
+  const replyTo = /^[^\s@"<>,;()[\]\\]+@[^\s@"<>,;()[\]\\]+\.[^\s@"<>,;()[\]\\]+$/.test(data.iletisim) ? data.iletisim : undefined;
   const lines = Object.entries(FIELDS).filter(([k]) => data[k]).map(([k, f]) => `${f.label}: ${data[k]}`);
   const body = [`${KONU_AD[konu]} · luthier.coffee`, '', ...lines, '', `Gönderim: ${istanbulNow()}`].join('\n');
   const subject = `${KONU_AD[konu]}: ${data.ad}${data.marka ? ` (${data.marka})` : ''}`;
 
+  const msg = { from: { name: 'Luthier web', email: env.MAIL_FROM }, to, subject: subject.replace(/[\r\n]/g, ' '), text: body };
   try {
-    await env.MAILER.send({
-      from: { name: 'Luthier web', email: env.MAIL_FROM },
-      to,
-      ...(replyTo ? { replyTo } : {}),
-      subject: subject.replace(/[\r\n]/g, ' '),
-      text: body,
-    });
+    await env.MAILER.send(replyTo ? { ...msg, replyTo } : msg);
   } catch (err) {
-    console.error('form: send failed', err);
-    return fail('Gönderilemedi', 502);
+    // A Reply-To the mail service refuses must not cost the message: retry without it.
+    try {
+      if (!replyTo) throw err;
+      await env.MAILER.send(msg);
+    } catch (err2) {
+      console.error('form: send failed', err2);
+      return fail('Gönderilemedi', 502);
+    }
   }
   return wantsJson ? json({ ok: true }) : redirect('/tesekkurler');
 }
@@ -112,6 +121,25 @@ function clean(s: string, max: number) {
   return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/\r\n?/g, '\n').trim().slice(0, max);
 }
 
-const json = (obj: unknown, status = 200) =>
-  new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+/** Read at most `max` bytes of the body; null if it is longer. */
+async function readCapped(req: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!req.body) return new Uint8Array();
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let o = 0;
+  for (const c of chunks) { out.set(c, o); o += c.byteLength; }
+  return out;
+}
+
+const json = (obj: unknown, status = 200, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } });
 const redirect = (to: string) => new Response(null, { status: 303, headers: { location: to } });

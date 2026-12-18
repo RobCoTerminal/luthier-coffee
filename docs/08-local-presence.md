@@ -73,6 +73,13 @@ Free. Many people in Türkiye use Yandex Navi.
 - Highlights: `MENÜ`, `ATÖLYE`, `SAAT`, `YOL`, with covers in the brand colours ([02](02-brand-system.md) §7).
 - **The site links to Instagram and never embeds it.** Meta's `embed.js` sends visitors' data to Meta even when they aren't logged in, and KVKK's cookie guide says social plugins shouldn't set third-party cookies by default ([Instagram cookie policy](https://privacycenter.instagram.com/policies/cookies/); [KVKK](https://kvkk.gov.tr/Icerik/7353/Cerez-Uygulamalari-Hakkinda-Rehber)). Post the same photos on the site instead.
 
+**Keep the accounts.** Instagram is the main channel today, so losing an account costs more than anything on the site. Once a year, and whenever someone who helped leaves:
+- **Two-factor authentication** in Accounts Center with an authenticator app, not SMS. Print the recovery codes and keep them with the Cloudflare backup codes.
+- **Recovery e-mail and phone** that don't depend on the new domain. If `luthier.coffee` mail breaks or the domain lapses, an address on it can't receive the reset link. Step 9 of [03](03-domain-dns-email.md) lists the accounts still tied to `@gitarabak.com`.
+- **Two people with access.** Put both accounts in a Meta Business portfolio the owners own, with both of them as admins, so one lost phone doesn't lock the shop out.
+- **Where you're logged in** and **apps and websites**: remove old devices and any scheduling or design tool nobody uses any more.
+- DMs saying the account will be closed for a copyright or "verification" problem are the usual phishing route. Meta doesn't send those as DMs.
+
 ## Keep them in sync
 
 | What | Where |
@@ -81,7 +88,7 @@ Free. Many people in Türkiye use Yandex Navi.
 | Menu | `menu.yaml` → `/kahve` (Google may read it from the page) |
 | Photos | `src/assets/photos/` and the listings |
 
-The structured data on the site mirrors the two-profile setup: a `CafeOrCoffeeShop` (Luthier) with a `LocalBusiness` department (Gitarabak). Each has its own name, page and Instagram, and there's no self-made star rating. Google ignores ratings a business publishes about itself ([Google](https://developers.google.com/search/docs/appearance/structured-data/review-snippet)).
+The structured data on the site mirrors the two-profile setup: a `CafeOrCoffeeShop` (Luthier) with a `LocalBusiness` department (Gitarabak). Google's guidance lets an explicitly branded department keep its own name (its example: Best Buy and Geek Squad), so it stays "Gitarabak", not "Luthier Gitarabak" ([Google](https://developers.google.com/search/docs/appearance/structured-data/local-business)). The café carries both `menu` (the name Google documents) and `hasMenu` (schema.org's newer name). Each has its own name, page and Instagram, and there's no self-made star rating. Google ignores ratings a business publishes about itself ([Google](https://developers.google.com/search/docs/appearance/structured-data/review-snippet)).
 
 **Check the listings once a month.** Anyone can suggest edits on Google and Yandex, and Google adds social links by itself.
 

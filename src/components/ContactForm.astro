@@ -2,8 +2,9 @@
 /**
  * One form, three purposes. Posts to /api/form (worker/index.ts), which
  * checks the honeypot and timing, validates, and emails the right inbox.
- * Works without JavaScript (plain POST, redirect to /tesekkurler); with JS it
- * submits inline and shows the reply in place.
+ * Works without JavaScript: the browser checks the required fields, then a
+ * plain POST redirects to /tesekkurler (or /hata). With JS it submits inline
+ * and shows the reply in place.
  */
 import { site } from '~/data/site';
 interface Props { konu?: 'atolye' | 'isbirligi' | 'genel'; id?: string }
@@ -14,7 +15,7 @@ const L = siz
   ? { ad: 'Adınız', iletisim: 'Telefon ya da e-posta', mesaj: 'Aklınızdaki iş birliği', kvkk: 'Mesajıma dönüş yapılabilmesi için bilgilerimin işlenmesine ilişkin', wa: 'WhatsApp’tan yazın', ok: 'Mesajınız bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. E-postayla ya da telefonla ulaşabilirsiniz.' }
   : { ad: 'Adın', iletisim: 'Telefon ya da e-posta', mesaj: konu === 'atolye' ? 'Ne oluyor? Sorunu birkaç cümleyle anlat.' : 'Mesajın', kvkk: 'Mesajıma dönüş yapılabilmesi için bilgilerimin işlenmesine ilişkin', wa: 'WhatsApp’tan yaz', ok: 'Mesajın bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. WhatsApp’tan ya da telefonla ulaşabilirsin.' };
 ---
-<form class="form" id={id} method="post" action="/api/form" data-form data-ok={L.ok} data-err={L.err} novalidate>
+<form class="form" id={id} method="post" action="/api/form" data-form data-ok={L.ok} data-err={L.err}>
   <input type="hidden" name="konu" value={konu} />
   <input type="hidden" name="t" value="" data-started />
   <div class="form__hp" aria-hidden="true">
@@ -72,32 +73,41 @@ const L = siz
     <button type="submit" class="btn">Gönder</button>
     <p class="form__alt muted">Ya da <a href={`https://wa.me/${site.whatsapp}`} rel="noopener">{L.wa}</a>.</p>
   </div>
-  <p class="form__msg" role="status" aria-live="polite" hidden></p>
+  <p class="form__msg" role="status"></p>
 </form>
 
 <script>
   document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => {
-    const started = form.querySelector<HTMLInputElement>('[data-started]');
-    if (started) started.value = String(Date.now());
+    // With JS the script validates; without it the browser's own checks run.
+    form.noValidate = true;
+    // Time on the form, measured here so no clock is compared with the server's.
+    const elapsed = form.querySelector<HTMLInputElement>('[data-started]');
+    let t0 = performance.now();
     const msg = form.querySelector<HTMLElement>('.form__msg')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
     form.addEventListener('submit', async (e) => {
-      if (!form.checkValidity()) { e.preventDefault(); form.reportValidity(); return; }
       e.preventDefault();
-      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
-      btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      if (form.dataset.busy) return;
+      // aria-disabled, not disabled: the button keeps focus while sending.
+      form.dataset.busy = '1'; msg.textContent = '';
+      btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Gönderiliyor…';
+      if (elapsed) elapsed.value = String(Math.round(performance.now() - t0));
       try {
         const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         if (!res.ok) throw new Error(data.error || 'Gönderilemedi');
         form.reset();
-        msg.hidden = false; msg.dataset.state = 'ok';
+        msg.dataset.state = 'ok';
         msg.textContent = form.dataset.ok || '';
-      } catch (err) {
-        msg.hidden = false; msg.dataset.state = 'err';
+      } catch {
+        msg.dataset.state = 'err';
         msg.textContent = form.dataset.err || '';
       } finally {
-        btn.disabled = false; btn.textContent = 'Gönder';
-        if (started) started.value = String(Date.now());
+        delete form.dataset.busy;
+        btn.removeAttribute('aria-disabled'); btn.textContent = 'Gönder';
+        if (elapsed) elapsed.value = '';
+        t0 = performance.now();
       }
     });
   });
@@ -109,7 +119,7 @@ const L = siz
   @media (max-width: 40rem) { .form__row { grid-template-columns: 1fr; } }
   .field { display: grid; gap: 0.45em; }
   .field > span { font-size: var(--step-n1); font-family: var(--font-mono); letter-spacing: 0.04em; color: var(--fg-2); }
-  .field small { font-size: inherit; opacity: 0.75; }
+  .field small { font-size: inherit; }
   .field input, .field select, .field textarea {
     width: 100%; padding: 0.8em 0.9em; border-radius: var(--radius);
     border: 1px solid color-mix(in oklab, var(--fg) 22%, transparent);
@@ -124,4 +134,6 @@ const L = siz
   .form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .form__msg { padding: 0.9em 1.1em; border-radius: var(--radius); background: var(--adacayi-acik); color: var(--murekkep); }
   .form__msg[data-state='err'] { background: #F3DDD3; }
+  /* Stays in the accessibility tree while empty, so the first message is announced. */
+  .form__msg:empty { position: absolute; padding: 0; }
 </style>

@@ -13,13 +13,15 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  // Workers Logs: keep the Worker's own error lines (console.error), not a log
+  // of every request. Set "enabled": false to keep nothing. See docs/04.
+  "observability": { "enabled": true, "redact_query_string": true, "logs": { "invocation_logs": false } },
   "vars": {
     "MAIL_FROM": "form@bildirim.luthier.coffee",
     "MAIL_TO_GENEL": "merhaba@luthier.coffee",
     "MAIL_TO_ATOLYE": "atolye@luthier.coffee",
     "MAIL_TO_ISBIRLIGI": "isbirligi@luthier.coffee"
-  }
+  },
   // After bildirim.luthier.coffee is onboarded to Email Service (sending) and
   // the three Workspace inboxes are verified destination addresses, add:
   // "send_email": [{ "name": "MAILER", "allowed_sender_addresses": ["form@bildirim.luthier.coffee"], "allowed_destination_addresses": ["merhaba@luthier.coffee", "atolye@luthier.coffee", "isbirligi@luthier.coffee"] }],

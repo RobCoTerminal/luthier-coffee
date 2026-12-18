@@ -1,6 +1,6 @@
 ---
 baslik: Onarım
-ozet: Kırık kafa, kalkan köprü, çatlak gövde. Gitarı yeniden çalınır hale getirmek.
+ozet: Kırık kafa, kalkan köprü, çatlak gövde. Gitarı yeniden çalınır hâle getirmek.
 sira: 6
 kapsam:
   - Kafa ve sap kırıklarının onarımı

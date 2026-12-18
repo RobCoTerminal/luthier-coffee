@@ -4,7 +4,7 @@ interface Props { lane: 'atolye' | 'kahve'; title?: string }
 const { lane, title } = Astro.props;
 const rows = hoursRows(site.hours[lane] as readonly DayHours[]);
 ---
-<div class="hours" {...t(`hours.${lane}`)}>
+<div class="hours" {...(lane === 'kahve' ? t('hours.kahve') : t('hours.atolye'))}>
   {title && <p class="eyebrow">{title}</p>}
   <dl>
     {rows.map((r) => (<div><dt>{r.label}</dt><dd class="num">{r.value}</dd></div>))}

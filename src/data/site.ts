@@ -1,7 +1,8 @@
 /**
- * Single source of truth for names, contact details and hours.
- * Change a value here and every page, the footer, the JSON-LD and the
- * email signature generator follow.
+ * Single source of truth for names, contact details and hours on the site.
+ * Change a value here and every page, the footer and the JSON-LD follow.
+ * Update by hand: brand/email-signature.*, public/_redirects (Instagram
+ * short links) and the MAIL_* vars in wrangler.jsonc (form routing).
  *
  * TEYİT (to confirm): anything in `teyit` below is a draft or comes from a
  * public listing and has not been confirmed by the owners. Dev builds outline
@@ -102,12 +103,13 @@ export const teyit: Record<string, string> = {
   email: 'E-posta adresleri henüz yok; alan adı ve posta kurulunca etkinleşecek.',
   'atolye.hizmetler': 'Hizmet listesi fotoğraflardaki işlerden derlendi (perde, eşik, elektronik, Floyd Rose, parça gitar, deri kayış). Usta onaylamalı.',
   'atolye.fiyatlar': 'Fiyatlar boş bırakıldı; isteğe bağlı “başlangıç” fiyatları eklenebilir.',
-  'kahve.menu': 'Menü kalemleri tezgâhtaki karatahtadan okundu; fiyatlar okunamadı.',
+  'kahve.menu': 'Menü kalemleri tezgâhtaki kara tahtadan okundu; fiyatlar okunamadı.',
   'kahve.cekirdek': 'Rafta Motifka ve bir başka kavurucunun paketleri var; servis edilen çekirdekler teyit edilmeli.',
   'hikaye': 'Hikâye metni taslaktır: kuruluş yılı, ustanın adı ve geçmişi teyit edilecek.',
   'legal.unvan': 'Veri sorumlusunun unvanı, vergi dairesi ve numarası (KVKK metni ve ileride e-ticaret künyesi için).',
   'foto.izin': 'Fotoğraflardaki kişilerden kullanım izni alınmalı.',
-  'kvkk.aktarim': 'Yurt dışı aktarım cümlesi: Cloudflare ve Google ile KVKK standart sözleşmesi imzalanıp 5 iş günü içinde Kurul’a bildirildi mi? Bir KVKK avukatına sorulmalı (docs/06).',
+  'dukkan.durum': 'Çekirdek, kayış ya da tişört şu an tezgâhta satılıyor mu? Satılıyorsa ilgili dosyada durum: stokta yapın; sayfa satış metnine ve “Mesajla sipariş” düğmesine kendiliğinden geçer.',
+  'kvkk.aktarim': 'Yurt dışı aktarım cümlesi: Cloudflare ve Google ile KVKK standart sözleşmesi imzalanıp 5 iş günü içinde Kuruma bildirildi mi? Bir KVKK avukatına sorulmalı (docs/06).',
 };
 
 export const isDev = import.meta.env.DEV;

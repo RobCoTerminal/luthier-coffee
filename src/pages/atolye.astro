@@ -34,7 +34,7 @@ const faqLd = {
 ---
 <Base
   title="Atölye"
-  description="Gitarabak: Bostanlı’da gitar bakım, ayar, perde, eşik, elektronik ve onarım atölyesi. Elektro, akustik, klasik ve bas gitarlar."
+  description="Gitarabak: Bostanlı’da gitar bakım, ayar ve onarım atölyesi. Perde, eşik ve elektronik işleri; elektro, akustik, klasik ve bas gitarlar."
   image="/og/og-atolye.jpg"
   jsonld={[faqLd]}
 >
@@ -75,7 +75,7 @@ const faqLd = {
             <div class="aciklama muted"><Content /></div>
             <div class="alt">
               {h.data.olcu && <p class="olcu mono">{h.data.olcu}</p>}
-              {h.data.baslangicFiyati && <p class="fiyat mono">{fiyatTL(h.data.baslangicFiyati)}’den başlayan</p>}
+              {h.data.baslangicFiyati && <p class="fiyat mono">{fiyatTL(h.data.baslangicFiyati)}’den başlar</p>}
               {h.data.sure && <p class="sure mono">{h.data.sure}</p>}
             </div>
           </Etiket>
@@ -139,7 +139,7 @@ const faqLd = {
   .a-hero__rule { margin-bottom: var(--space-2xl); }
   .a-hero__grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-xl); align-items: end; }
   @media (max-width: 56rem) { .a-hero__grid { grid-template-columns: 1fr; } }
-  .a-hero h1 { font-size: var(--step-7); line-height: 0.95; margin-top: var(--space-s); }
+  .a-hero h1 { font-size: min(var(--step-7), 17vw); line-height: 0.95; margin-top: var(--space-s); }
   .a-hero__side { display: grid; gap: var(--space-m); }
   .a-hero__photo { margin-top: var(--space-2xl); }
   .btns { display: flex; flex-wrap: wrap; gap: var(--space-s); }
@@ -162,6 +162,7 @@ const faqLd = {
   .kapsam li::marker { color: var(--mese); }
   .aciklama { font-size: 0.92em; }
   .alt { margin-top: auto; display: grid; gap: 0.3em; border-top: 1px dashed var(--rule); padding-top: 0.8em; }
+  .alt:empty { display: none; }
   .olcu, .fiyat, .sure { font-size: 0.74rem; letter-spacing: 0.04em; color: var(--fg-2); }
   .fiyat { color: var(--kiremit-koyu); }
 

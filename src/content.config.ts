@@ -64,6 +64,11 @@ const urunler = defineCollection({
     ozet: z.string(),
     fiyat: z.number().int().positive().optional(),
     gorsel: image().optional(),
+    gorselAlt: z.string().optional(),
+    // Coffee bags: shown on the card before a bag can be ordered (TGK Etiketleme m.12, m.17; docs/06 B13).
+    gramaj: z.number().int().positive().optional(), // net g
+    kayitNo: z.string().optional(),                 // roaster's / packer's food registration number
+    sorumlu: z.string().optional(),                 // operator the bag is sold under
     satinAl: z.url().optional(),                // external checkout link, when a shop exists
     sira: z.number().default(99),
     taslak: z.boolean().default(false),
