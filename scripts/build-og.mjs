@@ -15,8 +15,8 @@ const img = async (p) => `data:image/jpeg;base64,${(await sharp(path.join(root, 
 const fonts = `
 @font-face{font-family:F;src:url(${f('src/assets/fonts/fraunces.woff2')});font-weight:100 900}
 @font-face{font-family:F;src:url(${f('src/assets/fonts/fraunces-tr.woff2')});font-weight:100 900;unicode-range:U+011E-011F,U+0130,U+015E-015F,U+20BA}
-@font-face{font-family:M;src:url(${f('src/assets/fonts/plex-mono-500.woff2')})}
-@font-face{font-family:M;src:url(${f('src/assets/fonts/plex-mono-500-tr.woff2')});unicode-range:U+011E-011F,U+0130,U+015E-015F,U+20BA}
+@font-face{font-family:M;src:url(${f('src/assets/fonts/ibm-plex-mono-latin-500-normal.woff2')})}
+@font-face{font-family:M;src:url(${f('src/assets/fonts/ibm-plex-mono-latin-ext-500-normal.woff2')});unicode-range:U+0100-02BA}
 *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;font-family:F}
 .card{position:relative;width:1200px;height:630px;display:grid;grid-template-columns:1fr 470px;gap:48px;padding:56px}
 .mark{font-weight:560;font-variation-settings:'SOFT' 100,'opsz' 72;letter-spacing:.14em;font-size:30px}
