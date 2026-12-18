@@ -1,0 +1,10 @@
+{
+  // Deploy from this folder: npx wrangler deploy
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "luthier-mta-sts",
+  "main": "worker.ts",
+  "send_metrics": false,
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "mta-sts.luthier.coffee", "custom_domain": true }]
+}

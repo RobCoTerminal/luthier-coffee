@@ -16,7 +16,11 @@ const palette = tone === 'quiet'
   ? ['#C9BFAE', '#B9AE9B', '#D3CBBC', '#A9B8B0']
   : ['#B9522B', '#D8A83C', '#25395B', '#8FA79D', '#C38A47', '#C3E2D5', '#1D1E1B', '#B9522B', '#8FA79D', '#D8A83C', '#6C8FB5'];
 const count = Math.round((W * H) / 900 * density);
-const chips = Array.from({ length: count }, () => {
+// Coordinates are drawn at 10× and written as relative integers, and chips
+// are grouped into one path per colour and opacity step. Same floor, a
+// fraction of the bytes (no per-chip elements or attributes).
+const groups = new Map<string, string[]>();
+for (let i = 0; i < count; i++) {
   const x = r() * W, y = r() * H;
   const big = r() < 0.12;
   const s = big ? 6 + r() * 9 : 1.6 + r() * 4.2;
@@ -25,15 +29,26 @@ const chips = Array.from({ length: count }, () => {
   const pts = Array.from({ length: sides }, (_, k) => {
     const a = rot + (k / sides) * Math.PI * 2 + (r() - 0.5) * 0.9;
     const rr = s * (0.55 + r() * 0.6);
-    return `${(x + Math.cos(a) * rr).toFixed(1)},${(y + Math.sin(a) * rr * (0.7 + r() * 0.5)).toFixed(1)}`;
-  }).join(' ');
-  return { pts, fill: palette[Math.floor(r() * palette.length)], o: big ? 0.92 : 0.6 + r() * 0.4 };
-});
+    return [Math.round((x + Math.cos(a) * rr) * 10), Math.round((y + Math.sin(a) * rr * (0.7 + r() * 0.5)) * 10)];
+  });
+  const fill = palette[Math.floor(r() * palette.length)];
+  const o = big ? 0.92 : 0.6 + r() * 0.4;
+  const step = big ? '.92' : o < 0.73 ? '.66' : o < 0.87 ? '.8' : '.92';
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let k = 1; k < pts.length; k++) {
+    const dx = pts[k][0] - pts[k - 1][0], dy = pts[k][1] - pts[k - 1][1];
+    d += (k === 1 ? 'l' : dx < 0 ? '' : ' ') + dx + (dy < 0 ? '' : ' ') + dy;
+  }
+  const key = `${fill}|${step}`;
+  (groups.get(key) ?? groups.set(key, []).get(key)!).push(d + 'z');
+}
+const inner = [...groups].map(([k, ds]) => {
+  const [fill, op] = k.split('|');
+  return `<path fill="${fill}" fill-opacity="${op}" d="${ds.join('')}"/>`;
+}).join('');
 ---
 <div class:list={['terrazzo', cls]} aria-hidden="true">
-  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
-    {chips.map((c) => <polygon points={c.pts} fill={c.fill} opacity={c.o} />)}
-  </svg>
+  <svg viewBox={`0 0 ${W * 10} ${H * 10}`} preserveAspectRatio="xMidYMid slice" width="100%" height="100%" set:html={inner} />
 </div>
 
 <style>

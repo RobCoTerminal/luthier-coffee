@@ -8,7 +8,12 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "teyit": "node scripts/teyit.mjs",
+    "fonts": "python3 scripts/build-fonts.py",
+    "map": "python3 scripts/build-map.py",
+    "og": "node scripts/build-og.mjs",
+    "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
