@@ -6,11 +6,11 @@
 
 | Area | State |
 |---|---|
-| Website | Built, type-checked (`astro check` clean), 11 pages, Turkish. Runs locally; **not deployed** yet |
-| Form Worker | Built, tested locally with `wrangler dev` (every path). The mail binding is commented out until the sending subdomain exists |
+| Website | Built, type-checked (`astro check` and `tsc` clean), 12 pages, Turkish. Reviewed on 18.12.2026 for Turkish copy, code and security, accessibility and design, and docs accuracy; every confirmed finding is fixed. Runs locally; **not deployed** yet |
+| Form Worker | Built, tested locally with `wrangler dev`: valid posts, honeypot, too-fast, missing fields, 3 MB chunked body (413), no-JS success and failure (`/tesekkurler`, `/hata`), 405 with `Allow`. The mail binding is commented out until the sending subdomain exists |
 | Domain | **`luthier.coffee` is still unregistered.** `gitarabak.com` exists but sits in an unknown GoDaddy + Cloudflare account (runs to 23.11.2028) |
 | Mail | Nothing set up. `gitarabak.com` has a half-working Yandex MX and no SPF/DKIM/DMARC |
-| Docs | 01–08, DECISIONS, this file |
+| Docs | 01–08, DECISIONS, this file. [06](06-legal-checklist.md) now has a premises section (C): music licensing, guest Wi-Fi, workshop paperwork, municipal licence, trademarks |
 | Repo | Local git, `main`. GitHub repo to be created by the owner of the work, then pushed |
 
 ## Next steps, in order
@@ -26,7 +26,11 @@
 ## Decisions the owners still owe
 
 - Primary name and domain (D1): `luthier.coffee`, or wait for `gitarabak.com`.
-- Mail host (D5): Google Workspace or Proton, and how many seats.
+- Mail host (D5): Google Workspace (default), Zoho Mail Lite (cheapest) or Proton (most private), and how many seats.
+- Music policy ([06](06-legal-checklist.md) C2): society licences (about ₺78,700/yr in 2027), a direct-licensed background service, or no recorded music.
+- Guest Wi-Fi ([06](06-legal-checklist.md) C5): none, or an ISP-managed hotspot.
+- Whether anything in `/dukkan` is already sold at the counter (set `durum: stokta`).
+- **Trademarks** ([06](06-legal-checklist.md) C11): my suggestion is Luthier in class 43 and Gitarabak in 37, after a free similarity search. Filing **before 31.12.2026** pays the 2026 application fees.
 - Which address goes on invoices and the künye: Kadir Turunç Sk. No:37, or Prof. Dr. Yusuf Vardar Sk. No:16/A.
 - Legal form (*esnaf* or *tacir*), which drives what the künye shows.
 - Whether to publish café prices.
@@ -42,7 +46,7 @@
 ## How to resume
 
 ```
-npm ci && npm run dev      # site at :4321, unconfirmed spots outlined
+npm ci && npm run dev      # site at :4321, unconfirmed spots outlined (npm ci takes ~15 s)
 npm run teyit              # open items
 npm run check && npm run build
 ```
