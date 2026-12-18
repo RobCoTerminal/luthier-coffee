@@ -1,0 +1,48 @@
+---
+import Terrazzo from './Terrazzo.astro';
+import Wordmark from './Wordmark.astro';
+import Hours from './Hours.astro';
+import { site, t } from '~/data/site';
+const year = 2026;
+---
+<footer class="ftr">
+  <div class="ftr__floor"><Terrazzo seed={19} height={120} density={1.1} /></div>
+  <div class="wrap ftr__grid">
+    <div class="ftr__brand">
+      <Wordmark size="md" />
+      <p class="muted">Bostanlı’da bir kahve barı ve bir gitar atölyesi. Aynı oda, iki tezgâh.</p>
+    </div>
+    <Hours lane="kahve" title="Kahve" />
+    <Hours lane="atolye" title="Atölye" />
+    <div class="ftr__contact">
+      <p class="eyebrow">Ulaş</p>
+      <ul>
+        <li {...t('address.street')}>{site.address.street}, {site.address.neighbourhood}</li>
+        <li><a href={`tel:${site.phone.e164}`}>{site.phone.display}</a></li>
+        <li {...t('whatsapp')}><a href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp</a></li>
+        <li><a href={site.social.instagramKahve} rel="noopener">@{site.lanes.kahve.instagram}</a></li>
+        <li><a href={site.social.instagramAtolye} rel="noopener">@{site.lanes.atolye.instagram}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap ftr__base">
+    <p>© {year} {site.house.name} · {site.lanes.atolye.name}</p>
+    <ul>
+      <li><a href="/kvkk">KVKK aydınlatma metni</a></li>
+      <li><a href="/cerezler">Çerezler</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .ftr { background: var(--mermer-2); color: var(--murekkep); --fg: var(--murekkep); --fg-2: var(--murekkep-2); --rule: var(--mermer-3); margin-top: auto; }
+  .ftr__floor { height: 120px; }
+  .ftr__floor :global(.terrazzo) { height: 100%; }
+  .ftr__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: var(--space-l); padding-block: var(--space-2xl) var(--space-xl); }
+  @media (max-width: 64rem) { .ftr__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 36rem) { .ftr__grid { grid-template-columns: 1fr; } }
+  .ftr__brand { display: grid; gap: var(--space-s); align-content: start; max-width: 26ch; }
+  .ftr__contact ul { list-style: none; padding: 0; margin-top: 0.6em; display: grid; gap: 0.35em; }
+  .ftr__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-s); padding-block: var(--space-m); border-top: 1px solid var(--mermer-3); font-size: var(--step-n1); color: var(--murekkep-2); }
+  .ftr__base ul { list-style: none; display: flex; gap: var(--space-m); padding: 0; }
+</style>

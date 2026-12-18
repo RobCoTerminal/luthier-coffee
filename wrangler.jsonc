@@ -1,0 +1,27 @@
+{
+  // Cloudflare Workers with Static Assets. `npm run build` writes ./dist,
+  // `npx wrangler deploy` uploads it. See docs/04-website.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "luthier",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "vars": {
+    "MAIL_FROM": "form@luthier.coffee",
+    "MAIL_TO_GENEL": "merhaba@luthier.coffee",
+    "MAIL_TO_ATOLYE": "atolye@luthier.coffee",
+    "MAIL_TO_ISBIRLIGI": "isbirligi@luthier.coffee"
+  }
+  // After Email Routing is enabled on the zone and the three inboxes are
+  // verified destination addresses, add:
+  // "send_email": [{ "name": "MAILER", "allowed_destination_addresses": ["merhaba@luthier.coffee", "atolye@luthier.coffee", "isbirligi@luthier.coffee"] }],
+  // and the custom domains:
+  // "routes": [{ "pattern": "luthier.coffee", "custom_domain": true }, { "pattern": "www.luthier.coffee", "custom_domain": true }]
+}

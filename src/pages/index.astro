@@ -1,0 +1,150 @@
+---
+import Base from '~/layouts/Base.astro';
+import Photo from '~/components/Photo.astro';
+import Strings from '~/components/Strings.astro';
+import Etiket from '~/components/Etiket.astro';
+import MapBlock from '~/components/MapBlock.astro';
+import Hours from '~/components/Hours.astro';
+import OpenStatus from '~/components/OpenStatus.astro';
+import { site } from '~/data/site';
+import atolyePano from '~/assets/photos/atolye-pano.jpg';
+import kahveTezgah from '~/assets/photos/kahve-tezgah.jpg';
+import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
+---
+<Base
+  title={site.house.name}
+  description="Bostanlı’da bir gitar atölyesi ve bir kahve barı, aynı odada. Gitar bakım, ayar ve onarım; espresso, filtre ve Türk kahvesi."
+>
+  <section class="hero wrap">
+    <div class="hero__text">
+      <p class="eyebrow">Bostanlı · Karşıyaka · İzmir</p>
+      <h1>Aynı oda, <br />iki tezgâh.</h1>
+    </div>
+    <div class="hero__side">
+      <p class="lead">Bir yanda gitarlar ayar bekliyor, öbür yanda kahve demleniyor. Luthier, bir gitar atölyesiyle bir kahve barının aynı odayı paylaştığı yer.</p>
+      <OpenStatus />
+    </div>
+  </section>
+
+  <section class="lanes wrap" aria-label="İki tezgâh">
+    <a class="lane lane--atolye" href="/atolye">
+      <Photo src={atolyePano} alt="Atölye duvarı: perde eğeleri, pensler, kumpaslar ve asılı gitarlar; tezgâhta bir gitar." sizes="(min-width: 56rem) 50vw, 100vw" ratio="4 / 5" position="30% 50%" eager />
+      <div class="lane__tag">
+        <p class="eyebrow">Atölye</p>
+        <h2 class="lane__name">{site.lanes.atolye.name}</h2>
+        <p>Bakım ve ayar, perde ve eşik işleri, elektronik, onarım.</p>
+        <span class="lane__go mono">Atölyeye geç →</span>
+      </div>
+    </a>
+    <a class="lane lane--kahve" href="/kahve">
+      <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu kahve tezgâhı; meşe tezgâh üstü, espresso makinesi ve kahve rafı." sizes="(min-width: 56rem) 50vw, 100vw" ratio="4 / 5" position="40% 60%" eager />
+      <div class="lane__tag">
+        <p class="eyebrow">Kahve</p>
+        <h2 class="lane__name">{site.lanes.kahve.name}</h2>
+        <p>Espresso, filtre kahve, Türk kahvesi ve çay.</p>
+        <span class="lane__go mono">Menüye geç →</span>
+      </div>
+    </a>
+  </section>
+
+  <div class="wrap home-strings"><Strings labels /></div>
+
+  <section class="section wrap ayar">
+    <div class="section-head">
+      <p class="eyebrow">Ortak dil</p>
+      <h2>İkisi de ayar işi.</h2>
+      <p class="lead">Bir gitarı rahat çalınır yapan da, bir kahveyi dengeli yapan da küçük ayarlardır. Tezgâhın iki ucunda aynı dikkat.</p>
+    </div>
+    <div class="ayar__grid">
+      <Etiket no="A-01">
+        <p class="eyebrow">Atölyede</p>
+        <h3>Tel yüksekliği, sap, entonasyon</h3>
+        <p>Teller klavyeden ne kadar yukarıda, sap ne kadar eğik, akort üst perdelerde tutuyor mu? Milimetrelik farklar, çalarken büyük fark yaratır.</p>
+        <p class="spec mono">AKSİYON · SAP · ENTONASYON</p>
+      </Etiket>
+      <Etiket no="K-01">
+        <p class="eyebrow">Barda</p>
+        <h3>Öğütme, oran, süre, sıcaklık</h3>
+        <p>Çekirdek ne incelikte öğütülüyor, ne kadar suyla, ne kadar sürede demleniyor? Birkaç saniyelik farklar fincanda hemen anlaşılır.</p>
+        <p class="spec mono">ÖĞÜTME · ORAN · SÜRE · °C</p>
+      </Etiket>
+    </div>
+  </section>
+
+  <section class="section lane-atolye salon">
+    <div class="wrap salon__grid">
+      <Photo src={atolyeSalon} alt="Kahve masaları ve renkli metal sandalyeler; arkada atölye tezgâhında çalışan usta." sizes="(min-width: 56rem) 55vw, 100vw" ratio="4 / 5" position="50% 40%" radius="l" />
+      <div class="salon__text">
+        <p class="eyebrow">Gitarını getir</p>
+        <h2>Beklerken bir kahve iç.</h2>
+        <p class="lead">Gitarını bırak, ne gerektiğini birlikte konuşalım. Kısa işlerde beklerken kahveni içebilir, tezgâhta neyin yapıldığını izleyebilirsin.</p>
+        <div class="btns">
+          <a class="btn btn--hardal" href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp’tan yaz</a>
+          <a class="btn btn--ghost" href="/atolye#on-kayit">Ön kayıt</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap visit" id="ziyaret">
+    <div class="section-head">
+      <p class="eyebrow">Ziyaret</p>
+      <h2>Yolun düşerse.</h2>
+    </div>
+    <MapBlock />
+    <div class="visit__hours">
+      <Hours lane="kahve" title="Kahve barı" />
+      <Hours lane="atolye" title="Atölye" />
+    </div>
+  </section>
+
+  <section class="section--tight wrap ig">
+    <p class="eyebrow">Instagram</p>
+    <p class="ig__links">
+      <a href={site.social.instagramAtolye} rel="noopener">@{site.lanes.atolye.instagram}</a>
+      <a href={site.social.instagramKahve} rel="noopener">@{site.lanes.kahve.instagram}</a>
+    </p>
+    <p class="muted">Tezgâhta bugün ne var, orada.</p>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-xl); align-items: end; padding-block: var(--space-2xl) var(--space-xl); }
+  @media (max-width: 56rem) { .hero { grid-template-columns: 1fr; gap: var(--space-m); } }
+  .hero h1 { font-size: var(--step-7); line-height: 0.95; margin-top: var(--space-s); }
+  .hero__side { display: grid; gap: var(--space-m); padding-bottom: 0.6em; }
+
+  .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s); }
+  @media (max-width: 56rem) { .lanes { grid-template-columns: 1fr; } }
+  .lane { position: relative; display: block; text-decoration: none; border-radius: var(--radius-l); overflow: hidden; color: var(--mermer); }
+  .lane :global(.photo img) { transition: transform 900ms var(--ease); }
+  .lane:hover :global(.photo img) { transform: scale(1.025); }
+  .lane__tag { position: absolute; left: var(--space-s); right: var(--space-s); bottom: var(--space-s); padding: var(--space-m); border-radius: var(--radius); display: grid; gap: 0.4em; max-width: 26rem; }
+  .lane--atolye .lane__tag { background: var(--pano); color: var(--mermer); --fg-2: var(--tas); }
+  .lane--kahve .lane__tag { background: var(--adacayi-acik); color: var(--murekkep); --fg-2: var(--murekkep-2); }
+  .lane__name { font-size: var(--step-3); font-variation-settings: 'SOFT' 100, 'WONK' 0; }
+  .lane__go { font-size: var(--step-n1); letter-spacing: 0.06em; margin-top: 0.4em; }
+  .lane--atolye .lane__go { color: var(--hardal); }
+  .lane--kahve .lane__go { color: var(--adacayi-koyu); }
+
+  .home-strings { margin-block: var(--space-2xl) 0; }
+
+  .ayar__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-m); }
+  @media (max-width: 48rem) { .ayar__grid { grid-template-columns: 1fr; } }
+  .ayar :global(.etiket) { --tag-bg: var(--mermer-2); }
+  .ayar h3 { font-size: var(--step-2); }
+  .spec { font-size: var(--step-n1); letter-spacing: 0.12em; color: var(--fg-2); border-top: 1px dashed var(--rule); padding-top: 0.8em; margin-top: 0.4em; }
+
+  .salon__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-2xl); align-items: center; }
+  @media (max-width: 56rem) { .salon__grid { grid-template-columns: 1fr; } }
+  .salon__text { display: grid; gap: var(--space-m); }
+  .btns { display: flex; flex-wrap: wrap; gap: var(--space-s); margin-top: var(--space-xs); }
+
+  .visit__hours { display: grid; grid-template-columns: repeat(2, minmax(0, 20rem)); gap: var(--space-xl); margin-top: var(--space-xl); }
+  @media (max-width: 40rem) { .visit__hours { grid-template-columns: 1fr; } }
+
+  .ig { display: grid; gap: var(--space-s); border-top: 1px solid var(--rule); padding-top: var(--space-xl); }
+  .ig__links { display: flex; flex-wrap: wrap; gap: 0.2em var(--space-l); font-family: var(--font-display); font-size: var(--step-4); font-variation-settings: 'SOFT' 100; }
+  .ig__links a { text-decoration: none; }
+  .ig__links a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+</style>

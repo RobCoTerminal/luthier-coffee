@@ -1,0 +1,127 @@
+---
+/**
+ * One form, three purposes. Posts to /api/form (worker/index.ts), which
+ * checks the honeypot and timing, validates, and emails the right inbox.
+ * Works without JavaScript (plain POST, redirect to /tesekkurler); with JS it
+ * submits inline and shows the reply in place.
+ */
+import { site } from '~/data/site';
+interface Props { konu?: 'atolye' | 'isbirligi' | 'genel'; id?: string }
+const { konu = 'genel', id = 'form' } = Astro.props;
+// Customers are addressed with "sen"; brands (iş birliği) with "siz". See docs/02-brand-system.md.
+const siz = konu === 'isbirligi';
+const L = siz
+  ? { ad: 'Adınız', iletisim: 'Telefon ya da e-posta', mesaj: 'Aklınızdaki iş birliği', kvkk: 'Mesajıma dönüş yapılabilmesi için bilgilerimin işlenmesine ilişkin', wa: 'WhatsApp’tan yazın', ok: 'Mesajınız bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. E-postayla ya da telefonla ulaşabilirsiniz.' }
+  : { ad: 'Adın', iletisim: 'Telefon ya da e-posta', mesaj: konu === 'atolye' ? 'Ne oluyor? Sorunu birkaç cümleyle anlat.' : 'Mesajın', kvkk: 'Mesajıma dönüş yapılabilmesi için bilgilerimin işlenmesine ilişkin', wa: 'WhatsApp’tan yaz', ok: 'Mesajın bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. WhatsApp’tan ya da telefonla ulaşabilirsin.' };
+---
+<form class="form" id={id} method="post" action="/api/form" data-form data-ok={L.ok} data-err={L.err} novalidate>
+  <input type="hidden" name="konu" value={konu} />
+  <input type="hidden" name="t" value="" data-started />
+  <div class="form__hp" aria-hidden="true">
+    <label>Bu alanı boş bırak <input type="text" name="web" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <div class="form__row">
+    <label class="field">
+      <span>{L.ad}</span>
+      <input name="ad" required autocomplete="name" maxlength="80" />
+    </label>
+    <label class="field">
+      <span>{L.iletisim}</span>
+      <input name="iletisim" required autocomplete="email" maxlength="120" inputmode="email" />
+    </label>
+  </div>
+
+  {konu === 'atolye' && (
+    <div class="form__row">
+      <label class="field">
+        <span>Enstrüman</span>
+        <select name="enstruman">
+          <option>Elektro gitar</option>
+          <option>Akustik gitar</option>
+          <option>Klasik gitar</option>
+          <option>Bas gitar</option>
+          <option>Başka bir şey</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Marka ve model <small>(biliyorsan)</small></span>
+        <input name="model" maxlength="120" />
+      </label>
+    </div>
+  )}
+
+  {konu === 'isbirligi' && (
+    <label class="field">
+      <span>Marka ya da kurum</span>
+      <input name="marka" required maxlength="120" autocomplete="organization" />
+    </label>
+  )}
+
+  <label class="field">
+    <span>{L.mesaj}</span>
+    <textarea name="mesaj" required rows="5" maxlength="4000"></textarea>
+  </label>
+
+  <label class="check">
+    <input type="checkbox" name="kvkk" value="evet" required />
+    <span>{L.kvkk} <a href="/kvkk" target="_blank">aydınlatma metnini</a> okudum.</span>
+  </label>
+
+  <div class="form__foot">
+    <button type="submit" class="btn">Gönder</button>
+    <p class="form__alt muted">Ya da <a href={`https://wa.me/${site.whatsapp}`} rel="noopener">{L.wa}</a>.</p>
+  </div>
+  <p class="form__msg" role="status" aria-live="polite" hidden></p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => {
+    const started = form.querySelector<HTMLInputElement>('[data-started]');
+    if (started) started.value = String(Date.now());
+    const msg = form.querySelector<HTMLElement>('.form__msg')!;
+    form.addEventListener('submit', async (e) => {
+      if (!form.checkValidity()) { e.preventDefault(); form.reportValidity(); return; }
+      e.preventDefault();
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Gönderilemedi');
+        form.reset();
+        msg.hidden = false; msg.dataset.state = 'ok';
+        msg.textContent = form.dataset.ok || '';
+      } catch (err) {
+        msg.hidden = false; msg.dataset.state = 'err';
+        msg.textContent = form.dataset.err || '';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Gönder';
+        if (started) started.value = String(Date.now());
+      }
+    });
+  });
+</script>
+
+<style>
+  .form { display: grid; gap: var(--space-m); max-width: 44rem; }
+  .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-m); }
+  @media (max-width: 40rem) { .form__row { grid-template-columns: 1fr; } }
+  .field { display: grid; gap: 0.45em; }
+  .field > span { font-size: var(--step-n1); font-family: var(--font-mono); letter-spacing: 0.04em; color: var(--fg-2); }
+  .field small { font-size: inherit; opacity: 0.75; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 0.8em 0.9em; border-radius: var(--radius);
+    border: 1px solid color-mix(in oklab, var(--fg) 22%, transparent);
+    background: color-mix(in oklab, var(--bg) 70%, white); color: var(--fg);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 22%, transparent); }
+  .field textarea { resize: vertical; min-height: 8rem; }
+  .check { display: grid; grid-template-columns: auto 1fr; gap: 0.7em; align-items: start; font-size: var(--step-n1); color: var(--fg-2); }
+  .check input { margin-top: 0.25em; width: 1.05em; height: 1.05em; accent-color: var(--murekkep); }
+  .form__foot { display: flex; flex-wrap: wrap; gap: var(--space-m); align-items: center; }
+  .form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .form__msg { padding: 0.9em 1.1em; border-radius: var(--radius); background: var(--adacayi-acik); color: var(--murekkep); }
+  .form__msg[data-state='err'] { background: #F3DDD3; }
+</style>

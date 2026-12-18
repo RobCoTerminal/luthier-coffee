@@ -1,0 +1,141 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import Photo from '~/components/Photo.astro';
+import Etiket from '~/components/Etiket.astro';
+import Hours from '~/components/Hours.astro';
+import OpenStatus from '~/components/OpenStatus.astro';
+import { site, t } from '~/data/site';
+import { fiyat } from '~/lib/tr';
+import kahveTezgah from '~/assets/photos/kahve-tezgah.jpg';
+import kahveBar from '~/assets/photos/kahve-bar.jpg';
+
+const menu = (await getCollection('menu')).sort((a, b) => a.data.sira - b.data.sira);
+const fiyatVar = menu.some((g) => g.data.kalemler.some((k) => k.fiyat));
+const cekirdekler = await getCollection('cekirdekler', ({ data }) => !data.taslak);
+
+const menuLd = {
+  '@context': 'https://schema.org', '@type': 'Menu', name: `${site.lanes.kahve.name} menüsü`, inLanguage: 'tr',
+  hasMenuSection: menu.map((g) => ({
+    '@type': 'MenuSection', name: g.data.baslik,
+    hasMenuItem: g.data.kalemler.map((k) => ({
+      '@type': 'MenuItem', name: k.ad, ...(k.aciklama ? { description: k.aciklama } : {}),
+      ...(k.fiyat ? { offers: { '@type': 'Offer', price: k.fiyat, priceCurrency: 'TRY' } } : {}),
+    })),
+  })),
+};
+---
+<Base
+  title="Kahve"
+  description="Luthier Coffee: Bostanlı’da, gitar atölyesiyle aynı odada bir kahve barı. Espresso, filtre kahve, Türk kahvesi ve çay."
+  image="/og/og-kahve.png"
+  jsonld={[menuLd]}
+>
+  <section class="lane-kahve k-hero">
+    <div class="k-hero__flutes" aria-hidden="true"></div>
+    <div class="wrap k-hero__grid">
+      <div class="k-hero__text">
+        <p class="eyebrow">Kahve · <span lang="en">{site.lanes.kahve.name}</span></p>
+        <h1>Kahve, <br />gitarların <br />yanında.</h1>
+        <p class="lead">Espresso, filtre ve Türk kahvesi. Tezgâhın bir ucunda kahve demlenirken öbür ucunda bir gitarın ayarı yapılıyor.</p>
+        <OpenStatus lane="kahve" />
+      </div>
+      <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu ön yüzlü kahve tezgâhı; meşe tezgâh, espresso makinesi, rafta kahve paketleri ve terrazzo zemin." sizes="(min-width: 56rem) 40vw, 100vw" ratio="3 / 4" position="45% 55%" eager radius="arch" />
+    </div>
+  </section>
+
+  <section class="section wrap menu" id="menu">
+    <div class="section-head menu__head">
+      <p class="eyebrow">Menü</p>
+      <h2>Tezgâhta</h2>
+      {!fiyatVar && <p class="muted" {...t('kahve.menu')}>Güncel fiyatlar tezgâhtaki tahtada.</p>}
+    </div>
+    <div class="menu__grid">
+      {menu.map((g) => (
+        <Etiket>
+          <h3>{g.data.baslik}</h3>
+          <ul class="kalemler">
+            {g.data.kalemler.map((k) => (
+              <li>
+                <span class="kalem__ad">{k.ad}</span>
+                {k.fiyat && (<><span class="kalem__dots" aria-hidden="true"></span><span class="kalem__fiyat mono num">{fiyat(k.fiyat)}</span></>)}
+                {k.aciklama && <span class="kalem__not">{k.aciklama}</span>}
+              </li>
+            ))}
+          </ul>
+          {g.data.not && <p class="muted menu__not">{g.data.not}</p>}
+        </Etiket>
+      ))}
+    </div>
+  </section>
+
+  {cekirdekler.length > 0 && (
+    <section class="section wrap" id="cekirdek">
+      <div class="section-head">
+        <p class="eyebrow">Değirmende</p>
+        <h2>Bu hafta</h2>
+      </div>
+      <div class="cekirdek__grid">
+        {cekirdekler.map((c) => (
+          <Etiket>
+            <p class="eyebrow">{c.data.kavurucu}</p>
+            <h3>{c.data.ad}</h3>
+            <dl class="cekirdek__spec mono">
+              {c.data.koken && (<><dt>Köken</dt><dd>{c.data.koken}</dd></>)}
+              {c.data.islem && (<><dt>İşlem</dt><dd>{c.data.islem}</dd></>)}
+              {c.data.kavrum && (<><dt>Kavrum</dt><dd>{c.data.kavrum}</dd></>)}
+            </dl>
+            {c.data.notlar.length > 0 && <p class="cekirdek__notlar">{c.data.notlar.join(' · ')}</p>}
+          </Etiket>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="section lane-kahve bar">
+    <div class="wrap bar__grid">
+      <Photo src={kahveBar} alt="Barın yakın görünümü: renkli cam mozaik lamba, espresso makinesi, kahve rafı ve sarı Luthier kutusu." sizes="(min-width: 56rem) 60vw, 100vw" ratio="4 / 3" position="50% 50%" radius="l" />
+      <div class="bar__text">
+        <p class="eyebrow">Ziyaret</p>
+        <h2>Vapura yürüme mesafesinde.</h2>
+        <p>{site.address.street}, {site.address.neighbourhood}. {site.landmark.name}’ne yürüyerek yaklaşık {site.landmark.walkMinutes} dakika.</p>
+        <Hours lane="kahve" title="Bar saatleri" />
+        <p><a class="btn btn--adacayi" href="/iletisim">Yol tarifi ve iletişim</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .k-hero { position: relative; overflow: hidden; padding-block: var(--space-2xl); }
+  .k-hero__flutes {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 22px, color-mix(in oklab, var(--adacayi) 40%, transparent) 22px 23px, transparent 23px 26px, color-mix(in oklab, white 35%, transparent) 26px 27px);
+    mask-image: linear-gradient(90deg, transparent 0%, black 55%, black 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 55%, black 100%);
+    opacity: 0.7;
+  }
+  .k-hero__grid { position: relative; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--space-2xl); align-items: center; }
+  @media (max-width: 56rem) { .k-hero__grid { grid-template-columns: 1fr; } }
+  .k-hero__text { display: grid; gap: var(--space-m); }
+  .k-hero h1 { font-size: var(--step-7); line-height: 0.95; }
+
+  .menu__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-m); align-items: start; }
+  .menu :global(.etiket) { --tag-bg: var(--mermer-2); }
+  .menu__grid h3 { font-size: var(--step-2); }
+  .kalemler { list-style: none; padding: 0; display: grid; gap: 0.55em; margin-top: 0.3em; }
+  .kalemler li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 0.5em; }
+  .kalem__ad { font-size: var(--step-0); font-weight: 500; }
+  .kalem__dots { border-bottom: 1.5px dotted var(--rule); transform: translateY(-0.3em); }
+  .kalem__fiyat { font-size: 0.95em; }
+  .kalem__not { grid-column: 1 / -1; font-size: var(--step-n1); color: var(--fg-2); margin-top: -0.35em; }
+
+  .cekirdek__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-m); }
+  .cekirdek__spec { display: grid; grid-template-columns: auto 1fr; gap: 0.2em 1em; font-size: 0.8rem; }
+  .cekirdek__spec dt { color: var(--fg-2); }
+
+  .bar__grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-2xl); align-items: center; }
+  @media (max-width: 56rem) { .bar__grid { grid-template-columns: 1fr; } }
+  .bar__text { display: grid; gap: var(--space-m); }
+  .bar__text :global(.hours) { max-width: 22rem; }
+</style>

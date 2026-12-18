@@ -1,0 +1,25 @@
+# Kahve menüsü. Fiyat (TL, KDV dahil) eklendiğinde sayfada görünür.
+# Kalemler tezgâhtaki karatahtadan alındı (Aralık 2026); fiyatlar teyit bekliyor.
+- id: espresso-bazli
+  baslik: Espresso bazlı
+  sira: 1
+  kalemler:
+    - ad: Espresso
+    - ad: Americano
+    - ad: Latte
+    - ad: Cappuccino
+    - ad: Mocha
+    - ad: İlave shot
+      aciklama: Herhangi bir kahveye
+- id: demleme
+  baslik: Demleme
+  sira: 2
+  kalemler:
+    - ad: Filtre kahve
+      aciklama: Günün çekirdeğiyle
+- id: geleneksel
+  baslik: Geleneksel
+  sira: 3
+  kalemler:
+    - ad: Türk kahvesi
+    - ad: Çay

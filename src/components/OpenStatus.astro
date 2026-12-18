@@ -1,0 +1,66 @@
+---
+/**
+ * "Şu an açık · 17.00'ye kadar". Server renders the weekly hours; a tiny
+ * script swaps in the live status computed in Europe/Istanbul time, with
+ * correct Turkish suffixes (see src/lib/tr.ts).
+ */
+import { site, hoursRows, type DayHours } from '~/data/site';
+interface Props { lane?: 'atolye' | 'kahve'; class?: string }
+const { lane = 'kahve', class: cls } = Astro.props;
+const rows = site.hours[lane] as readonly DayHours[];
+const summary = hoursRows(rows).map((r) => `${r.label} ${r.value}`).join(' · ');
+---
+<p class:list={['open-status', cls]} data-open-status data-hours={JSON.stringify(rows)} data-tz={site.timeZone}>
+  <span class="open-status__dot" aria-hidden="true"></span>
+  <span class="open-status__text">{summary}</span>
+</p>
+
+<script>
+  import { timeWith } from '~/lib/tr';
+  const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  type Row = { days: number[]; open: string; close: string };
+  const mins = (s: string) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+
+  function nowIn(tz: string) {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.find((p) => p.type === 'weekday')!.value);
+    const h = Number(parts.find((p) => p.type === 'hour')!.value) % 24;
+    const m = Number(parts.find((p) => p.type === 'minute')!.value);
+    return { day: wd, min: h * 60 + m };
+  }
+
+  function status(rows: Row[], tz: string) {
+    const { day, min } = nowIn(tz);
+    const today = rows.find((r) => r.days.includes(day));
+    if (today && min >= mins(today.open) && min < mins(today.close)) {
+      return { open: true, text: `Şu an açık · ${timeWith(today.close, 'dat')} kadar` };
+    }
+    if (today && min < mins(today.open)) return { open: false, text: `Bugün ${timeWith(today.open, 'loc')} açılıyor` };
+    for (let k = 1; k <= 7; k++) {
+      const d = (day + k) % 7;
+      const r = rows.find((x) => x.days.includes(d));
+      if (r) return { open: false, text: `Şu an kapalı · ${k === 1 ? 'Yarın' : days[d]} ${timeWith(r.open, 'loc')} açılıyor` };
+    }
+    return { open: false, text: 'Şu an kapalı' };
+  }
+
+  function paint() {
+    document.querySelectorAll<HTMLElement>('[data-open-status]').forEach((el) => {
+      try {
+        const s = status(JSON.parse(el.dataset.hours || '[]'), el.dataset.tz || 'Europe/Istanbul');
+        el.classList.toggle('is-open', s.open);
+        el.classList.add('is-live');
+        el.querySelector('.open-status__text')!.textContent = s.text;
+      } catch { /* keep the static hours */ }
+    });
+  }
+  paint();
+  setInterval(paint, 60_000);
+</script>
+
+<style>
+  .open-status { display: inline-flex; align-items: center; gap: 0.55em; font-family: var(--font-mono); font-size: var(--step-n1); letter-spacing: 0.02em; color: var(--fg-2); }
+  .open-status__dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.5; flex: none; }
+  .open-status.is-open .open-status__dot { background: #3E9B6A; opacity: 1; box-shadow: 0 0 0 3px color-mix(in oklab, #3E9B6A 25%, transparent); }
+  .open-status.is-live:not(.is-open) .open-status__dot { background: var(--kiremit); opacity: 1; }
+</style>

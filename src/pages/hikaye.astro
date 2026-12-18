@@ -1,0 +1,42 @@
+---
+import Base from '~/layouts/Base.astro';
+import Photo from '~/components/Photo.astro';
+import Strings from '~/components/Strings.astro';
+import { t } from '~/data/site';
+import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
+import kahveBar from '~/assets/photos/kahve-bar.jpg';
+---
+<Base title="Hikâye" description="Gitarabak bir müzisyenin gitar atölyesi olarak başladı; bugün aynı odada bir kahve barıyla birlikte: Luthier.">
+  <article class="story">
+    <header class="wrap story__head">
+      <p class="eyebrow">Hikâye</p>
+      <h1>Bir müzisyenin <br />atölyesi.</h1>
+    </header>
+
+    <div class="wrap story__body" {...t('hikaye')}>
+      <div class="prose story__text">
+        <p class="lead">Gitarabak, bir müzisyenin atölyesi olarak başladı. Adı da işini anlatıyordu: gitara bakmak.</p>
+        <p>Bostanlı’da bir köşe dükkânda teller değişti, perdeler düzeltildi, sesi kısılmış gitarlar yeniden çalınır oldu. Tezgâhın başında gitarı yalnızca onaran değil, çalan biri vardı. Bir gitarın nasıl hissettirmesi gerektiğini elleriyle bilen biri.</p>
+        <p>Sonra odanın bir yanına bir kahve tezgâhı kuruldu. Gitarını getiren beklerken kahvesini içsin, kahveye gelen de tezgâhta ne yapıldığını görsün diye.</p>
+        <h2>Neden Luthier?</h2>
+        <p><em>Luthier</em>, Fransızcada telli çalgı yapan ve onaran usta demek; sözcük, lavta anlamına gelen <em>luth</em>’ten geliyor. Kahve barına da bu adı verdik, çünkü bu oda hâlâ her şeyden önce bir ustanın odası.</p>
+        <p>Bugün aynı odada iki tezgâh var. Biri meşe, öbürü adaçayı yeşili. İkisi de ayar işi.</p>
+      </div>
+      <div class="story__photos">
+        <Photo src={atolyeSalon} alt="Kahve masaları ve metal sandalyeler; arkada atölye tezgâhı, duvarda asılı gitarlar." ratio="4 / 5" sizes="(min-width: 56rem) 40vw, 100vw" radius="l" />
+        <Photo src={kahveBar} alt="Kahve barı: mozaik lamba, espresso makinesi ve kahve rafı." ratio="4 / 3" sizes="(min-width: 56rem) 40vw, 100vw" radius="l" />
+      </div>
+    </div>
+    <div class="wrap"><Strings labels /></div>
+  </article>
+</Base>
+
+<style>
+  .story__head { padding-block: var(--space-2xl) var(--space-xl); }
+  .story__head h1 { font-size: var(--step-7); line-height: 0.95; margin-top: var(--space-s); }
+  .story__body { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-2xl); padding-bottom: var(--space-2xl); }
+  @media (max-width: 56rem) { .story__body { grid-template-columns: 1fr; } }
+  .story__text .lead { max-width: 30ch; }
+  .story__photos { display: grid; gap: var(--space-m); align-content: start; }
+  .story :global(.strings) { margin-bottom: var(--space-2xl); }
+</style>

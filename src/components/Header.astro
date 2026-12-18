@@ -1,0 +1,69 @@
+---
+import Wordmark from './Wordmark.astro';
+import OpenStatus from './OpenStatus.astro';
+const nav = [
+  { href: '/atolye', label: 'Atölye' },
+  { href: '/kahve', label: 'Kahve' },
+  { href: '/hikaye', label: 'Hikâye' },
+  { href: '/dukkan', label: 'Dükkân' },
+  { href: '/isbirligi', label: 'İş birliği' },
+  { href: '/iletisim', label: 'İletişim' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a href="/" class="hdr__home" aria-label="Luthier, ana sayfa"><Wordmark size="sm" /></a>
+    <nav class="hdr__nav" aria-label="Ana menü">
+      <ul>
+        {nav.map((n) => <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="hdr__status"><OpenStatus /></div>
+    <button class="hdr__menu" popovertarget="mobil-menu" aria-label="Menüyü aç">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div id="mobil-menu" popover class="sheet">
+    <div class="sheet__in">
+      <div class="sheet__top">
+        <Wordmark size="sm" />
+        <button popovertarget="mobil-menu" popovertargetaction="hide" class="sheet__close" aria-label="Menüyü kapat">Kapat</button>
+      </div>
+      <nav aria-label="Mobil menü">
+        <ul>
+          <li><a href="/">Ana sayfa</a></li>
+          {nav.map((n) => <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <OpenStatus />
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr { position: sticky; top: 0; z-index: 50; background: color-mix(in oklab, var(--mermer) 92%, transparent); backdrop-filter: saturate(1.2) blur(10px); -webkit-backdrop-filter: saturate(1.2) blur(10px); border-bottom: 1px solid var(--mermer-3); color: var(--murekkep); --fg: var(--murekkep); --fg-2: var(--murekkep-2); }
+  .hdr__in { display: flex; align-items: center; gap: var(--space-l); min-height: 4.25rem; }
+  .hdr__home { text-decoration: none; }
+  .hdr__nav { margin-left: auto; }
+  .hdr__nav ul { list-style: none; display: flex; gap: clamp(0.9rem, 1.6vw, 1.6rem); padding: 0; }
+  .hdr__nav a { text-decoration: none; font-weight: 500; font-size: 0.95rem; padding: 0.4em 0; position: relative; }
+  .hdr__nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--dur) var(--ease); }
+  .hdr__nav a:hover::after, .hdr__nav a[aria-current='page']::after { transform: scaleX(1); }
+  .hdr__status { white-space: nowrap; }
+  .hdr__menu { display: none; flex: none; margin-left: auto; width: 44px; height: 44px; border: 0; background: transparent; position: relative; }
+  .hdr__menu span { position: absolute; left: 11px; right: 11px; height: 1.5px; background: currentColor; }
+  .hdr__menu span:first-child { top: 18px; } .hdr__menu span:last-child { top: 25px; }
+  @media (max-width: 72rem) { .hdr__status { display: none; } }
+  @media (max-width: 56rem) { .hdr__nav { display: none; } .hdr__menu { display: block; } }
+
+  .sheet { inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--mermer); color: var(--murekkep); }
+  .sheet::backdrop { background: rgba(0,0,0,0.2); }
+  .sheet__in { display: grid; align-content: start; gap: var(--space-xl); padding: var(--space-s) var(--gutter) var(--space-xl); min-height: 100%; }
+  .sheet__top { display: flex; justify-content: space-between; align-items: center; min-height: 3.2rem; }
+  .sheet__close { border: 1px solid var(--mermer-3); background: transparent; border-radius: 999px; padding: 0.5em 1em; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .sheet ul { list-style: none; padding: 0; display: grid; gap: 0.2em; }
+  .sheet nav a { font-family: var(--font-display); font-size: var(--step-4); font-variation-settings: 'SOFT' 100; text-decoration: none; line-height: 1.15; }
+  .sheet nav a[aria-current='page'] { color: var(--kiremit-koyu); }
+</style>

@@ -1,0 +1,38 @@
+---
+/**
+ * Working wordmark. The café's real marks (the script "Luthier" on the yellow
+ * box, the oval "LUTHIER · COFFEE & WORKSHOP" cup sticker) replace this as
+ * soon as the vector files arrive: drop an SVG into src/assets/brand/ and
+ * swap the markup below. See docs/02-brand-system.md.
+ */
+import { site } from '~/data/site';
+interface Props { size?: 'sm' | 'md' | 'lg'; descriptor?: boolean; as?: 'span' | 'div' }
+const { size = 'md', descriptor = true, as: Tag = 'span' } = Astro.props;
+---
+<Tag class:list={['wordmark', `wordmark--${size}`]}>
+  <span class="wordmark__name" lang="fr">{site.house.name}</span>
+  {descriptor && <span class="wordmark__desc" lang="en">{site.house.descriptor}</span>}
+</Tag>
+
+<style>
+  .wordmark { display: inline-grid; justify-items: start; line-height: 1; gap: 0.32em; color: inherit; }
+  .wordmark__name {
+    font-family: var(--font-display);
+    font-weight: 560;
+    font-variation-settings: 'SOFT' 100, 'WONK' 0, 'opsz' 72;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 1.32em;
+    margin-right: -0.14em;
+  }
+  .wordmark__desc {
+    font-family: var(--font-mono);
+    font-size: 0.56em;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .wordmark--sm { font-size: 0.95rem; }
+  .wordmark--md { font-size: 1.15rem; }
+  .wordmark--lg { font-size: clamp(1.6rem, 1rem + 2.5vw, 2.6rem); }
+</style>

@@ -1,0 +1,53 @@
+---
+import mapSvg from '~/assets/map/bostanli.svg?raw';
+import { site, fullAddress, t } from '~/data/site';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<figure class:list={['mapblock', { 'mapblock--compact': compact }]}>
+  <div class="mapblock__map" set:html={mapSvg} />
+  <figcaption class="mapblock__cap">
+    <address {...t('address.street')}>
+      <strong>{site.house.name}</strong><br />
+      {site.address.street}<br />
+      <span class="muted">{site.address.corner}</span><br />
+      {site.address.neighbourhood}, {site.address.postalCode} {site.address.district}/{site.address.city}
+    </address>
+    <p class="muted">{site.landmark.name}’ne yürüyerek {site.landmark.walkMinutes} dakika.</p>
+    <p class="mapblock__links">
+      <a href={site.maps.google} rel="noopener" target="_blank">Google Haritalar</a>
+      <a href={site.maps.apple} rel="noopener" target="_blank">Apple Haritalar</a>
+      <a href={site.maps.yandex} rel="noopener" target="_blank">Yandex</a>
+    </p>
+  </figcaption>
+</figure>
+
+<style>
+  .mapblock { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); gap: var(--space-l); align-items: end; }
+  .mapblock--compact { grid-template-columns: 1fr; }
+  @media (max-width: 52rem) { .mapblock { grid-template-columns: 1fr; } }
+  .mapblock__map { border-radius: var(--radius-l); overflow: hidden; background: #EEE8DC; aspect-ratio: 1200 / 905; }
+  .mapblock__map :global(svg) { width: 100%; height: 100%; display: block; }
+  .mapblock__cap { display: grid; gap: var(--space-s); font-style: normal; }
+  .mapblock__cap address { font-style: normal; line-height: 1.5; }
+  .mapblock__cap strong { font-family: var(--font-display); font-size: var(--step-2); font-weight: 500; font-variation-settings: 'SOFT' 100; }
+  .mapblock__links { display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; font-family: var(--font-mono); font-size: var(--step-n1); }
+
+  /* map theme */
+  .mapblock__map :global(.map-land) { fill: #EEE8DC; }
+  .mapblock__map :global(.map-sea), .mapblock__map :global(.map-water path) { fill: #B8CCC3; }
+  .mapblock__map :global(.map-park path) { fill: #D2DDCB; }
+  .mapblock__map :global(.map-bldg path) { fill: #E3DBCB; stroke: #D6CCB9; stroke-width: 0.5; }
+  .mapblock__map :global(.map-path path) { fill: none; stroke: #FBF8F2; stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .mapblock__map :global(.map-minor path) { fill: none; stroke: #FBF8F2; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .mapblock__map :global(.map-major path) { fill: none; stroke: #FBF8F2; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+  .mapblock__map :global(.map-pier path) { fill: #E3DBCB; stroke: #9C907B; stroke-width: 1; }
+  .mapblock__map :global(.map-street) { font: 500 15px/1 var(--font-mono); fill: #6B6455; letter-spacing: 0.04em; dominant-baseline: middle; }
+  .mapblock__map :global(.map-poi) { font: 600 17px/1 var(--font-text); fill: var(--lacivert); }
+  .mapblock__map :global(.map-ferry circle) { fill: var(--lacivert); }
+  .mapblock__map :global(.map-sea-label) { font: italic 400 30px/1 var(--font-display); fill: #5F7D72; letter-spacing: 0.06em; }
+  .mapblock__map :global(.map-pin-halo) { fill: var(--kiremit); opacity: 0.18; }
+  .mapblock__map :global(.map-pin-dot) { fill: var(--kiremit); stroke: #FBF8F2; stroke-width: 4; }
+  .mapblock__map :global(.map-pin-label) { font: 600 26px/1 var(--font-display); fill: var(--murekkep); letter-spacing: 0.12em; }
+  .mapblock__map :global(.map-credit) { font: 11px/1 var(--font-text); fill: #8A8272; }
+</style>

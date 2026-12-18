@@ -1,0 +1,23 @@
+---
+import Base from '~/layouts/Base.astro';
+import FretRule from '~/components/FretRule.astro';
+---
+<Base title="Sayfa bulunamadı" description="Aradığın sayfa burada değil." noindex>
+  <section class="wrap section nf">
+    <FretRule frets={12} />
+    <p class="eyebrow">404</p>
+    <h1>Bu sayfa burada değil.</h1>
+    <p class="lead">Taşınmış ya da hiç var olmamış olabilir. Buradan devam edebilirsin:</p>
+    <ul class="nf__links">
+      <li><a href="/atolye">Atölye</a></li>
+      <li><a href="/kahve">Kahve</a></li>
+      <li><a href="/iletisim">İletişim</a></li>
+      <li><a href="/">Ana sayfa</a></li>
+    </ul>
+  </section>
+</Base>
+<style>
+  .nf { display: grid; gap: var(--space-m); }
+  .nf h1 { font-size: var(--step-6); }
+  .nf__links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-l); font-family: var(--font-display); font-size: var(--step-2); font-variation-settings: 'SOFT' 100; }
+</style>

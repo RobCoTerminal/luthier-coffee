@@ -1,0 +1,70 @@
+---
+import Base from '~/layouts/Base.astro';
+import Etiket from '~/components/Etiket.astro';
+import Strings from '~/components/Strings.astro';
+import ContactForm from '~/components/ContactForm.astro';
+import { site, t } from '~/data/site';
+const teklifler = [
+  { k: 'Atölyede deneme', m: 'Tel, manyetik, bakım ürünü ya da aksesuar: ürünlerinizi gerçek işlerde kullanır, gördüklerimizi açıkça paylaşırız.' },
+  { k: 'Lansman ve demo günleri', m: 'Yeni bir gitarı, pedalı ya da amfiyi tanıtmak için küçük ve samimi bir oda. Gitarcıların zaten uğradığı bir yer.' },
+  { k: 'Konuk kavurucu', m: 'Kahve markalarıyla dönemsel çekirdek seçkileri, tadım ve demleme buluşmaları.' },
+  { k: 'Atölye buluşmaları', m: 'Tel değiştirme, temel bakım ve ayar üzerine küçük gruplarla uygulamalı buluşmalar.' },
+  { k: 'Tezgâhtan içerik', m: 'Gerçek işlerden onarım hikâyeleri, önce ve sonra kayıtları, demleme notları.' },
+];
+---
+<Base title="İş birliği" description="Gitar, müzik ve kahve markalarıyla iş birliği: atölyede ürün denemeleri, lansmanlar, konuk kavurucular ve buluşmalar. Luthier, Bostanlı.">
+  <section class="wrap c-head">
+    <p class="eyebrow">Markalar için</p>
+    <h1>Birlikte bir şey <br />yapalım.</h1>
+    <p class="lead">Gitar, müzik ve kahve markalarıyla çalışmaya açığız. Elimizde çalışan bir atölye, bir kahve barı ve ikisinin buluştuğu bir oda var.</p>
+  </section>
+
+  <section class="lane-atolye section">
+    <div class="wrap">
+      <ol class="teklifler">
+        {teklifler.map((x, i) => (
+          <Etiket as="li" no={`İ-${String(i + 1).padStart(2, '0')}`}>
+            <h2 class="h3">{x.k}</h2>
+            <p>{x.m}</p>
+          </Etiket>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section wrap c-facts">
+    <div>
+      <p class="eyebrow">Kısaca</p>
+      <dl class="facts">
+        <div><dt>Yer</dt><dd>{site.address.neighbourhood}, {site.address.district} · {site.address.city}</dd></div>
+        <div><dt>Atölye</dt><dd>Gitar bakım, ayar ve onarım · @{site.lanes.atolye.instagram}</dd></div>
+        <div><dt>Bar</dt><dd>Espresso, filtre, Türk kahvesi · @{site.lanes.kahve.instagram}</dd></div>
+        <div {...t('email')}><dt>E-posta</dt><dd><a href={`mailto:${site.email.collab}`}>{site.email.collab}</a></dd></div>
+      </dl>
+    </div>
+    <Strings labels />
+  </section>
+
+  <section class="section lane-kagit" id="yaz">
+    <div class="wrap form-grid">
+      <div class="section-head">
+        <p class="eyebrow">Yazın</p>
+        <h2>Fikrinizi anlatın.</h2>
+        <p class="lead">Kısa bir not yeterli. Ne düşündüğünüzü ve zamanlamayı yazın, biz dönelim.</p>
+      </div>
+      <ContactForm konu="isbirligi" id="isbirligi-form" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .c-head { padding-block: var(--space-2xl) var(--space-xl); display: grid; gap: var(--space-m); }
+  .c-head h1 { font-size: var(--step-6); }
+  .teklifler { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-m); }
+  .c-facts { display: grid; gap: var(--space-xl); }
+  .facts { display: grid; gap: 0; margin-top: var(--space-s); max-width: 48rem; }
+  .facts > div { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-m); padding-block: 0.8em; border-top: 1px solid var(--rule); }
+  .facts dt { font-family: var(--font-mono); font-size: var(--step-n1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); padding-top: 0.2em; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--space-2xl); align-items: start; }
+  @media (max-width: 56rem) { .form-grid { grid-template-columns: 1fr; } }
+</style>

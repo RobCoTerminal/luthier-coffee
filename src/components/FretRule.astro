@@ -1,0 +1,40 @@
+---
+/**
+ * A fret-slotting rule for a 648 mm (25.5 in) scale, like the templates on
+ * the workshop pegboard. Fret n sits at L × (1 − 2^(−n/12)); the inlay
+ * positions get dots, the 12th a double dot. Drawn to the octave.
+ */
+interface Props { frets?: number; class?: string }
+const { frets = 12, class: cls } = Astro.props;
+const L = 648;
+const span = L * (1 - Math.pow(2, -frets / 12));
+const pos = Array.from({ length: frets + 1 }, (_, n) => (L * (1 - Math.pow(2, -n / 12))) / span * 1000);
+const inlays = [3, 5, 7, 9, 15, 17, 19, 21].filter((n) => n <= frets);
+---
+<div class:list={['fretrule', cls]} aria-hidden="true">
+  <svg viewBox="0 0 1000 46" preserveAspectRatio="none" width="100%" height="46">
+    <line x1="0" x2="1000" y1="10" y2="10" class="fr-edge" vector-effect="non-scaling-stroke" />
+    {pos.map((x, n) => (
+      <line x1={x} x2={x} y1="10" y2={n === 0 ? 30 : n % 12 === 0 ? 30 : 22} class={n === 0 ? 'fr-nut' : 'fr-fret'} vector-effect="non-scaling-stroke" />
+    ))}
+  </svg>
+  <div class="fretrule__marks">
+    {inlays.map((n) => <span style={`left:${(pos[n - 1] + pos[n]) / 20}%`} class="dot" />)}
+    {frets >= 12 && <span style={`left:${(pos[11] + pos[12]) / 20}%`} class="dot dot--double" />}
+    {[0, 3, 5, 7, 9, 12].filter((n) => n <= frets).map((n) => (
+      <span style={`left:${pos[n] / 10}%`} class="num">{n}</span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .fretrule { position: relative; height: 46px; color: var(--fg-2); }
+  .fretrule svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fr-edge { stroke: currentColor; stroke-width: 1; }
+  .fr-fret { stroke: currentColor; stroke-width: 1; }
+  .fr-nut { stroke: currentColor; stroke-width: 2.5; }
+  .fretrule__marks { position: absolute; inset: 0; }
+  .dot { position: absolute; top: 15px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
+  .dot--double { box-shadow: 0 9px 0 var(--accent); top: 12px; }
+  .num { position: absolute; top: 32px; transform: translateX(-50%); font: 500 10px/1 var(--font-mono); letter-spacing: 0.04em; }
+</style>
