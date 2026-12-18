@@ -5,16 +5,20 @@
  * only runs for /api/* (see wrangler.jsonc `run_worker_first`). It takes the
  * contact, repair-intake and collaboration forms, filters bots without any
  * third-party script (honeypot + minimum fill time + size limits), and emails
- * the submission to the right inbox through Cloudflare Email Routing's
- * `send_email` binding, which can only deliver to verified addresses: the
- * business's own inboxes. Nothing is stored and nothing is tracked.
+ * the submission to the right inbox through Cloudflare Email Service's
+ * `send_email` binding. On the Workers Free plan that binding can only deliver
+ * to verified destination addresses, which here are the business's own
+ * inboxes. Nothing is stored and nothing is tracked.
+ *
+ * The sender is a subdomain (bildirim.luthier.coffee) onboarded to Email
+ * Service, so its automatic DMARC record never touches the apex, where
+ * Google Workspace sends the business's real mail. See docs/03.
  */
-import { EmailMessage } from 'cloudflare:email';
 
 export interface Env {
   ASSETS: Fetcher;
-  MAILER?: SendEmail;            // Email Routing binding (configure in wrangler.jsonc)
-  MAIL_FROM: string;             // e.g. form@luthier.coffee (an Email Routing domain)
+  MAILER?: SendEmail;            // Email Service binding (configure in wrangler.jsonc)
+  MAIL_FROM: string;             // e.g. form@bildirim.luthier.coffee (onboarded sending subdomain)
   MAIL_TO_GENEL: string;         // verified destination addresses
   MAIL_TO_ATOLYE: string;
   MAIL_TO_ISBIRLIGI: string;
@@ -76,12 +80,17 @@ async function handleForm(req: Request, env: Env): Promise<Response> {
 
   const replyTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.iletisim) ? data.iletisim : undefined;
   const lines = Object.entries(FIELDS).filter(([k]) => data[k]).map(([k, f]) => `${f.label}: ${data[k]}`);
-  const body = [`${KONU_AD[konu]} · luthier.coffee`, '', ...lines, '', `Gönderim: ${new Date().toISOString()}`].join('\n');
+  const body = [`${KONU_AD[konu]} · luthier.coffee`, '', ...lines, '', `Gönderim: ${istanbulNow()}`].join('\n');
   const subject = `${KONU_AD[konu]}: ${data.ad}${data.marka ? ` (${data.marka})` : ''}`;
 
   try {
-    const raw = mime({ from: env.MAIL_FROM, to, replyTo, subject, body });
-    await env.MAILER.send(new EmailMessage(env.MAIL_FROM, to, raw));
+    await env.MAILER.send({
+      from: { name: 'Luthier web', email: env.MAIL_FROM },
+      to,
+      ...(replyTo ? { replyTo } : {}),
+      subject: subject.replace(/[\r\n]/g, ' '),
+      text: body,
+    });
   } catch (err) {
     console.error('form: send failed', err);
     return fail('Gönderilemedi', 502);
@@ -89,28 +98,18 @@ async function handleForm(req: Request, env: Env): Promise<Response> {
   return wantsJson ? json({ ok: true }) : redirect('/tesekkurler');
 }
 
+/** 18.12.2026 17.20, Istanbul time, TDK style (dot between hour and minute). */
+function istanbulNow() {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).map((x) => [x.type, x.value]),
+  );
+  return `${p.day}.${p.month}.${p.year} ${p.hour}.${p.minute}`;
+}
+
 /** Strip control characters (header-injection safe), trim, cap length. */
 function clean(s: string, max: number) {
   return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/\r\n?/g, '\n').trim().slice(0, max);
-}
-
-/** Minimal RFC 5322 message with UTF-8 subject and base64 body (Turkish-safe). */
-function mime(m: { from: string; to: string; replyTo?: string; subject: string; body: string }) {
-  const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
-  const wrap = (s: string) => s.replace(/.{1,76}/g, '$&\r\n');
-  const id = `<${crypto.randomUUID()}@${m.from.split('@')[1]}>`;
-  const headers = [
-    `From: Luthier web <${m.from}>`,
-    `To: <${m.to}>`,
-    m.replyTo ? `Reply-To: <${m.replyTo.replace(/[<>\r\n]/g, '')}>` : '',
-    `Subject: =?UTF-8?B?${b64(m.subject.replace(/[\r\n]/g, ' '))}?=`,
-    `Message-ID: ${id}`,
-    `Date: ${new Date().toUTCString()}`,
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
-  ].filter(Boolean);
-  return headers.join('\r\n') + '\r\n\r\n' + wrap(b64(m.body));
 }
 
 const json = (obj: unknown, status = 200) =>
