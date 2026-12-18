@@ -35,9 +35,28 @@ def dp(pts, tol):
     return [pts[0], pts[-1]]
 
 def path(pts, close=False):
-    pts = dp(pts, 0.6)
-    s = 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts)
-    return s + ('Z' if close else '')
+    # Integer coordinates, relative after the first point: at a 1200-unit
+    # viewBox drawn at most 1200 px wide, rounding stays under one pixel.
+    pts = dp(pts, 0.8)
+    if close and len(pts) > 2:
+        # One winding direction for every ring, so merged nonzero fills never cut holes.
+        area = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]))
+        if area < 0: pts = pts[::-1]
+    q = []
+    for x, y in pts:
+        p = (round(x), round(y))
+        if not q or p != q[-1]: q.append(p)
+    if len(q) < 2: return ''
+    num = lambda v: str(v)
+    out = [f'M{q[0][0]} {q[0][1]}l']
+    parts = []
+    for (ax, ay), (bx, by) in zip(q, q[1:]):
+        dx, dy = bx - ax, by - ay
+        parts.append(f'{dx}' + (f' {dy}' if dy >= 0 else f'{dy}'))
+    body = ''
+    for part in parts:
+        body += (part if (not body or part.startswith('-')) else ' ' + part)
+    return out[0] + body + ('z' if close else '')
 
 def main(src):
     r = ET.parse(src).getroot()
@@ -99,13 +118,13 @@ def main(src):
            '<defs>' + ''.join(defs) + '</defs>',
            '<rect class="map-land" width="100%" height="100%"/>',
            f'<path class="map-sea" d="{path(sea, True)}"/>',
-           '<g class="map-park">' + ''.join(f'<path d="{d}"/>' for d in groups['park']) + '</g>',
-           '<g class="map-water">' + ''.join(f'<path d="{d}"/>' for d in groups['water']) + '</g>',
-           '<g class="map-bldg">' + ''.join(f'<path d="{d}"/>' for d in groups['bldg']) + '</g>',
-           '<g class="map-path">' + ''.join(f'<path d="{d}"/>' for d in groups['path']) + '</g>',
-           '<g class="map-minor">' + ''.join(f'<path d="{d}"/>' for d in groups['minor']) + '</g>',
-           '<g class="map-major">' + ''.join(f'<path d="{d}"/>' for d in groups['major']) + '</g>',
-           '<g class="map-pier">' + ''.join(f'<path d="{d}"/>' for d in groups['pier']) + '</g>',
+           f'<path class="map-park" d="{"".join(d for d in groups["park"] if d)}"/>',
+           f'<path class="map-water" d="{"".join(d for d in groups["water"] if d)}"/>',
+           f'<path class="map-bldg" d="{"".join(d for d in groups["bldg"] if d)}"/>',
+           f'<path class="map-path" d="{"".join(d for d in groups["path"] if d)}"/>',
+           f'<path class="map-minor" d="{"".join(d for d in groups["minor"] if d)}"/>',
+           f'<path class="map-major" d="{"".join(d for d in groups["major"] if d)}"/>',
+           f'<path class="map-pier" d="{"".join(d for d in groups["pier"] if d)}"/>',
            *texts,
            f'<g class="map-ferry" transform="translate({px:.1f} {py:.1f})"><circle r="9"/><text class="map-poi" x="16" y="5">Bostanlı İskelesi</text></g>',
            f'<text class="map-sea-label" x="{W*0.12:.0f}" y="{H*0.86:.0f}">İzmir Körfezi</text>',
