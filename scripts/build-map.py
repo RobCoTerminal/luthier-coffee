@@ -131,7 +131,7 @@ def main(src):
            f'<g class="map-ferry" transform="translate({px:.1f} {py:.1f})"><circle r="9"/><text class="map-poi" x="16" y="5">Bostanlı İskelesi</text></g>',
            f'<text class="map-sea-label" x="{W*0.12:.0f}" y="{H*0.86:.0f}">İzmir Körfezi</text>',
            f'<g class="map-pin" transform="translate({sx:.1f} {sy:.1f})"><circle class="map-pin-halo" r="34"/><circle class="map-pin-dot" r="13"/><text class="map-pin-label" x="24" y="-22">LUTHIER</text></g>',
-           f'<text class="map-credit" x="{W-12}" y="{H-12}" text-anchor="end">© OpenStreetMap katkıcıları</text>',
+           f'<text class="map-credit" x="{W-12}" y="{H-12}" text-anchor="end">© OpenStreetMap katkıda bulunanlar</text>',
            '</svg>']
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text('\n'.join(svg))

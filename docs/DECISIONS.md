@@ -102,6 +102,17 @@ Each entry is a **default** chosen while building, with the reason and the alter
 **Default:** product cards show "Mesajla sipariş" (WhatsApp) until a `satinAl` URL exists; then "Satın al".
 **Why:** zero fixed cost and no trackers on the site. It can grow into iyzico Link product links, and later a hosted shop ([05](05-commerce-roadmap.md)).
 
-### D14 · Two Google listings: claim and merge, keep both names visible
-**Default:** claim the unclaimed **Luthier** listing (Kahve dükkanı, Kadir Turunç Sk. No:37) as the main one. Fix the **Gitarabak** listing's wrong *Depo* category to a repair category, or ask Google to merge the two if they're judged duplicates ([08](08-local-presence.md)).
-**Why:** one place, two listings, and one of them filed as a warehouse.
+### D14 · Two Google profiles, one per brand
+**Default:**
+- Keep **Gitarabak** (workshop) and **Luthier** (café) as separate profiles at the same address.
+- Fix Gitarabak's wrong *Depo* category.
+- Claim the unclaimed Luthier listing.
+- Each profile gets its own name, category, page (`/atolye` and `/`) and Instagram.
+
+**Why:**
+- Google allows separate profiles for brands that operate independently at one location, and forbids combining two brand names in one profile.
+- Gitarabak already has eight 5-star reviews.
+- A profile can only link one Instagram account.
+
+**Condition:** the café's name is on permanent signage.
+**Alternative:** one profile named Luthier, with the workshop as an additional category ([08](08-local-presence.md)).

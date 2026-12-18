@@ -1,7 +1,7 @@
 ---
-import { site, fullAddress } from '~/data/site';
-interface Props { title: string; description: string; image?: string; noindex?: boolean; jsonld?: Record<string, unknown>[] }
-const { title, description, image = '/og/og-luthier.jpg', noindex = false, jsonld = [] } = Astro.props;
+import { site } from '~/data/site';
+interface Props { title: string; description: string; image?: string; imageAlt?: string; noindex?: boolean; jsonld?: Record<string, unknown>[] }
+const { title, description, image = '/og/og-luthier.jpg', imageAlt = 'Luthier: Bostanlı’da kahve barı ve gitar atölyesi', noindex = false, jsonld = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
 const fullTitle = title === site.house.name ? `${site.house.name} · ${site.house.descriptorTr}, Bostanlı` : `${title} · ${site.house.name}`;
 const ogImage = new URL(image, site.url).href;
@@ -10,38 +10,47 @@ const dayMap = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'
 const hoursSpec = (rows: readonly { days: readonly number[]; open: string; close: string }[]) =>
   rows.map((r) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: r.days.map((d) => dayMap[d]), opens: r.open, closes: r.close }));
 
+// Two businesses, one room: the café (house brand) and the workshop as its
+// department, each with its real-world name, its own page and Instagram.
+// Mirrors the two Google profiles (docs/08). No aggregateRating: self-hosted
+// reviews aren't eligible and none are shown.
+const address = {
+  '@type': 'PostalAddress',
+  streetAddress: `${site.address.street}, ${site.address.neighbourhood}`,
+  addressLocality: site.address.district,
+  addressRegion: site.address.city,
+  postalCode: site.address.postalCode,
+  addressCountry: site.address.country,
+};
+const geo = { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng };
 const place = {
   '@context': 'https://schema.org',
-  '@type': ['CafeOrCoffeeShop', 'LocalBusiness'],
-  '@id': `${site.url}/#yer`,
-  name: `${site.house.name} ${site.house.descriptor}`,
-  alternateName: [site.lanes.kahve.name, site.lanes.atolye.name],
-  description: 'Bostanlı’da bir kahve barı ve gitar bakım, onarım, ayar atölyesi.',
+  '@type': 'CafeOrCoffeeShop',
+  '@id': `${site.url}/#kahve`,
+  name: site.house.name,
+  description: 'Bostanlı’da bir kahve barı; aynı odada bir gitar bakım, onarım ve ayar atölyesi.',
   url: site.url,
   telephone: site.phone.e164,
   image: [ogImage],
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: site.address.street,
-    addressLocality: `${site.address.neighbourhood}, ${site.address.district}`,
-    addressRegion: site.address.city,
-    postalCode: site.address.postalCode,
-    addressCountry: site.address.country,
-  },
-  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  logo: `${site.url}/icon-512.png`,
+  address,
+  geo,
   hasMap: site.maps.google,
   openingHoursSpecification: hoursSpec(site.hours.kahve),
   servesCuisine: 'Kahve',
+  menu: `${site.url}/kahve#menu`,
+  hasMenu: `${site.url}/kahve#menu`,
   priceRange: '₺',
-  sameAs: [site.social.instagramKahve, site.social.instagramAtolye],
+  sameAs: [site.social.instagramKahve],
   department: [{
     '@type': 'LocalBusiness',
     '@id': `${site.url}/atolye#atolye`,
-    name: `${site.lanes.atolye.name} · Gitar atölyesi`,
+    name: site.lanes.atolye.name,
     description: site.lanes.atolye.descriptor,
     url: `${site.url}/atolye`,
     telephone: site.phone.e164,
-    address: fullAddress(),
+    address,
+    geo,
     openingHoursSpecification: hoursSpec(site.hours.atolye),
     sameAs: [site.social.instagramAtolye],
   }],
@@ -61,5 +70,6 @@ const graphs = [place, ...jsonld];
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
 <meta name="twitter:card" content="summary_large_image" />
 {graphs.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}

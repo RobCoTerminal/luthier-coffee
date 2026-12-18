@@ -19,6 +19,7 @@ const { compact = false } = Astro.props;
       <a href={site.maps.apple} rel="noopener" target="_blank">Apple Haritalar</a>
       <a href={site.maps.yandex} rel="noopener" target="_blank">Yandex</a>
     </p>
+    <p class="mapblock__credit">Harita verisi © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap katkıda bulunanlar</a> (ODbL)</p>
   </figcaption>
 </figure>
 
@@ -31,6 +32,8 @@ const { compact = false } = Astro.props;
   .mapblock__cap { display: grid; gap: var(--space-s); font-style: normal; }
   .mapblock__cap address { font-style: normal; line-height: 1.5; }
   .mapblock__cap strong { font-family: var(--font-display); font-size: var(--step-2); font-weight: 500; font-variation-settings: 'SOFT' 100; }
+  .mapblock__credit { font-size: var(--step-n2); color: var(--fg-2); }
+  .mapblock__credit a { color: inherit; }
   .mapblock__links { display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; font-family: var(--font-mono); font-size: var(--step-n1); }
 
   /* map theme */

@@ -18,5 +18,5 @@
 <g class="map-ferry" transform="translate(221.3 633.8)"><circle r="9"/><text class="map-poi" x="16" y="5">Bostanlı İskelesi</text></g>
 <text class="map-sea-label" x="144" y="778">İzmir Körfezi</text>
 <g class="map-pin" transform="translate(710.2 390.2)"><circle class="map-pin-halo" r="34"/><circle class="map-pin-dot" r="13"/><text class="map-pin-label" x="24" y="-22">LUTHIER</text></g>
-<text class="map-credit" x="1188" y="893" text-anchor="end">© OpenStreetMap katkıcıları</text>
+<text class="map-credit" x="1188" y="893" text-anchor="end">© OpenStreetMap katkıda bulunanlar</text>
 </svg>
