@@ -93,7 +93,7 @@ const h = top * 2 + gap * (set.length - 1);
 </script>
 
 <style>
-  .strings { display: grid; grid-template-columns: 1fr; align-items: center; gap: 0.9rem; }
+  .strings { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 0.9rem; }
   .strings--labels { grid-template-columns: auto 1fr; }
   .strings svg { display: block; width: 100%; overflow: visible; fill: none; }
   .strings__line { pointer-events: none; }

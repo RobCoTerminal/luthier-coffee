@@ -52,7 +52,7 @@ const faqLd = {
           <p class="lead">Bakım ve ayar, perde ve eşik işleri, elektronik, onarım. Elektro, akustik, klasik ve bas gitarlar Bostanlı’daki tezgâhta elden geçiyor.</p>
           <div class="btns">
             <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener" {...t('whatsapp')}>WhatsApp’tan yaz</a>
-            <a class="btn btn--ikinci" href="#on-kayit">Ön kayıt formu</a>
+            <a class="btn btn--ikinci" href="#on-kayit">Ön kayıt</a>
           </div>
         </div>
       </div>
@@ -68,6 +68,11 @@ const faqLd = {
         <p class="eyebrow">Tezgâhta neler yapılıyor</p>
         <h2>İşler</h2>
       </div>
+      <nav class="ray-taslar" data-ray-taslar aria-label="İşler">
+        {rendered.map(({ h }, i) => (
+          <a href={`#is-${i + 1}`} aria-label={h.data.baslik} aria-current={i === 0 ? 'true' : undefined}><span class:list={['oyuk', `tas--${halka[i % halka.length]}`]}><i class:list={['tas', `tas--${halka[i % halka.length]}`]}></i></span></a>
+        ))}
+      </nav>
       <ol class="hizmetler" data-ray {...t('atolye.hizmetler')}>
         {rendered.map(({ h, Content }, i) => (
           <Etiket as="li" no={String(i + 1).padStart(2, '0')} renk={halka[i % halka.length]} id={`is-${i + 1}`}>
@@ -84,11 +89,6 @@ const faqLd = {
           </Etiket>
         ))}
       </ol>
-      <nav class="ray-taslar" data-ray-taslar aria-label="İşler">
-        {rendered.map(({ h }, i) => (
-          <a href={`#is-${i + 1}`} aria-label={h.data.baslik} aria-current={i === 0 ? 'true' : undefined}><span class:list={['oyuk', `tas--${halka[i % halka.length]}`]}><i class:list={['tas', `tas--${halka[i % halka.length]}`]}></i></span></a>
-        ))}
-      </nav>
     </div>
   </section>
 
@@ -143,7 +143,7 @@ const faqLd = {
 </Base>
 
 <script>
-  // The rail on phones: the stones below show which tag you're at, and the
+  // The rail on phones: the stones above show which tag you're at, and the
   // tags swing when the rail stops, the way hangers do.
   const ray = document.querySelector<HTMLElement>('[data-ray]');
   const taslar = [...document.querySelectorAll<HTMLAnchorElement>('[data-ray-taslar] a')];
@@ -165,7 +165,7 @@ const faqLd = {
     taslar.forEach((a, n) => a.addEventListener('click', (e) => {
       e.preventDefault();
       git(n, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-      kartlar[n].querySelector<HTMLElement>('.sor')?.focus({ preventScroll: true });
+      kartlar[n].tabIndex = -1; kartlar[n].focus({ preventScroll: true }); // a screen reader starts at the job's name
     }));
     // Tabbing to a key on the next tag: snapping would pull the rail back, so bring the whole tag in.
     ray.addEventListener('focusin', (e) => {
@@ -185,7 +185,7 @@ const faqLd = {
   .a-hero__photo { margin-top: var(--space-2xl); }
   .a-hero__photo :global(.photo) { view-transition-name: foto-atolye; }
 
-  .hizmetler { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--space-xl) var(--space-m); padding-top: 1rem; }
+  .hizmetler { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl) var(--space-m); padding-top: 1rem; }
   @media (min-width: 40rem) { .hizmetler { grid-template-columns: repeat(2, 1fr); } .hizmetler > :global(li:last-child:nth-child(2n+1)) { grid-column: 1 / -1; } }
   @media (min-width: 64rem) {
     .hizmetler { grid-template-columns: repeat(3, 1fr); }
@@ -210,7 +210,7 @@ const faqLd = {
     }
     .hizmetler::-webkit-scrollbar { display: none; }
     .hizmetler > :global(li) { display: flex !important; flex-direction: column; flex: 0 0 min(86%, 22rem); scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: 7rem; }
-    .ray-taslar { display: flex; justify-content: center; margin-top: 0.2rem; }
+    .ray-taslar { display: flex; margin: calc(var(--space-m) * -1) 0 0 -0.85rem; }
     .ray-taslar a { display: grid; place-items: center; flex: 0 1 2.9rem; height: 2.9rem; }
     .oyuk { position: relative; width: 1.15rem; height: 1.15rem; background: #8B9299; clip-path: var(--sekil); }
     /* a hole in a dark wall is darker than the wall; the light catches its lower lip */
@@ -232,18 +232,19 @@ const faqLd = {
 
   .adimlar { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-l); counter-reset: a; }
   @media (max-width: 64rem) { .adimlar { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 36rem) { .adimlar { grid-template-columns: 1fr; } }
+  @media (max-width: 36rem) { .adimlar { grid-template-columns: minmax(0, 1fr); } }
   .adimlar li { display: grid; gap: var(--space-xs); align-content: start; border-top: 1px solid var(--rule); padding-top: var(--space-s); }
   .adim__n { color: var(--hardal); font-size: var(--step-1); }
   .adimlar h3 { font-size: var(--step-1); }
   .adimlar p { color: var(--fg-2); }
 
   .sss__grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--space-2xl); }
-  @media (max-width: 56rem) { .sss__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 56rem) { .sss__grid { grid-template-columns: minmax(0, 1fr); } }
   .sss__grid :global(.hours) { margin-top: var(--space-l); max-width: 22rem; }
   details { border-top: 1px solid var(--rule); }
   details:last-child { border-bottom: 1px solid var(--rule); }
-  summary { list-style: none; cursor: pointer; padding: var(--space-xs) 0; display: flex; justify-content: space-between; align-items: center; gap: 1em; min-height: 4rem; font-family: var(--font-display); font-size: var(--step-1); font-variation-settings: 'SOFT' 100; }
+  summary { list-style: none; cursor: pointer; padding: var(--space-xs) 0; display: flex; justify-content: space-between; align-items: center; gap: 1em; min-height: 4rem; font-family: var(--font-display); font-size: var(--step-1); font-variation-settings: 'SOFT' 100, 'WONK' 0; }
+  summary span { min-width: 0; overflow-wrap: break-word; }
   summary::-webkit-details-marker { display: none; }
   /* A small key: up when closed, down while the answer is open. */
   .arti { --boy: 3px; flex: none; width: 2.5rem; min-height: 2.25rem; padding: 0; }
@@ -262,5 +263,5 @@ const faqLd = {
   details p { padding: 0 0 var(--space-s); max-width: 60ch; color: var(--fg-2); }
 
   .form-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--space-2xl); align-items: start; }
-  @media (max-width: 56rem) { .form-grid { grid-template-columns: 1fr; gap: var(--space-l); } }
+  @media (max-width: 56rem) { .form-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-l); } }
 </style>

@@ -22,11 +22,11 @@ const wa = `https://wa.me/${site.whatsapp}`;
 const L = siz
   ? { ad: 'Adınız', iletisim: 'Telefon ya da e-posta', mesaj: 'Aklınızdaki iş birliği', wa: 'WhatsApp’tan yazın', ok: 'Mesajınız bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. E-postayla ya da telefonla ulaşabilirsiniz.',
       ac: 'WhatsApp’ta aç', acildi: `Mesajınız WhatsApp’ta hazır; göndermek için oradaki düğmeye basın. Açılmadıysa bizi arayın: ${site.phone.display}.`, ara: 'Ya da arayın:',
-      bos: { ad: 'Adınızı yazın.', iletisim: 'Size ulaşabileceğimiz bir telefon ya da e-posta yazın.', marka: 'Marka ya da kurum adını yazın.', mesaj: 'Birkaç cümle yazın.', kvkk: 'Göndermeden önce burayı işaretleyin.' } }
+      bos: { ad: 'Adınızı yazın.', iletisim: 'Size ulaşabilmemiz için telefonunuzu ya da e-postanızı yazın.', marka: 'Marka ya da kurum adını yazın.', mesaj: 'Birkaç cümle yazın.', kvkk: 'Göndermeden önce burayı işaretleyin.' } }
   : { ad: 'Adın', iletisim: 'Telefon ya da e-posta', mesaj: konu === 'atolye' ? 'Ne oluyor? Sorunu birkaç cümleyle anlat.' : 'Mesajın', wa: 'WhatsApp’tan yaz', ok: 'Mesajın bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. WhatsApp’tan ya da telefonla ulaşabilirsin.',
       ac: 'WhatsApp’ta aç', acildi: `Mesajın WhatsApp’ta hazır; göndermek için oradaki düğmeye bas. Açılmadıysa bizi ara: ${site.phone.display}.`, ara: 'Ya da ara:',
-      bos: { ad: 'Adını yaz.', iletisim: 'Sana ulaşabileceğimiz bir telefon ya da e-posta yaz.', marka: '', mesaj: 'Birkaç cümle yaz.', kvkk: 'Göndermeden önce burayı işaretle.' } };
-const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik'], ['Klasik gitar', 'Klasik'], ['Bas gitar', 'Bas'], ['Başka bir şey', 'Başka']];
+      bos: { ad: 'Adını yaz.', iletisim: 'Sana ulaşabilmemiz için telefonunu ya da e-postanı yaz.', marka: '', mesaj: 'Birkaç cümle yaz.', kvkk: 'Göndermeden önce burayı işaretle.' } };
+const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik'], ['Klasik gitar', 'Klasik'], ['Bas gitar', 'Bas'], ['Diğer', 'Diğer']];
 ---
 {!posta && <noscript><p class="btns"><a class="btn" href={wa} rel="noopener">{L.wa}</a><a class="btn btn--ikinci" href={`tel:${site.phone.e164}`}>{site.phone.display}</a></p></noscript>}
 <form class:list={['form', { 'form--wa': !posta }]} id={id} method="post" action="/api/form" data-form data-wa={posta ? undefined : wa} data-ok={posta ? L.ok : L.acildi} data-err={L.err}>
@@ -151,6 +151,9 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
       msg.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     };
 
+    const temizle = () => { msg.textContent = ''; delete msg.dataset.state; };
+    form.addEventListener('input', temizle);
+
     // — before the mailboxes exist: the same answers, written as a WhatsApp message —
     const mesaj = () => {
       const veri = new FormData(form), v = (ad: string) => String(veri.get(ad) ?? '').trim();
@@ -168,11 +171,14 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (form.dataset.busy) return;
+      // Sent, emptied, and the key pressed once more: the thank-you stays, no red notes under it.
+      if (msg.dataset.state === 'ok' && !alanlar.some((el) => (el.type === 'checkbox' ? (el as HTMLInputElement).checked : el.value.trim()))) return msg.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      temizle();
       const eksik = alanlar.filter((el) => !denetle(el));
       if (eksik.length) { eksik[0].focus(); return; }
       if (form.dataset.wa) { waAc(); return; }
       // aria-disabled, not disabled: the button keeps focus while sending. It also stays pressed.
-      form.dataset.busy = '1'; msg.textContent = '';
+      form.dataset.busy = '1';
       btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Gönderiliyor…';
       if (elapsed) elapsed.value = String(Math.round(performance.now() - t0));
       try {
@@ -196,7 +202,7 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
 <style>
   .form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-m); max-width: 44rem; }
   .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-m); align-items: start; }
-  @media (max-width: 40rem) { .form__row { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) { .form__row { grid-template-columns: minmax(0, 1fr); } }
 
   /* Fields are pockets in the surface. */
   .field { display: grid; gap: 0.5em; align-content: start; }
@@ -251,7 +257,7 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
   @media (scripting: none) { .form--wa { display: none; } }
 
   .form__foot { display: flex; flex-wrap: wrap; gap: var(--space-m); align-items: center; }
-  .form__foot .btn { min-width: 9.5rem; }
+  .form__foot .btn { min-width: 9.4em; }
   .form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .form__msg { scroll-margin-block: 6rem 7rem; padding: 0.9em 1.1em; border-radius: var(--radius-tus); background: var(--adacayi-acik); color: var(--murekkep); }
   .form__msg[data-state='err'] { background: #F2DFD2; }

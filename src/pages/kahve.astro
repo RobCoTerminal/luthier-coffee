@@ -111,7 +111,7 @@ const menuLd = {
 </Base>
 
 <style>
-  .k-hero { position: relative; overflow: hidden; padding-block: var(--space-2xl); }
+  .k-hero { position: relative; padding-block: var(--space-2xl); }
   .k-hero__flutes {
     position: absolute; inset: 0;
     background: repeating-linear-gradient(90deg, transparent 0 22px, color-mix(in oklab, var(--adacayi) 40%, transparent) 22px 23px, transparent 23px 26px, color-mix(in oklab, white 35%, transparent) 26px 27px);
@@ -126,7 +126,8 @@ const menuLd = {
   @media (min-width: 74.01rem) { .k-hero__text :global(.open-status) { display: none; } } /* the header already says it */
   .k-hero h1 { font-size: min(var(--step-7), 23vw); line-height: 0.95; }
 
-  .menu__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-xl) var(--space-m); padding-top: 1rem; align-items: start; }
+  .menu__grid { display: grid; gap: var(--space-xl) var(--space-m); padding-top: 1rem; align-items: start; }
+  @media (min-width: 45rem) { .menu__grid { grid-template-columns: repeat(auto-fit, minmax(max(13rem, 30%), 1fr)); } }
   .menu__grid h3 { font-size: var(--step-2); }
   .kalemler { list-style: none; padding: 0; display: grid; gap: 0.55em; margin-top: 0.3em; }
   .kalemler li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 0.5em; }
@@ -140,7 +141,7 @@ const menuLd = {
   .cekirdek__spec dt { color: var(--fg-2); }
 
   .bar__grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-2xl); align-items: center; }
-  @media (max-width: 56rem) { .bar__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 56rem) { .bar__grid { grid-template-columns: minmax(0, 1fr); } }
   .bar__text { display: grid; gap: var(--space-m); }
   .bar__text :global(.hours) { max-width: 22rem; }
 </style>

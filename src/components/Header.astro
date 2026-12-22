@@ -56,7 +56,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
       <OpenStatus />
       <div class="sheet__tuslar">
         <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener" {...t('whatsapp')}>WhatsApp</a>
-        <a class="btn btn--ikinci" href={`tel:${site.phone.e164}`}>Ara</a>
+        <a class="btn btn--ikinci" href={`tel:${site.phone.e164}`}>Telefon et</a>
       </div>
     </div>
     <Zemin x={1} y={0.42} class="sheet__zemin" />
@@ -72,6 +72,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     const open = (e as ToggleEvent).newState === 'open';
     document.querySelectorAll('.skip, .hdr__in, main, footer').forEach((el) => el.toggleAttribute('inert', open));
   });
+  // The browser keeps the page as it was for Back: leave it with the menu closed.
+  addEventListener('pagehide', () => { if (sheet?.matches(':popover-open')) sheet.hidePopover(); });
   // Turning the phone or widening the window past the desktop nav: close it.
   matchMedia('(min-width: 56.01rem)').addEventListener('change', (e) => { if (e.matches && sheet?.matches(':popover-open')) sheet.hidePopover(); });
   // iOS only shows :active on a touched element if something listens for touches.
@@ -79,7 +81,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
 </script>
 
 <style>
-  .hdr { position: sticky; top: 0; z-index: 50; background: var(--mermer); border-bottom: 1px solid var(--mermer-3); color: var(--murekkep); }
+  .hdr { view-transition-name: ust; /* above the photos while a page changes */ position: sticky; top: 0; z-index: 50; background: var(--mermer); border-bottom: 1px solid var(--mermer-3); color: var(--murekkep); }
   .hdr__in { display: flex; align-items: center; gap: var(--space-l); min-height: 4.5rem; }
   .hdr__home { text-decoration: none; }
   .hdr__nav { margin-left: auto; }
@@ -119,7 +121,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   .sheet ul { list-style: none; padding: 0; border-top: 1px solid var(--mermer-3); }
   .sheet li { border-bottom: 1px solid var(--mermer-3); }
   .sheet nav a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.9rem; min-height: clamp(3.1rem, 8.2dvh, 4.4rem); text-decoration: none; }
-  .sheet__ad { font-family: var(--font-display); font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.3rem); font-variation-settings: 'SOFT' 100; line-height: 1.1; transition: transform var(--birak) var(--yay); }
+  .sheet__ad { font-family: var(--font-display); font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.3rem); font-variation-settings: 'SOFT' 100, 'WONK' 0; line-height: 1.1; transition: transform var(--birak) var(--yay); }
   .sheet a[aria-current='page'] .sheet__ad { font-weight: 600; }
   .sheet__not { font-size: var(--step-n2); color: var(--murekkep-2); }
   /* A pocket cut to the shape of its stone: a dark rim, a lit floor. */
@@ -131,7 +133,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   .sheet nav a:active .sheet__ad { transform: translateX(3px); transition-duration: var(--bas); }
   .sheet nav a:focus-visible { outline-offset: -3px; }
   .sheet__alt { display: grid; gap: var(--space-s); padding-block: var(--space-m); }
-  .sheet__tuslar { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--space-xs); }
+  .sheet__tuslar { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-xs); }
   .sheet__zemin { flex: 1 0 4rem; border-top: 1px solid var(--derz); box-shadow: inset 0 12px 14px -12px rgb(20 22 24 / 0.3); }
   @media (prefers-reduced-motion: no-preference) {
     .sheet:popover-open li, .sheet:popover-open .sheet__alt { animation: yerlesir 420ms var(--ease) backwards; animation-delay: calc(60ms + var(--i, 6) * 28ms); }
@@ -145,7 +147,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     .oyuk::before { background: Canvas; }
   }
 
-  /* Browsers without popover (Safari ≤ 16.3) would show the sheet in the page
+  /* Browsers without popover (Safari before 17) would show the sheet in the page
      flow on every page. There, hide it and let the nav scroll sideways. */
   @supports not selector(:popover-open) {
     .sheet, .hdr__menu { display: none !important; }

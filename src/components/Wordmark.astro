@@ -27,12 +27,12 @@ const { size = 'md', descriptor = true, as: Tag = 'span' } = Astro.props;
   }
   .wordmark__desc {
     font-family: var(--font-mono);
-    font-size: max(0.62em, 0.6875rem);
+    font-size: min(max(0.62em, 0.6875rem), 3.5vw);
     letter-spacing: 0.055em;
     text-transform: uppercase;
     opacity: 0.85;
   }
-  .wordmark--sm { font-size: 1rem; }
+  .wordmark--sm { font-size: min(1rem, 5.1vw); } /* leaves room for the menu key when text is enlarged */
   .wordmark--md { font-size: 1.15rem; }
   .wordmark--lg { font-size: clamp(1.6rem, 1rem + 2.5vw, 2.6rem); }
 </style>

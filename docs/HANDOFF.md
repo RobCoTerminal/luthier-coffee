@@ -66,7 +66,16 @@ The runbook is [03](03-domain-dns-email.md): account and domain (steps 1–2), h
 
 ## Checked, and not checked
 
-@@CHECKED@@
+**Checked on 22.12.2026**, in headless Chromium:
+- `npm run check` and `npm run build`: no errors, 12 pages. `wrangler deploy --dry-run` packs the site and the Worker.
+- Every page at 320, 390, 820 and 1440 px, and with text at 200%: no sideways scroll, no console or page errors.
+- Every page by keyboard at 390 and 1440 px: each stop shows a ring, none hides under the header, the menu takes focus and gives it back.
+- Forms in both modes, with and without JavaScript, under the production security headers ([04](04-website.md#forms)).
+- Reduced motion, high contrast mode, and a simulated older browser.
+- With a mouse, every kind of key counts a press on its very top edge, its face and its side wall.
+- Four reviews of the design pass (phones, tablet and desktop, accessibility, code and Turkish), with a second reviewer trying to refute each finding. What held up is fixed.
+
+**Checked on 18.12.2026:** the 18.12 reviews, the Worker's bot traps and size limits, and no secrets, personal names or private e-mail addresses in the files.
 
 **Not checked:**
 - Any real phone, and Safari or Firefox at all.

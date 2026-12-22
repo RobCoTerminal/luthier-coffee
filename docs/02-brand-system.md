@@ -22,7 +22,7 @@ In running Turkish text the person is the ***usta***, not "luthier". *Luthier* i
 
 | Token | Hex | On the floor | Role |
 |---|---|---|---|
-| `--arduvaz` / `-koyu` | `#71818D` / `#4C5B67` | slate, the most common | stones; text-safe slate |
+| `--arduvaz` | `#71818D` | slate, the most common | stones |
 | `--somon` | `#DDA47A` | salmon | stones, tag rings |
 | `--komur` | `#2E3840` | near-black | stones, dust |
 | `--kiremit` / `-koyu` | `#A25E38` / `#86472A` | brick | map pin, "closed" stone; text accents, form errors |
@@ -59,7 +59,6 @@ Mustard and mint are in the room (the stools, the chairs) but not in the floor, 
 | `lacivert` | 10.07 | 9.05 | 8.67 |
 | `kiremit-koyu` | 6.37 | 5.72 | |
 | `mese-koyu` | 6.32 | 5.67 | |
-| `arduvaz-koyu` | 6.26 | 5.63 | |
 | `zeytin-koyu` | 5.61 | 5.04 | 4.83 |
 | `kiremit` | 4.48, **large text and graphics only** | 4.02 | |
 
@@ -86,14 +85,16 @@ A room sets the colour of its main key (`--action`), its raised surface (`--yuze
 
 | Role | Face | Why |
 |---|---|---|
-| Display | **Fraunces** (variable: `opsz`, `wght`, `SOFT`, `WONK`) | A soft old-style serif that sits beside the cup's teal serif caps. Set at `SOFT 60, WONK 0`: warm, never quirky. |
+| Display | **Fraunces** (variable: `opsz`, `wght`, `SOFT`) | A soft old-style serif that sits beside the cup's teal serif caps. Set at `SOFT 60, WONK 0`: warm, never quirky. |
 | Text | **Instrument Sans** (variable `wght`) | Plain, a little mechanical, very legible at small sizes in Turkish. |
 | Spec lines | **IBM Plex Mono** 400 / 500 | The voice of measurements, prices, hours and labels: `TEL .010–.046 · 12. PERDE 1,6 mm`. |
 
 - All three are SIL Open Font License and **self-hosted**: no request ever goes to Google Fonts.
 - `scripts/build-fonts.py` subsets Fraunces and Instrument Sans into a Latin file plus a tiny Turkish file holding only Ğ ğ İ Ş ş ₺. IBM Plex Mono ships unmodified, because IBM reserves the name "Plex" and the OFL counts a subset as a modified version.
-  - The whole set is 292 KB across 12 files.
-  - Fraunces' Turkish file went from 103 KB to 11 KB.
+  - The whole set is 230 KB across 12 files.
+  - Fraunces' Turkish file went from 103 KB to 9 KB.
+  - Fraunces is cut to weights 400–600, with `WONK` fixed at 0. Its own default is the leaning n, m and h, and a rule that forgot to switch it off used to bring them back.
+  - The one italic is the sea's name on the map, the way maps write water (`Fraunces Harita`, 3 KB).
   - Instrument Sans has no ₺ glyph, so prices are set in mono or serif.
 - `font-variant-ligatures: no-common-ligatures` is on site-wide, because the `fi` ligature swallows the dot that tells *i* from *ı*.
 
@@ -121,7 +122,7 @@ Everything you can touch acts like a thing in the room, lit from above. The rule
 | `.btn` | a **key** with a side wall | goes down the moment it's pressed (60 ms), stays down while it works, springs back (420 ms). `.btn--ikinci` is cut from the room's own surface, `.btn--kucuk` is small |
 | `.yuva` | a **pocket** cut into the surface | holds things: text fields, the tick box |
 | `.tas` | a **stone** from the floor | set in a pocket it means "this one": the current page, a ticked box, a chosen answer, open or closed. It is never the only sign: the current page is also bold, open and closed are written out |
-| `.etiket` | a **paper tag** on a string | swings when it's touched and when the rail stops; its foot moves 5 px at most, and it holds still when you reach for the key on it |
+| `.etiket` | a **paper tag** on a string | swings when it's touched and when the rail stops, not when the page scrolls under a still pointer; its foot moves 5 px at most, and it holds still when you reach for the key on it |
 
 - A press answers a finger at once. Hover effects only exist where there is a mouse.
 - Under `prefers-reduced-motion` nothing travels, swings or slides. In forced-colours mode the edges become real borders.

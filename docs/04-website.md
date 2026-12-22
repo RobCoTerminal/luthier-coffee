@@ -10,7 +10,7 @@ A static Astro site on Cloudflare Workers with Static Assets, plus one small Wor
 | Hosting | **Cloudflare Workers + Static Assets** | Cloudflare now points new projects at Workers rather than Pages. Static asset requests are **free and unlimited**; only `/api/*` runs the Worker ([docs](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)) |
 | Tooling | **wrangler 4.176.0** (`send_metrics: false`) | Cloudflare's new `cf` CLI went GA on 08.12.2026, ten days ago. Workers Builds docs still describe Wrangler, and Wrangler gets 18 months of maintenance. `npx cf migrate --dry-run` previews the switch whenever we want it. See D7. |
 | Images | `astro:assets` + sharp 0.35.6 at build | AVIF + WebP + JPEG, sized per breakpoint, EXIF stripped |
-| Fonts | Self-subset woff2 (`scripts/build-fonts.py`); IBM Plex Mono shipped unmodified (Reserved Font Name) | 292 KB for three families with Turkish; nothing from Google |
+| Fonts | Self-subset woff2 (`scripts/build-fonts.py`); IBM Plex Mono shipped unmodified (Reserved Font Name) | 230 KB for three families with Turkish; nothing from Google |
 | Content | Astro content collections (`glob` / `file` loaders, Zod 4 schemas) | Services, menu, beans and products are Markdown/YAML files that fail the build if malformed |
 | Node | 22 (`.nvmrc`) | Astro 7 needs ≥ 22.23.4 |
 
@@ -124,17 +124,18 @@ What a first visit downloads, scrolled to the bottom, text files compressed the 
 
 | Page | Phone (390 px, 3×) | Desktop (1440 px) |
 |---|---|---|
-| `/` | 798 KB | 607 KB |
-| `/atolye` | 416 KB | 494 KB |
-| `/kahve` | 531 KB | 447 KB |
-| `/hikaye` | 573 KB | 433 KB |
-| `/dukkan` | 248 KB | 248 KB |
-| `/isbirligi` | 245 KB | 245 KB |
-| `/iletisim` | 254 KB | 301 KB |
+| `/` | 835 KB | 578 KB |
+| `/atolye` | 369 KB | 447 KB |
+| `/kahve` | 514 KB | 430 KB |
+| `/hikaye` | 556 KB | 525 KB |
+| `/dukkan` | 229 KB | 229 KB |
+| `/isbirligi` | 227 KB | 227 KB |
+| `/iletisim` | 238 KB | 241 KB |
 
-- 200–260 KB of that is fonts and 16 KB is the floor, both downloaded once and cached for every page. The rest is mostly photos (AVIF).
+- 185–215 KB of that is fonts and 16 KB is the floor, both downloaded once and cached for every page. The rest is mostly photos (AVIF).
 - Scripts are inlined in the page and small; there is no framework in the browser.
-- Layout shift stays under 0.03 on every page measured (0.1 is the limit for "good").
+- Layout shift stays under 0.1 (the limit for "good") on every page, on a slowed connection and processor. Until our fonts arrive the page uses fonts the device already has, stretched to the same width (`src/styles/fonts-yedek.css`), so text barely moves when they do.
+- On the home page only the first photo loads at once; the second waits, which brought the first one in about 0.6 s sooner on a slow phone connection.
 - The map is an inline SVG of about 22 KB compressed, on `/` and `/iletisim`.
 
 ## Accessibility

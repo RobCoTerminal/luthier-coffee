@@ -26,13 +26,13 @@ const { compact = false } = Astro.props;
 
 <style>
   .mapblock { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); gap: var(--space-l); align-items: end; }
-  .mapblock--compact { grid-template-columns: 1fr; }
-  @media (max-width: 52rem) { .mapblock { grid-template-columns: 1fr; } }
+  .mapblock--compact { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 52rem) { .mapblock { grid-template-columns: minmax(0, 1fr); } }
   .mapblock__map { border-radius: var(--radius-l); overflow: hidden; background: #ECE7DC; aspect-ratio: 1200 / 905; }
   .mapblock__map :global(svg) { width: 100%; height: 100%; display: block; }
   .mapblock__cap { display: grid; gap: var(--space-s); font-style: normal; }
   .mapblock__cap address { font-style: normal; line-height: 1.5; }
-  .mapblock__cap strong { font-family: var(--font-display); font-size: var(--step-2); font-weight: 500; font-variation-settings: 'SOFT' 100; }
+  .mapblock__cap strong { font-family: var(--font-display); font-size: var(--step-2); font-weight: 500; font-variation-settings: 'SOFT' 100, 'WONK' 0; }
   .mapblock__credit { font-size: var(--step-n2); color: var(--fg-2); }
   .mapblock__credit a { color: inherit; }
   .mapblock__links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
@@ -50,7 +50,7 @@ const { compact = false } = Astro.props;
   .mapblock__map :global(.map-street) { font: 500 15px/1 var(--font-mono); fill: #625D52; letter-spacing: 0.04em; dominant-baseline: middle; }
   .mapblock__map :global(.map-poi) { font: 600 17px/1 var(--font-text); fill: var(--lacivert); }
   .mapblock__map :global(.map-ferry circle) { fill: var(--lacivert); }
-  .mapblock__map :global(.map-sea-label) { font: italic 400 30px/1 var(--font-display); fill: #34505C; letter-spacing: 0.06em; }
+  .mapblock__map :global(.map-sea-label) { font: italic 400 30px/1 'Fraunces Harita', var(--font-display); fill: #34505C; letter-spacing: 0.06em; }
   .mapblock__map :global(.map-pin-halo) { fill: var(--kiremit); opacity: 0.18; }
   .mapblock__map :global(.map-pin-dot) { fill: var(--kiremit); stroke: #FBF8F2; stroke-width: 4; }
   .mapblock__map :global(.map-pin-label) { font: 600 26px/1 var(--font-display); fill: var(--murekkep); letter-spacing: 0.12em; }

@@ -42,7 +42,7 @@ const year = 2026;
   .ftr__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-l); padding-block: var(--space-2xl) var(--space-xl); }
   .ftr__grid--kisa { grid-template-columns: 1fr auto; }
   @media (max-width: 80rem) { .ftr__grid { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 36rem) { .ftr__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 36rem) { .ftr__grid { grid-template-columns: minmax(0, 1fr); } }
   .ftr__brand { display: grid; gap: var(--space-s); align-content: start; max-width: 26ch; }
   .ftr__contact ul { list-style: none; padding: 0; margin-top: 0.6em; display: grid; gap: 0.35em; }
   @media (pointer: coarse) { .ftr__contact ul { gap: 0; } .ftr__contact li:first-child { padding-bottom: 0.4em; } .ftr__contact a, .ftr__base a { display: inline-block; padding-block: 0.55em; } }

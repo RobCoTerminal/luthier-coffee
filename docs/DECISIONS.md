@@ -81,8 +81,8 @@ Each entry is a **default** chosen while building, with the reason and the alter
 
 ### D9 · Self-hosted, self-subset fonts instead of the Astro Fonts API
 **Why:**
-- Subsetting by hand (Fraunces and Instrument Sans only; Plex ships unmodified for licence reasons) cuts Fraunces' Turkish file from 103 KB to 11 KB, keeping only Ğ ğ İ Ş ş ₺.
-- Every axis stays available on the roman (`opsz`, `wght`, `SOFT`, `WONK`). The italic is cut from Fontsource's `wght-italic` file and has `wght` only; its one use is the map's sea label.
+- Subsetting by hand (Fraunces and Instrument Sans only; Plex ships unmodified for licence reasons) cuts Fraunces' Turkish file from 103 KB to 9 KB, keeping only Ğ ğ İ Ş ş ₺.
+- We decide what each file holds: Fraunces keeps `opsz` and `SOFT`, weights 400–600, and `WONK` fixed at 0. The italic is only the letters of the map's sea label.
 
 **Alternative:** the Fonts API (stable since Astro 6) with the Fontsource provider. It's simpler, but ships the full latin-ext range.
 

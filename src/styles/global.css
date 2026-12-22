@@ -1,4 +1,5 @@
 @import './fonts.css';
+@import './fonts-yedek.css';
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -52,7 +53,7 @@ h1, h2, h3, .display {
   letter-spacing: -0.012em;
 }
 h1, .h1 { font-size: var(--step-6); letter-spacing: -0.022em; }
-h2, .h2 { font-size: var(--step-4); }
+h2, .h2 { font-size: min(var(--step-4), 12.5vw); } /* the longest words still fit when text is enlarged */
 h3, .h3 { font-size: var(--step-2); line-height: 1.15; font-weight: 480; }
 h4, .h4 { font-family: var(--font-text); font-size: var(--step-0); font-weight: 600; letter-spacing: 0; }
 
@@ -101,7 +102,7 @@ a:hover { text-decoration-color: currentColor; }
            current page, a ticked box, a chosen answer, open or closed.
   .etiket  a paper tag hung by its hole (components/Etiket.astro).
 */
-@property --y { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --y { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
 .btn {
   --tus: var(--action);
@@ -115,7 +116,7 @@ a:hover { text-decoration-color: currentColor; }
   background: linear-gradient(rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 55%) var(--tus);
   color: var(--tus-fg);
   font-family: var(--font-text); font-weight: 600; font-size: var(--step-0); line-height: 1.15;
-  text-align: center; text-decoration: none; cursor: pointer; user-select: none; -webkit-user-select: none;
+  text-align: center; text-decoration: none; font-style: normal; cursor: pointer; user-select: none; -webkit-user-select: none;
   transform: translateY(var(--y));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
@@ -123,6 +124,8 @@ a:hover { text-decoration-color: currentColor; }
     0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.32);
   transition: --y var(--birak) var(--yay), background-color var(--dur) var(--ease);
 }
+/* What the pointer hits stays still while the key moves, side wall included: a press on the very edge still counts. */
+.btn:not(.arti)::after { content: ''; position: absolute; z-index: -1; inset: calc(var(--y) * -1) 0 calc(var(--y) - var(--boy)); }
 @media (hover: hover) { .btn:hover { --y: -1px; } }
 .btn:active, .btn[aria-disabled='true'], .btn.is-basili { --y: 3px; transition-duration: var(--bas), var(--dur); transition-timing-function: ease-out; }
 .btn[aria-disabled='true'] { cursor: progress; }
@@ -157,7 +160,6 @@ a:hover { text-decoration-color: currentColor; }
   background: color-mix(in oklab, var(--bg) 55%, var(--yuzey));
   box-shadow: inset 0 2px 4px rgb(20 22 24 / 0.2), inset 0 0 0 1px var(--kenar), 0 1px 0 rgb(255 255 255 / 0.5);
 }
-.lane-atolye .yuva { background: #22272B; box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.5), inset 0 0 0 1px var(--kenar), 0 1px 0 rgb(255 255 255 / 0.08); }
 
 .tas { --renk: var(--lacivert); --sekil: var(--sekil-lacivert); display: inline-block; flex: none; width: 0.75em; height: 0.75em; background: var(--renk); clip-path: var(--sekil); }
 .tas--lacivert { --renk: var(--lacivert); --sekil: var(--sekil-lacivert); }
@@ -166,7 +168,6 @@ a:hover { text-decoration-color: currentColor; }
 .tas--somon { --renk: var(--somon); --sekil: var(--sekil-somon); }
 .tas--gok { --renk: var(--gok); --sekil: var(--sekil-gok); }
 .tas--arduvaz { --renk: var(--arduvaz); --sekil: var(--sekil-arduvaz); }
-.tas--komur { --renk: var(--komur); --sekil: var(--sekil-komur); }
 .tas--kum { --renk: var(--kum); --sekil: var(--sekil-kum); }
 /* Forced colours drop shadows, gradients and backgrounds: edges become borders, and stones take the system's highlight. */
 @media (forced-colors: active) { .tas { forced-color-adjust: none; background: Highlight; } .btn, .yuva { border: 1px solid; } }

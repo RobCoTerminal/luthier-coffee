@@ -8,7 +8,8 @@ Fontsource distributes it (latin + latin-ext files, with their unicode-ranges).
 Fontsource ships each family as a 'latin' file plus a large 'latin-ext' file.
 Turkish needs only six code points from latin-ext (Ğ ğ İ Ş ş and ₺), so the
 ext file is subset to those and the latin file to printable Latin-1 plus
-punctuation. All OpenType layout features and variation axes are kept.
+punctuation. All OpenType layout features are kept; Fraunces loses the
+axis range the site never asks for (AXES below).
 
 Run after changing font packages:  python3 scripts/build-fonts.py
 Needs: pip install fonttools brotli
@@ -17,6 +18,7 @@ Output: src/assets/fonts/*.woff2 and src/styles/fonts.css (both committed).
 import re, shutil
 from pathlib import Path
 from fontTools import subset
+from fontTools.varLib import instancer
 
 ROOT = Path(__file__).resolve().parent.parent
 NM = ROOT / "node_modules"
@@ -28,13 +30,18 @@ TR_EXT = "U+011E-011F,U+0130,U+015E-015F,U+20BA"
 
 # (css family, weight range, style, source stem, output stem, font-variation axes note)
 FACES = [
-    ("Fraunces", "100 900", "normal", "@fontsource-variable/fraunces/files/fraunces-{sub}-full-normal.woff2", "fraunces"),
-    ("Fraunces", "100 900", "italic", "@fontsource-variable/fraunces/files/fraunces-{sub}-wght-italic.woff2", "fraunces-italic"),
+    ("Fraunces", "400 600", "normal", "@fontsource-variable/fraunces/files/fraunces-{sub}-full-normal.woff2", "fraunces"),
+    ("Fraunces Harita", "400", "italic", "@fontsource-variable/fraunces/files/fraunces-{sub}-wght-italic.woff2", "fraunces-harita"),
     ("Instrument Sans", "400 700", "normal", "@fontsource-variable/instrument-sans/files/instrument-sans-{sub}-wght-normal.woff2", "instrument-sans"),
     ("Instrument Sans", "400 700", "italic", "@fontsource-variable/instrument-sans/files/instrument-sans-{sub}-wght-italic.woff2", "instrument-sans-italic"),
     ("IBM Plex Mono", "400", "normal", "@fontsource/ibm-plex-mono/files/ibm-plex-mono-{sub}-400-normal.woff2", "plex-mono-400"),
     ("IBM Plex Mono", "500", "normal", "@fontsource/ibm-plex-mono/files/ibm-plex-mono-{sub}-500-normal.woff2", "plex-mono-500"),
 ]
+# Axes narrowed to what the site uses. WONK 0 is the upright n, m and h; the
+# file's own default is the leaning ones, so no CSS rule can bring them back.
+AXES = {"Fraunces": {"WONK": 0, "wght": (400, 600)}, "Fraunces Harita": {"wght": 400}}
+# The one italic on the site: the sea's name on the map, as maps write water.
+ONLY = {"Fraunces Harita": ("U+0020,U+004B,U+0065-0066,U+0069,U+006D,U+0072,U+007A,U+00F6", "U+0130")}
 COPY_ONLY = {"IBM Plex Mono"}  # Reserved Font Name: never modify, ship as distributed
 
 def fontsource_range(pkg, filename, weight):
@@ -56,7 +63,7 @@ def parse_ranges(spec):
             cps.append(int(part, 16))
     return cps
 
-def cut(src, dst, ranges):
+def cut(src, dst, ranges, axes=None):
     opts = subset.Options()
     opts.flavor = "woff2"
     opts.layout_features = ["*"]
@@ -67,6 +74,8 @@ def cut(src, dst, ranges):
     opts.glyph_names = False
     opts.hinting = False  # browsers ignore TT hinting on most platforms; saves bytes
     font = subset.load_font(str(src), opts)
+    if axes:
+        font = instancer.instantiateVariableFont(font, axes, inplace=True)
     s = subset.Subsetter(opts)
     s.populate(unicodes=parse_ranges(ranges))
     s.subset(font)
@@ -87,7 +96,8 @@ def main():
                 size = dst.stat().st_size
             else:
                 dst = OUT / f"{stem}{suffix}.woff2"
-                size = cut(src, dst, ranges)
+                ranges = ONLY[family][sub == "latin-ext"] if family in ONLY else ranges
+                size = cut(src, dst, ranges, AXES.get(family))
             total += size
             print(f"{dst.name:34s} {size/1024:6.1f} KB  (from {src.stat().st_size/1024:.1f} KB)")
             fmt = "woff2-variations" if " " in weight else "woff2"

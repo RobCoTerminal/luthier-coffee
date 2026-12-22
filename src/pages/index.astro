@@ -38,7 +38,7 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
       </div>
     </a>
     <a class="lane lane--kahve" href="/kahve">
-      <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu kahve tezgâhı; meşe tezgâh üstü, espresso makinesi ve kahve rafı." sizes="(min-width: 56rem) 50vw, 100vw" ratio="4 / 5" position="40% 60%" eager />
+      <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu kahve tezgâhı; meşe tezgâh üstü, espresso makinesi ve kahve rafı." sizes="(min-width: 56rem) 50vw, 100vw" ratio="4 / 5" position="40% 60%" />
       <div class="lane__tag lane-kahve">
         <p class="eyebrow">Kahve</p>
         <h2 class="lane__name" lang="en">{site.lanes.kahve.name}</h2>
@@ -112,7 +112,7 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
   @media (min-width: 74.01rem) { .hero__side :global(.open-status) { display: none; } } /* the header already says it */
 
   .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s); }
-  @media (max-width: 40rem) { .lanes { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) { .lanes { grid-template-columns: minmax(0, 1fr); } }
   .lane { position: relative; display: block; text-decoration: none; border-radius: var(--radius-l); overflow: clip; } /* the plate's shadow stays on the photo */
   .lane :global(.photo) { border-radius: var(--radius-l); overflow: hidden; }
   .lane--atolye :global(.photo) { view-transition-name: foto-atolye; }
@@ -130,13 +130,13 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
   .home-strings { margin-block: var(--space-2xl) 0; }
 
   .ayar__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l) var(--space-m); padding-top: 1rem; }
-  @media (max-width: 48rem) { .ayar__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 48rem) { .ayar__grid { grid-template-columns: minmax(0, 1fr); } }
   .ayar__grid > :global(*) { display: flex; flex-direction: column; } /* both spec lines sit at the foot */
   .ayar h3 { font-size: var(--step-2); }
   .spec { font-size: var(--step-n1); letter-spacing: 0.12em; color: var(--fg-2); border-top: 1px dashed var(--rule); padding-top: 0.8em; margin-top: auto; }
 
   .salon__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-2xl); align-items: center; }
-  @media (max-width: 56rem) { .salon__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 56rem) { .salon__grid { grid-template-columns: minmax(0, 1fr); } }
   .salon__text { display: grid; gap: var(--space-m); }
 
   .visit__hours { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-l) var(--space-xl); margin-top: var(--space-xl); }
