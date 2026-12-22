@@ -142,10 +142,18 @@ What a first visit downloads, scrolled to the bottom, text files compressed the 
 
 - `lang="tr"` on the page; foreign brand words carry their own `lang`.
 - Skip link; visible focus ring (`--focus`, navy, 10:1 on paper); every colour pair used for text passes AA ([02](02-brand-system.md#2-colour)).
-- The mobile menu is a native `popover`, the FAQ uses `<details>`, and the open/closed status is plain text.
+- The mobile menu is a native `popover`. In browsers without it a script opens the same sheet, and without the script the links wrap under the name. The FAQ uses `<details>`, and the open/closed status is plain text.
 - Decorative SVGs are `aria-hidden`. The map has a `<title>` and `<desc>`.
 - `prefers-reduced-motion`: nothing travels, swings or slides. Forced colours: the edges that shadows draw become borders.
 - Every stop on every page was tabbed through on 22.12.2026 at 390 and 1440 px: each shows a focus ring and none hides under the header.
+
+## Older browsers
+
+The build aims at Chrome 90, Safari 15 and Firefox 102 (`cssTarget` in `astro.config.mjs`). Three things look harmless and aren't:
+
+- No `@starting-style` in any stylesheet. With it in the shared one, Chrome 117 to 121 crash on the second page. Use a keyframe.
+- Don't put a transition on a custom property such as `--y`. Safari 16.4 to 18.4 miscalculate the font size while it runs, and the key shrinks away from the finger. Move `transform` and `box-shadow`.
+- Don't size a grid column by text (`auto`) where the text can break. Safari 18 and later keep the width from before the font arrived. Use flex, as the coffee menu does.
 
 ## Build scripts
 
@@ -155,11 +163,21 @@ What a first visit downloads, scrolled to the bottom, text files compressed the 
 | `npm run check` | Type-check (`astro check`); clean on 22.12.2026 |
 | `npm run teyit` | Unconfirmed-facts report |
 | `npm run yayin` | What is left before going public; exits 1 while something is |
+| `npm run onizleme` | Build the test site into `dist-onizleme`; with `-- --gonder` also put it online ([below](#the-test-site)) |
 | `npm run deploy` | `yayin`, build, `wrangler deploy` (Workers Builds builds and deploys on push, without the `yayin` check) |
 | `npm run zemin` | Draw the floor from the traced stones and the palette. Runs by itself before `dev` and `build` |
 | `npm run fonts` | Re-subset fonts from `@fontsource` (needs Python `fonttools` + `brotli`) |
 | `npm run map` | Redraw the map: fetches the bounding box once from the OSM API, or pass a saved `.osm` file after `--` |
 | `npm run og` | Re-render the three social cards (`public/og/*.jpg`) with Playwright, which is not in `package.json`: run `npm i --no-save playwright && npx playwright install chromium` first |
+
+## The test site
+
+A copy for looking at before the domain exists: <https://robcoterminal.github.io/luthier-coffee/>, on GitHub Pages, served from the `gh-pages` branch.
+
+- `npm run onizleme -- --gonder` builds it and replaces what is online. It doesn't follow `main` by itself.
+- It says it is a test at the top of every page, asks search engines to stay away, and leaves out the KVKK and cookie pages, which are drafts. Anyone with the link can open it.
+- Every address inside is relative, so the folder also runs from any other host.
+- To take it down, delete the `gh-pages` branch. Do that when the real site goes up.
 
 ## Deploy
 

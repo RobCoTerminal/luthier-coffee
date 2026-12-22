@@ -23,5 +23,13 @@ export default defineConfig({
   // Never inline fonts as data: URIs. The CSP says font-src 'self', so the
   // three small Turkish subsets (2–4 KB, under Vite's 4 KB default) would be
   // blocked and Ğ ğ İ Ş ş would fall back to a system font.
-  vite: { build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined) } },
+  vite: {
+    build: {
+      assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
+      // Written for phones a few years old. Without this the build shortens
+      // media queries to (width >= 40rem), which Safari before 16.4 and Chrome
+      // before 104 skip, and the page falls back to one squeezed layout.
+      cssTarget: ['chrome90', 'safari15', 'firefox102'],
+    },
+  },
 });

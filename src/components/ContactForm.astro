@@ -13,6 +13,7 @@
  * the direct links stand in for the form.
  */
 import { site } from '~/data/site';
+import { onizleme } from '~/lib/onizleme';
 interface Props { konu?: 'atolye' | 'isbirligi' | 'genel'; id?: string }
 const { konu = 'genel', id = 'form' } = Astro.props;
 // Customers are addressed with "sen"; brands (iş birliği) with "siz". See docs/02-brand-system.md.
@@ -94,7 +95,7 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
       </label>
     </div>
   ) : (
-    <p class="form__bilgi muted">{siz ? 'Yazdıklarınız WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsünüz. Kişisel verilerinizi nasıl işlediğimiz' : 'Yazdıkların WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsün. Kişisel verilerini nasıl işlediğimiz'} <a href="/kvkk" target="_blank">aydınlatma metninde</a>.</p>
+    <p class="form__bilgi muted">{siz ? 'Yazdıklarınız WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsünüz.' : 'Yazdıkların WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsün.'}{!onizleme && <> {siz ? 'Kişisel verilerinizi nasıl işlediğimiz' : 'Kişisel verilerini nasıl işlediğimiz'} <a href="/kvkk" target="_blank">aydınlatma metninde</a>.</>}</p>
   )}
 
   <p class="form__msg" role="status"></p>
@@ -142,6 +143,7 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
       document.querySelectorAll<HTMLElement>('[data-is-sec]').forEach((a) => a.addEventListener('click', () => sec(a.dataset.isSec!)));
       is.querySelector('[data-is-sil]')!.addEventListener('click', () => { sec(''); form.querySelector<HTMLElement>('[name=enstruman]')?.focus(); });
       form.addEventListener('reset', () => sec(''));
+      if (!gizli.disabled && gizli.value) sec(gizli.value); // Firefox keeps the choice on reload: show it again
     }
 
     // The answer goes right above the key, where the eye is, and into view if it isn't.

@@ -17,6 +17,7 @@
     "map": "python3 scripts/build-map.py",
     "og": "node scripts/build-og.mjs",
     "zemin": "node scripts/build-zemin.mjs",
+    "onizleme": "node scripts/onizleme.mjs",
     "deploy": "npm run yayin && npm run build && wrangler deploy"
   },
   "dependencies": {

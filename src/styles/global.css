@@ -11,7 +11,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem; /* focused or linked elements clear the sticky header */
   hanging-punctuation: first last;
-  color-scheme: light;
+  color-scheme: only light; /* "only": no automatic dark version, it would paint the marble black */
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -41,8 +41,9 @@ input, button, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 a, button, summary, label { touch-action: manipulation; }
-p, li, dd, figcaption { text-wrap: pretty; overflow-wrap: break-word; hyphens: auto; }
-h1, h2, h3, h4 { text-wrap: balance; overflow-wrap: break-word; }
+p, li, dd, figcaption { text-wrap: pretty; overflow-wrap: break-word; }
+p, li, figcaption { hyphens: auto; } /* not dd: it holds account names */
+h1, h2, h3, h4 { text-wrap: balance; overflow-wrap: break-word; hyphens: manual; }
 
 h1, h2, h3, .display {
   font-family: var(--font-display);
@@ -78,7 +79,7 @@ a:hover { text-decoration-color: currentColor; }
   text-transform: uppercase;   /* lang="tr" maps i → İ */
   color: var(--fg-2);
 }
-.lead { font-size: var(--step-1); line-height: 1.45; color: var(--fg); max-width: 34ch; }
+.lead { font-size: var(--step-1); line-height: 1.45; color: var(--fg); max-width: 34ch; hyphens: manual; }
 .mono { font-family: var(--font-mono); font-feature-settings: 'zero' 0; }
 .muted { color: var(--fg-2); }
 .num { font-variant-numeric: tabular-nums lining-nums; }
@@ -102,12 +103,11 @@ a:hover { text-decoration-color: currentColor; }
            current page, a ticked box, a chosen answer, open or closed.
   .etiket  a paper tag hung by its hole (components/Etiket.astro).
 */
-@property --y { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
 .btn {
   --tus: var(--action);
   --tus-fg: var(--action-fg);
-  --y: 0px;   /* for browsers without @property */
+  --y: 0px;   /* how far down it is now */
   --boy: 4px; /* height of the side wall, and how far the key can travel */
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
@@ -122,12 +122,13 @@ a:hover { text-decoration-color: currentColor; }
     inset 0 1px 0 rgb(255 255 255 / 0.22),
     0 calc(var(--boy) - var(--y)) 0 var(--action-duvar),
     0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.32);
-  transition: --y var(--birak) var(--yay), background-color var(--dur) var(--ease);
+  /* Not --y itself: while a custom property moves, Safari 16.4 to 18.4 get the font size wrong and the key shrinks or swells. */
+  transition: transform var(--birak) var(--yay), box-shadow var(--birak) var(--yay), background-color var(--dur) var(--ease);
 }
 /* What the pointer hits stays still while the key moves, side wall included: a press on the very edge still counts. */
 .btn:not(.arti)::after { content: ''; position: absolute; z-index: -1; inset: calc(var(--y) * -1) 0 calc(var(--y) - var(--boy)); }
 @media (hover: hover) { .btn:hover { --y: -1px; } }
-.btn:active, .btn[aria-disabled='true'], .btn.is-basili { --y: 3px; transition-duration: var(--bas), var(--dur); transition-timing-function: ease-out; }
+.btn:active, .btn[aria-disabled='true'], .btn.is-basili { --y: 3px; transition-duration: var(--bas), var(--bas), var(--dur); transition-timing-function: ease-out; }
 .btn[aria-disabled='true'] { cursor: progress; }
 .btn:focus-visible { outline-offset: 4px; }
 

@@ -1,11 +1,13 @@
 ---
 import { site, barSaatleriBelli } from '~/data/site';
 import { pagePath } from '~/lib/path';
+import { onizleme } from '~/lib/onizleme';
 interface Props { title: string; description: string; image?: string; imageAlt?: string; noindex?: boolean; jsonld?: Record<string, unknown>[] }
-const { title, description, image = '/og/og-luthier.jpg', imageAlt = 'Luthier: Bostanlı’da kahve barı ve gitar atölyesi', noindex = false, jsonld = [] } = Astro.props;
+const { title, description, image = '/og/og-luthier.jpg', imageAlt = 'Luthier: Bostanlı’da kahve barı ve gitar atölyesi', noindex: gizli = false, jsonld = [] } = Astro.props;
+const noindex = gizli || !!onizleme;
 const canonical = new URL(pagePath(Astro.url), site.url).href;
 const fullTitle = title === site.house.name ? `${site.house.name} · ${site.house.descriptorTr}, Bostanlı` : `${title} · ${site.house.name}`;
-const ogImage = new URL(image, site.url).href;
+const ogImage = onizleme ? onizleme + image : new URL(image, site.url).href;
 
 const dayMap = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const hoursSpec = (rows: readonly { days: readonly number[]; open: string; close: string }[]) =>
@@ -56,7 +58,7 @@ const place = {
     sameAs: [site.social.instagramAtolye],
   }],
 };
-const graphs = [place, ...jsonld];
+const graphs = onizleme ? [] : [place, ...jsonld];
 ---
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
@@ -66,7 +68,8 @@ const graphs = [place, ...jsonld];
 <meta property="og:site_name" content={site.house.name} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:url" content={canonical} />
+{onizleme && <meta name="referrer" content="no-referrer" />}
+{!onizleme && <meta property="og:url" content={canonical} />}
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />

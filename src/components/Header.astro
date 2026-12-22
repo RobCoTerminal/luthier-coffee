@@ -29,7 +29,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     </nav>
     <div class="hdr__status"><OpenStatus /></div>
     <button class="btn btn--ikinci btn--kucuk hdr__menu" popovertarget="mobil-menu" aria-label="Menüyü aç">
-      <span class="teller" aria-hidden="true"></span>
+      <svg class="teller" viewBox="0 0 20 15.2" stroke="currentColor" aria-hidden="true"><path d="M0 .5h20" /><path d="M0 7.06h20" stroke-width="1.75" /><path d="M0 13.83h20" stroke-width="2.75" /></svg>
     </button>
   </div>
   <div id="mobil-menu" popover class="sheet" role="dialog" aria-label="Menü" tabindex="-1" autofocus>
@@ -64,18 +64,32 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
 </header>
 
 <script>
-  // The sheet covers the whole screen, so keep Tab inside it while it is open.
-  // beforetoggle (not toggle): the menu button must stop being inert before
-  // the popover hands focus back to it.
   const sheet = document.getElementById('mobil-menu');
-  sheet?.addEventListener('beforetoggle', (e) => {
-    const open = (e as ToggleEvent).newState === 'open';
+  const kok = document.documentElement;
+  // The sheet covers the whole screen: Tab stays inside it, and the page behind stays where it was.
+  const ortu = (open: boolean) => {
+    kok.classList.toggle('menu-acik', open);
     document.querySelectorAll('.skip, .hdr__in, main, footer').forEach((el) => el.toggleAttribute('inert', open));
-  });
+  };
+  let kapat = () => {};
+  if (sheet && 'popover' in HTMLElement.prototype) {
+    // beforetoggle (not toggle): the menu button must stop being inert before
+    // the popover hands focus back to it.
+    sheet.addEventListener('beforetoggle', (e) => ortu((e as ToggleEvent).newState === 'open'));
+    kapat = () => { if (sheet.matches(':popover-open')) sheet.hidePopover(); };
+  } else if (sheet) {
+    // Safari before 17, Chrome before 114, Firefox before 125: the same sheet, opened with a class.
+    const dugme = document.querySelector<HTMLElement>('.hdr__in [popovertarget=mobil-menu]');
+    const ac = (open: boolean) => { sheet.classList.toggle('acik', open); ortu(open); (open ? sheet : dugme)?.focus({ preventScroll: true }); };
+    kok.classList.add('popoversiz');
+    document.querySelectorAll('[popovertarget=mobil-menu]').forEach((b) => b.addEventListener('click', () => ac(!sheet.classList.contains('acik'))));
+    kapat = () => { if (sheet.classList.contains('acik')) ac(false); };
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') kapat(); });
+  }
   // The browser keeps the page as it was for Back: leave it with the menu closed.
-  addEventListener('pagehide', () => { if (sheet?.matches(':popover-open')) sheet.hidePopover(); });
+  addEventListener('pagehide', () => kapat());
   // Turning the phone or widening the window past the desktop nav: close it.
-  matchMedia('(min-width: 56.01rem)').addEventListener('change', (e) => { if (e.matches && sheet?.matches(':popover-open')) sheet.hidePopover(); });
+  matchMedia('(min-width: 56.01rem)').addEventListener('change', (e) => { if (e.matches) kapat(); });
   // iOS only shows :active on a touched element if something listens for touches.
   document.addEventListener('touchstart', () => {}, { passive: true });
 </script>
@@ -101,7 +115,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   .hdr__status :global(.open-status:not(.is-live)) { display: none; }
   .hdr__menu { display: none; flex: none; margin-left: auto; width: 3rem; height: 2.75rem; padding: 0; }
   /* three strings, thin to thick */
-  .teller { width: 1.25rem; height: 0.95rem; background: linear-gradient(currentColor, currentColor) 0 0 / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) 0 46% / 100% 1.75px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 100% 2.75px no-repeat; }
+  .teller { width: 1.25rem; height: 0.95rem; }
   @media (max-width: 74rem) { .hdr__status { display: none; } }
   .hdr__in { container-type: inline-size; }
   @container (max-width: 66rem) { .hdr__status { display: none; } } /* the same limit, counting enlarged text */
@@ -113,14 +127,16 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     clip-path: inset(0 0 100% 0);
     transition: clip-path 240ms var(--ease), overlay 240ms allow-discrete, display 240ms allow-discrete;
   }
-  .sheet:popover-open { display: flex; flex-direction: column; clip-path: inset(0); transition-duration: 380ms; }
-  @starting-style { .sheet:popover-open { clip-path: inset(0 0 100% 0); } }
+  .sheet:popover-open { display: flex; flex-direction: column; clip-path: inset(0); transition-duration: 380ms; animation: perde 380ms var(--ease); }
+  /* A keyframe, not @starting-style: with that rule in the shared stylesheet, Chrome 117 to 121 crash on the second page. */
+  @keyframes perde { from { clip-path: inset(0 0 100% 0); } }
+  :global(.menu-acik) { overflow: hidden; }
   .sheet:focus { outline: none; }
   .sheet::backdrop { background: none; }
   .sheet__top { display: flex; align-items: center; min-height: 4.5rem; flex: none; }
   .sheet ul { list-style: none; padding: 0; border-top: 1px solid var(--mermer-3); }
   .sheet li { border-bottom: 1px solid var(--mermer-3); }
-  .sheet nav a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.9rem; min-height: clamp(3.1rem, 8.2dvh, 4.4rem); text-decoration: none; }
+  .sheet nav a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.9rem; min-height: 3.75rem; min-height: clamp(3.1rem, 8.2dvh, 4.4rem); text-decoration: none; }
   .sheet__ad { font-family: var(--font-display); font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.3rem); font-variation-settings: 'SOFT' 100, 'WONK' 0; line-height: 1.1; transition: transform var(--birak) var(--yay); }
   .sheet a[aria-current='page'] .sheet__ad { font-weight: 600; }
   .sheet__not { font-size: var(--step-n2); color: var(--murekkep-2); }
@@ -141,16 +157,20 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   }
 
   @media (forced-colors: active) {
-    .teller { background: none; border-block: 2px solid; }
-    .teller::before { content: ''; display: block; border-top: 2px solid; margin-top: calc(0.475rem - 3px); }
     .oyuk { forced-color-adjust: none; background: ButtonBorder; }
     .oyuk::before { background: Canvas; }
   }
 
-  /* Browsers without popover (Safari before 17) would show the sheet in the page
-     flow on every page. There, hide it and let the nav scroll sideways. */
+  /* Browsers without popover would show the sheet in the page flow. There the
+     script above opens it; without the script the links wrap under the name. */
   @supports not selector(:popover-open) {
-    .sheet, .hdr__menu { display: none !important; }
-    @media (max-width: 56rem) { .hdr__nav { display: block; overflow-x: auto; } }
+    .sheet { display: none; clip-path: none; }
+    .sheet.acik { display: flex; flex-direction: column; animation: perde 380ms var(--ease); }
+    :global(html:not(.popoversiz)) .hdr__menu { display: none; }
+    @media (max-width: 56rem) {
+      :global(html:not(.popoversiz)) .hdr__in { flex-wrap: wrap; row-gap: 0; padding-top: 0.8rem; }
+      :global(html:not(.popoversiz)) .hdr__nav { display: block; margin-left: -0.7rem; }
+      :global(html:not(.popoversiz)) .hdr__nav ul { flex-wrap: wrap; }
+    }
   }
 </style>

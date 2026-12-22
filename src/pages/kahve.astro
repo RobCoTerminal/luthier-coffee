@@ -124,17 +124,18 @@ const menuLd = {
   .k-hero :global(.photo) { view-transition-name: foto-kahve; }
   .k-hero__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-m); justify-items: start; }
   @media (min-width: 74.01rem) { .k-hero__text :global(.open-status) { display: none; } } /* the header already says it */
-  .k-hero h1 { font-size: min(var(--step-7), 23vw); line-height: 0.95; }
+  .k-hero h1 { font-size: min(var(--step-7), 21vw); line-height: 0.95; }
 
   .menu__grid { display: grid; gap: var(--space-xl) var(--space-m); padding-top: 1rem; align-items: start; }
   @media (min-width: 45rem) { .menu__grid { grid-template-columns: repeat(auto-fit, minmax(max(13rem, 30%), 1fr)); } }
   .menu__grid h3 { font-size: var(--step-2); }
   .kalemler { list-style: none; padding: 0; display: grid; gap: 0.55em; margin-top: 0.3em; }
-  .kalemler li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 0.5em; }
+  /* Flex, not grid: Safari 18 and later keep a grid column at the width it had before the font arrived, and break the names. */
+  .kalemler li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5em; }
   .kalem__ad { font-size: var(--step-0); font-weight: 500; }
-  .kalem__dots { border-bottom: 1.5px dotted var(--rule); transform: translateY(-0.3em); }
+  .kalem__dots { flex: 1; border-bottom: 1.5px dotted var(--rule); transform: translateY(-0.3em); }
   .kalem__fiyat { font-size: 0.95em; }
-  .kalem__not { grid-column: 1 / -1; font-size: var(--step-n1); color: var(--fg-2); margin-top: -0.35em; }
+  .kalem__not { flex: 0 0 100%; font-size: var(--step-n1); color: var(--fg-2); margin-top: -0.35em; }
 
   .cekirdek__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-m); }
   .cekirdek__spec { display: grid; grid-template-columns: auto 1fr; gap: 0.2em 1em; font-size: var(--step-n1); }

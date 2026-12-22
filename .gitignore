@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-onizleme/
 .astro/
 .wrangler/
 .dev.vars

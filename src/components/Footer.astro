@@ -3,6 +3,7 @@ import Zemin from './Zemin.astro';
 import Wordmark from './Wordmark.astro';
 import Hours from './Hours.astro';
 import { site, t } from '~/data/site';
+import { onizleme } from '~/lib/onizleme';
 interface Props { saatler?: boolean }
 const { saatler = true } = Astro.props; // off on pages that show the hours just above
 const year = 2026;
@@ -28,10 +29,12 @@ const year = 2026;
   </div>
   <div class="wrap ftr__base">
     <p>© {year} {site.house.name} · {site.lanes.atolye.name}</p>
-    <ul>
-      <li><a href="/kvkk">KVKK aydınlatma metni</a></li>
-      <li><a href="/cerezler">Çerezler</a></li>
-    </ul>
+    {!onizleme && (
+      <ul>
+        <li><a href="/kvkk">KVKK aydınlatma metni</a></li>
+        <li><a href="/cerezler">Çerezler</a></li>
+      </ul>
+    )}
   </div>
 </footer>
 

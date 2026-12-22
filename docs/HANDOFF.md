@@ -41,6 +41,7 @@ They confirmed later that day that "top bar" meant the band of chips **across th
 | Area | State |
 |---|---|
 | Website | 12 pages in Turkish, on `main`. Not deployed |
+| Test site | <https://robcoterminal.github.io/luthier-coffee/>, for the owner to look at. `npm run onizleme -- --gonder` updates it ([04](04-website.md#the-test-site)) |
 | Design | The floor is the shop's own, the palette follows its stones, and buttons, fields, cards and menu behave like objects ([02](02-brand-system.md#how-things-behave)). Choices behind it: D15, D16 |
 | Forms | Open the visitor's WhatsApp with the message written, because no mailbox exists. One switch turns them into e-mail ([04](04-website.md#forms)). The Worker for that is built and tested |
 | Café hours | Not shown until confirmed. The site says to call first |
@@ -58,7 +59,7 @@ They confirmed later that day that "top bar" meant the band of chips **across th
 
 ### 2. The site on real phones
 
-Only headless Chromium was available here. Open the `workers.dev` address (after step 3 of [03](03-domain-dns-email.md)) on an iPhone and an Android phone, in the shop if possible, and hold it against the real floor. Look at: the feel of the keys, the menu opening and closing, swiping the service tags on `/atolye`, a form opening WhatsApp, the strings under a finger. Then Safari and Firefox on a computer.
+Browsers were tested on a server, not on phones. Open the [test site](04-website.md#the-test-site) on an iPhone and an Android phone, in the shop if possible, and hold it against the real floor. Look at: the feel of the keys, the menu opening and closing, swiping the service tags on `/atolye`, a form opening WhatsApp, the strings under a finger.
 
 ### 3. Launch
 
@@ -73,12 +74,14 @@ The runbook is [03](03-domain-dns-email.md): account and domain (steps 1–2), h
 - Forms in both modes, with and without JavaScript, under the production security headers ([04](04-website.md#forms)).
 - Reduced motion, high contrast mode, and a simulated older browser.
 - With a mouse, every kind of key counts a press on its very top edge, its face and its side wall.
+- Other browsers, run for real on Linux: Safari's engine (WebKitGTK 2.36 to 2.52, about Safari 15.4 to 26), Firefox 102 to 162, Chrome 90 to 158. Found and fixed there: a crash in Chrome 117 to 121, coffee names broken mid-word on a first visit in Safari 18 and later, keys that shrank and lost presses in Safari 16.4 to 17, and no phone menu in browsers without popover. After the fixes: every control at 390 px in Safari's engine 2.36, 2.38, 2.40, 2.44 and 2.46 and in Chrome 90, 109, 120 and 158; menu and keys in 2.42, 2.48 and 2.52; the menu in Firefox 115 and 162; page to page in Chrome 117, 120 and 121.
 - Four reviews of the design pass (phones, tablet and desktop, accessibility, code and Turkish), with a second reviewer trying to refute each finding. What held up is fixed.
 
 **Checked on 18.12.2026:** the 18.12 reviews, the Worker's bot traps and size limits, and no secrets, personal names or private e-mail addresses in the files.
 
 **Not checked:**
-- Any real phone, and Safari or Firefox at all.
+- Any real phone, Safari itself (only its engine), and the browsers inside WhatsApp, Instagram and Samsung phones.
+- Browsers older than those above. Chrome 80 and Firefox 78 open the site but it looks wrong in places.
 - Anything on Cloudflare itself: deployment, headers, real mail delivery.
 - Whether the number is on WhatsApp. The tests stop at the address the form opens.
 - The new wording of `/kvkk` with a lawyer.
