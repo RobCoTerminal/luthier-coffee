@@ -32,6 +32,8 @@ In the words of the person running the project.
 
 They confirmed later that day that "top bar" meant the band of chips **across the top of the footer**: "I love that touch, so build from it."
 
+And after seeing the terracotta version: "there was some versions previously with pistachio color as well in the UI elements. That was also nice. Didn't mean the terracotta version to replace it altogether, but maybe make a well aesthetic, beautiful style and well balanced blend." How the two share the work: [02](02-brand-system.md#2-colour), D20.
+
 **Decided by them:** domain and systems on Cloudflare; the repo is public; the first push went straight to `main` with no pull request; the two Google Maps links are the same place.
 
 **Not decided by them:** everything in [DECISIONS](DECISIONS.md). Those are defaults picked while building, and nobody has ruled on them yet.

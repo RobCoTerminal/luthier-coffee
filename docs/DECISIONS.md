@@ -129,7 +129,7 @@ Each entry is a **default** chosen while building, with the reason and the alter
 **To change:** colours in `tokens.css`; how many stones of which colour, and which tiles, in `scripts/build-zemin.mjs`.
 
 ### D16 · Things to touch behave like objects in the room
-**Default:** buttons are keys, fields are pockets, a stone set in a pocket marks the current or chosen thing, cards are paper tags on a string ([02](02-brand-system.md#how-things-behave)). The main key is navy on paper, mustard in the workshop, dark sage in the café.
+**Default:** buttons are keys, fields are pockets, a stone set in a pocket marks the current or chosen thing, cards are paper tags on a string ([02](02-brand-system.md#how-things-behave)). The main key is brick on paper, mustard in the workshop, dark sage in the café; the second key on paper is pistachio.
 **Why:** the brief asked for tactile and physical. One small set of objects with fixed rules keeps that from turning into effects.
 **Alternative:** flat buttons and borders, quieter and more ordinary.
 **To change:** "How things behave" in `src/styles/global.css`; travel and spring are `--boy`, `--bas`, `--birak` and `--yay`.
@@ -150,3 +150,11 @@ Each entry is a **default** chosen while building, with the reason and the alter
 **Default:** `yayindanOnce` in `site.ts`: the WhatsApp number, the legal name, the transfer clause, consent from the people in the photos, and the owners' yes to the story and the list of services. `npm run yayin` checks them.
 **Why these:** each is either a legal duty or a statement in the owners' name. Prices, menu details and the shop can follow.
 **To change:** edit the list.
+
+### D20 · Brick and pistachio share the work
+**Default:** the main key on paper is brick, the second key is pistachio, a chosen key is pale pistachio with a brick stone in it, and the café's wash is pale pistachio. Navy keeps the focus ring and the pier.
+**Why:** they asked for pistachio back, blended with the terracotta. Which colour does which job is our reading of that.
+- The floor stays as traced: it has olive stones, no pistachio ones.
+
+**Alternative:** pistachio only in the café, navy keys elsewhere, as it was on the morning of 22.12.2026.
+**To change:** `--action`, `--ikinci`, `--secili` and the `--fistik` tones in `src/styles/tokens.css`.

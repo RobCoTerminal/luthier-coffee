@@ -23,7 +23,7 @@
   --tas: #BDB6A8;           /* secondary text on charcoal */
 
   /* — the stones in the floor — */
-  --lacivert: #223A66;      /* navy: the rarest and the largest · main action, focus */
+  --lacivert: #223A66;      /* navy: the rarest and the largest · focus ring, the ferry */
   --komur: #2E3840;         /* near-black */
   --kiremit: #A25E38;       /* brick */
   --somon: #DDA47A;         /* salmon */
@@ -33,15 +33,21 @@
   --kum: #C9BEAD;           /* stone grey */
   --saman: #EEDFAE;         /* butter */
   --kiremit-koyu: #86472A;  /* brick, text-safe */
-  --zeytin-koyu: #66622B;   /* olive, text-safe */
 
   /* — the rest of the room — */
   --adacayi: #8FA79D;       /* sage fluted bar front */
   --adacayi-koyu: #37544B;  /* sage, text-safe on paper */
-  --adacayi-acik: #DBE4DF;  /* pale sage wash */
   --mese: #C38A47;          /* oak butcher block */
   --mese-koyu: #7A4F26;     /* oak, text-safe on paper */
   --hardal: #D9A93B;        /* mustard stool, the yellow box */
+
+  /* — pistachio: the bar, the wall tiles and the chairs as they look under the
+       shop's warm lamps. It takes areas (keys, washes, what is chosen); brick
+       takes points (stones, tag rings, the map pin). — */
+  --fistik: #BFCC9F;        /* the second key, selection */
+  --fistik-acik: #E1E7D4;   /* the café's wash */
+  --fistik-orta: #6A7E49;   /* "open" */
+  --fistik-koyu: #415034;   /* text-safe */
 
   /* — semantic — */
   --bg: var(--mermer);
@@ -50,13 +56,15 @@
   --rule: var(--mermer-3);
   --accent: var(--kiremit-koyu);
   --focus: var(--lacivert);
-  --action: var(--lacivert);      /* the main key in this room */
+  --action: #8F4F2E;              /* the main key in this room: brick, dark enough for text */
   --action-fg: var(--mermer);
-  --action-duvar: #0F1D37;        /* its side wall: the same colour in shade */
+  --action-duvar: #4C2816;        /* its side wall: the same colour in shade */
   --yuzey: #FBF9F4;               /* a raised surface in this room: secondary keys */
   --duvar: #A79F8F;               /* and its side wall */
   --kenar: #837E72;               /* edge of a field or an empty pocket (3:1) */
-  --secili: #D9E1E1;              /* a key that stays down: the surface, tinted duck-egg */
+  --ikinci: var(--fistik);        /* the second key in this room */
+  --ikinci-duvar: #7F8865;        /* and its side wall */
+  --secili: #D4DEBB;              /* a key that stays down: the surface, tinted pistachio */
 
   /* — stone shapes: seven of the large stones in the floor, one per colour used — */
   --sekil-kiremit: polygon(91% 8%, 100% 73%, 72% 92%, 34% 95%, 0% 63%, 60% 5%);
@@ -127,21 +135,23 @@
   --action-duvar: #7B5F1D;
   --yuzey: var(--pano-2);
   --duvar: #15191C;
+  --ikinci: var(--pano-2);
+  --ikinci-duvar: #15191C;
   --kenar: #8B9299;
   background: var(--bg);
   color: var(--fg);
 }
 .lane-kahve {
-  --bg: var(--adacayi-acik);
+  --bg: var(--fistik-acik);
   --fg: var(--murekkep);
   --fg-2: var(--murekkep-2);
-  --rule: #C1CEC7;
+  --rule: #C4CAB4;
   --accent: var(--adacayi-koyu);
   --action: var(--adacayi-koyu);
   --action-duvar: #1B2C27;
-  --yuzey: #F3F6F3;
-  --duvar: #8FA097;
-  --kenar: #75807A;
+  --yuzey: #F4F6EE;
+  --duvar: #9BA189;
+  --kenar: #787D6B;
   background: var(--bg);
   color: var(--fg);
 }

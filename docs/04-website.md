@@ -20,7 +20,7 @@ A static Astro site on Cloudflare Workers with Static Assets, plus one small Wor
 |---|---|---|
 | `/` | Home: hero, the two lanes, "İkisi de ayar işi", map and hours | mixed |
 | `/atolye` | Workshop: services, process, FAQ (+ FAQPage JSON-LD), intake form `#on-kayit` | charcoal |
-| `/kahve` | Café: menu from `menu.yaml` (+ Menu JSON-LD), beans when listed | pale sage |
+| `/kahve` | Café: menu from `menu.yaml` (+ Menu JSON-LD), beans when listed | pale pistachio |
 | `/hikaye` | Story (draft, under `teyit`) | paper |
 | `/dukkan` | Shop: product cards, message-to-order until a checkout link exists | paper |
 | `/isbirligi` | Brands: five offers, *siz* form | paper |

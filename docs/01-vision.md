@@ -25,7 +25,7 @@ The idea under it is in the Turkish word **ayar**. It covers a guitar setup (*gi
 
 ## Principles
 
-- **One house, two benches.** One site, one domain, one voice, with each lane's own colour room (charcoal workshop, pale-sage café). See [02-brand-system.md](02-brand-system.md).
+- **One house, two benches.** One site, one domain, one voice, with each lane's own colour room (charcoal workshop, pale-pistachio café). See [02-brand-system.md](02-brand-system.md).
 - **Only real photos of the real room.** No stock images, no AI-made images.
 - **Nothing tracks anyone.** No analytics, no cookies, no embedded Instagram or Google Maps. The map is drawn from OpenStreetMap data and served from the site.
 - **Turkish that sounds like a person.** *Sen* for customers, *siz* for brands and legal text, TDK spelling (10.00, *İş birliği*, *Hikâye*).

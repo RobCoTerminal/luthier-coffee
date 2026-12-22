@@ -25,12 +25,12 @@ In running Turkish text the person is the ***usta***, not "luthier". *Luthier* i
 | `--arduvaz` | `#71818D` | slate, the most common | stones |
 | `--somon` | `#DDA47A` | salmon | stones, tag rings |
 | `--komur` | `#2E3840` | near-black | stones, dust |
-| `--kiremit` / `-koyu` | `#A25E38` / `#86472A` | brick | map pin, "closed" stone; text accents, form errors |
-| `--zeytin` / `-koyu` | `#B9B276` / `#66622B` | olive | stones; "open" stone |
+| `--kiremit` / `-koyu` | `#A25E38` / `#86472A` | brick | map pin, "closed" stone, the stone in a chosen key; text accents, form errors. A tone between the two, `#8F4F2E`, is **the main key on paper** |
+| `--zeytin` | `#B9B276` | olive | stones |
 | `--kum` | `#C9BEAD` | stone grey | stones |
-| `--gok` | `#A3BBC3` | duck-egg blue | stones, the tint of a chosen key (`--secili`) |
+| `--gok` | `#A3BBC3` | duck-egg blue | stones |
 | `--saman` | `#EEDFAE` | butter, rare | stones |
-| `--lacivert` | `#223A66` | navy, the rarest and largest | **the main key on paper**, focus ring, pier marker |
+| `--lacivert` | `#223A66` | navy, the rarest and largest | focus ring, pier marker |
 
 Mustard and mint are in the room (the stools, the chairs) but not in the floor, so they left the stones. Mint left the palette.
 
@@ -45,21 +45,24 @@ Mustard and mint are in the room (the stools, the chairs) but not in the floor, 
 | `--pano` / `-2` / `-3` | `#2C3238` / `#394047` / `#4D555D` | charcoal pegboard, nudged towards the black stone | workshop surfaces, raised, hairlines |
 | `--murekkep` / `-2` | `#1C1E1F` / `#53534D` | | text, secondary text on paper |
 | `--tas` | `#BDB6A8` | | secondary text on charcoal |
-| `--adacayi` / `-koyu` / `-acik` | `#8FA79D` / `#37544B` / `#DBE4DF` | sage fluted bar front | favicon; the main key and text in the café; café wash |
+| `--adacayi` / `-koyu` | `#8FA79D` / `#37544B` | sage fluted bar front | favicon, the fluting; the main key and text in the café |
+| `--fistik` / `-acik` / `-orta` / `-koyu` | `#BFCC9F` / `#E1E7D4` / `#6A7E49` / `#415034` | pistachio: the bar, the wall tiles and the chairs as they look under the shop's warm lamps | **the second key on paper and on tags**, a chosen key (`--secili`, `#D4DEBB`); the café's wash; the "open" stone; "in stock" |
 | `--mese` / `-koyu` | `#C38A47` / `#7A4F26` | oak butcher block | warm accents, text-safe oak |
 | `--hardal` | `#D9A93B` | mustard stool, the yellow box | the main key in the workshop |
 
+**Brick and pistachio.** They are near opposites on the colour wheel, so they carry the site together and never compete for the same job. Pistachio takes areas: second keys, washes, whatever is chosen. Brick takes the one main key and the points: stones, rings, the pin, small accents. One of each in view is right; a page of either is not. Navy is left for the focus ring, the pier and its stone.
+
 **Contrast** (WCAG 2.2, computed 22.12.2026). Text needs 4.5, large text and control edges 3.
 
-| Text | on `mermer` | on `mermer-2` | on `adacayi-acik` |
+| Text | on `mermer` | on `mermer-2` | on `fistik-acik` |
 |---|---|---|---|
-| `murekkep` | 14.97 | 13.45 | 12.89 |
-| `murekkep-2` | 6.93 | 6.22 | 5.96 |
-| `adacayi-koyu` | 7.42 | 6.66 | 6.39 |
-| `lacivert` | 10.07 | 9.05 | 8.67 |
-| `kiremit-koyu` | 6.37 | 5.72 | |
+| `murekkep` | 14.97 | 13.45 | 13.21 |
+| `murekkep-2` | 6.93 | 6.22 | 6.11 |
+| `adacayi-koyu` | 7.42 | 6.66 | 6.55 |
+| `fistik-koyu` | 7.76 | 6.97 | 6.85 |
+| `lacivert` | 10.07 | 9.05 | 8.89 |
+| `kiremit-koyu` | 6.37 | 5.72 | 5.62 |
 | `mese-koyu` | 6.32 | 5.67 | |
-| `zeytin-koyu` | 5.61 | 5.04 | 4.83 |
 | `kiremit` | 4.48, **large text and graphics only** | 4.02 | |
 
 | Pair | Ratio |
@@ -68,18 +71,20 @@ Mustard and mint are in the room (the stools, the chairs) but not in the floor, 
 | `tas` on `pano` / `pano-2` | 6.43 / 5.21 |
 | `hardal` on `pano` | 5.98 |
 | `murekkep` on `hardal` (workshop keys) | 7.72 |
-| `mermer` on `lacivert` / `adacayi-koyu` (keys) | 10.07 / 7.42 |
-| `--kenar`, the edge of a field: on `mermer` / `mermer-2` / `pano` / `adacayi-acik` | 3.62 / 3.25 / 4.12 / 3.16 |
+| `mermer` on the brick key, its face / its lit top edge | 5.65 / 4.62 |
+| `mermer` on `adacayi-koyu` (café keys) | 7.42 |
+| `murekkep` on `fistik` / `--secili` (second keys, chosen keys) | 9.84 / 11.93 |
+| `--kenar`, the edge of a field: on `mermer` / `mermer-2` / `pano` / `fistik-acik` | 3.62 / 3.25 / 4.12 / 3.35 |
 
 **Lane rooms.** Pages and sections switch rooms with one class:
 
 | Class | Room | Used for |
 |---|---|---|
 | `.lane-atolye` | charcoal, `hardal` keys | the workshop |
-| `.lane-kahve` | pale sage, `adacayi-koyu` keys | the café |
-| `.lane-kagit` | the floor's ground colour, `lacivert` keys | forms and neutral sections |
+| `.lane-kahve` | pale pistachio, `adacayi-koyu` keys | the café |
+| `.lane-kagit` | the floor's ground colour, brick keys | forms and neutral sections |
 
-A room sets the colour of its main key (`--action`), its raised surface (`--yuzey`), the side wall under it (`--duvar`) and the edge of its pockets (`--kenar`), so one component works in all of them.
+A room sets the colour of its main key (`--action`) and its second key (`--ikinci`), its raised surface (`--yuzey`), the side wall under it (`--duvar`) and the edge of its pockets (`--kenar`), so one component works in all of them.
 
 ## 3. Type
 
@@ -192,6 +197,6 @@ Only real photographs of the room and the work. No stock images and no AI-made i
 | **Setup card** (goes back with every repaired guitar) | The same etiket on stiffer card: `TEL .010–.046 · SAP EĞİMİ 0,25 mm · 12. PERDE AKSİYON 1,6 / 1,8 mm · TARİH · USTA`. The coffee recipe card uses the same layout: `DOZ 18 g · ÇIKTI 36 g · SÜRE 28 sn`. |
 | **Strap hang tag** | An etiket with leather type, length and care line. |
 | **Email signature** | Plain text first: name, role, `Luthier · Coffee & Workshop`, address, phone, `luthier.coffee`. The HTML version is in `brand/email-signature.html`: the name and the LUTHIER line in Georgia (no web fonts), no images, no tracking pixels. |
-| **Instagram** | Highlight covers in `pano` and `adacayi-acik` with mono labels (`MENÜ`, `ATÖLYE`, `SAAT`, `YOL`). The café bio links to `luthier.coffee`, the workshop bio to `luthier.coffee/atolye` ([08](08-local-presence.md#instagram)). |
+| **Instagram** | Highlight covers in `pano` and `fistik-acik` with mono labels (`MENÜ`, `ATÖLYE`, `SAAT`, `YOL`). The café bio links to `luthier.coffee`, the workshop bio to `luthier.coffee/atolye` ([08](08-local-presence.md#instagram)). |
 | **Window vinyl** | The old decals read `@orecords_` and `@gitarabak`. Replace them with `LUTHIER · COFFEE & WORKSHOP`, the hours, and `luthier.coffee`. |
 | **Short links** for print | `luthier.coffee/menu`, `/randevu`, `/instagram`, `/gitarabak` (see `public/_redirects`). |
