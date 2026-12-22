@@ -90,7 +90,7 @@ Each motif is a component. None is decoration for its own sake: each one is a re
 | **Etiket**: the paper tag a luthier ties to a headstock | `Etiket.astro` | The card shape used for services, offers and products, with a punched hole and clipped corners. The same object becomes the bag label and the hang tag (§7). |
 | **Six strings** | `Strings.astro` | A section divider whose line weights follow a real 10–46 set (.010 .013 .017 .026 .036 .046). The three wound strings carry a winding texture. |
 | **Fret rule** | `FretRule.astro` | Fret positions for a 648 mm (25.5″) scale, *L × (1 − 2^(−n/12))*, like a slotting template. |
-| **Terrazzo** | `Terrazzo.astro` | Seeded chips in terracotta, mustard, navy, sage, oak, mint, ink and a pale blue (#6C8FB5), as on the floor; `tone="quiet"` uses four muted greys for placeholders. The same seed always gives the same pattern. |
+| **Terrazzo** | `Terrazzo.astro` | Seeded chips in terracotta, mustard, navy, sage, oak, mint, ink and a pale blue (#6C8FB5), as on the floor; `tone="quiet"` uses four muted greys for placeholders. The same seed always gives the same pattern. Used in the band across the top of the footer and on the `/dukkan` cards. The brief of 22.12.2026 singles this motif out as the one to refine the palette around ([HANDOFF](HANDOFF.md)). |
 | **Fluting** | CSS on the café hero | The sage fluted bar front. |
 | **Spec line** | `.mono` / `.eyebrow` | Workshop measurements and café recipes written the same way. |
 

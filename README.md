@@ -18,13 +18,13 @@ Node 22.23.4+ (Astro 7's minimum; `.nvmrc` pins 22). Deploys to Cloudflare Worke
 
 | Doc | What it's for |
 |---|---|
-| [docs/HANDOFF.md](docs/HANDOFF.md) | Where things stand and what's next |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | **Start here**: where things stand, what was asked for, what's next |
 | [docs/01-vision.md](docs/01-vision.md) | The read on the business, audiences, phases |
 | [docs/02-brand-system.md](docs/02-brand-system.md) | Names, colour, type, motifs, voice, photography, print applications |
 | [docs/03-domain-dns-email.md](docs/03-domain-dns-email.md) | **The launch runbook**: Cloudflare account, domain, Workspace mail, DNS, form mail, recovering `gitarabak.com` |
 | [docs/04-website.md](docs/04-website.md) | Stack, pages, where to edit, forms, security, performance |
 | [docs/05-commerce-roadmap.md](docs/05-commerce-roadmap.md) | Selling beans, straps and merch in three phases |
-| [docs/06-legal-checklist.md](docs/06-legal-checklist.md) | KVKK, e-commerce, İYS, food labelling, invoicing |
+| [docs/06-legal-checklist.md](docs/06-legal-checklist.md) | KVKK, e-commerce, İYS, food labelling, invoicing, and the premises: music, Wi-Fi, workshop paperwork, licence, trademarks |
 | [docs/07-collaborations.md](docs/07-collaborations.md) | Brand outreach: who, how, templates (TR + EN) |
 | [docs/08-local-presence.md](docs/08-local-presence.md) | Google, Apple and Yandex listings, Instagram |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every default, why it was picked, how to change it |

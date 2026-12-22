@@ -101,7 +101,9 @@ Other privacy measures:
 - **Instagram** is linked, never embedded.
 - **Cloudflare features that set cookies** (Bot Fight Mode challenges, for example) would change the "no cookies" statement. If one is turned on, update `/cerezler` first.
 
-## Performance (measured 18.12.2026, local preview)
+## Performance (measured 18.12.2026, local preview, before the review fixes)
+
+Measure again before launch: the review removed one script and stopped three fonts being inlined.
 
 | Page | Requests | Transfer (decoded) | HTML gzip | Notes |
 |---|---|---|---|---|
