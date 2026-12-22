@@ -5,10 +5,9 @@ import eksikTas from '~/assets/zemin/eksik-tas.svg?url';
 <Base title="Sayfa bulunamadı" description="Aradığın sayfa burada değil." noindex>
   <section class="wrap section nf">
     <div class="nf__metin">
-      <p class="eyebrow">404</p>
       <h1>Bu sayfa burada değil.</h1>
       <p class="lead">Taşınmış ya da hiç var olmamış olabilir. Buradan devam edebilirsin:</p>
-      <ul class="nf__links">
+      <ul class="btns nf__links">
         <li><a class="btn" href="/">Ana sayfa</a></li>
         <li><a class="btn btn--ikinci" href="/atolye">Atölye</a></li>
         <li><a class="btn btn--ikinci" href="/kahve">Kahve</a></li>
@@ -23,8 +22,10 @@ import eksikTas from '~/assets/zemin/eksik-tas.svg?url';
   .nf { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-2xl); align-items: center; }
   @media (max-width: 56rem) { .nf { grid-template-columns: minmax(0, 1fr); } }
   .nf__metin { display: grid; gap: var(--space-m); }
-  .nf h1 { font-size: var(--step-6); }
-  .nf__links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-s); }
-  .nf__zemin { justify-self: end; width: 100%; max-width: 26rem; height: auto; border-radius: var(--radius-l); background: var(--mermer-2); }
+  .nf h1 { font-size: var(--step-6); line-height: 1.12; }
+  .nf__links { list-style: none; }
+  .nf__links li { display: flex; flex: 1 1 auto; }
+  @media (max-width: 40rem) { .nf__links { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } } /* two by two, so the joints run straight */
+  .nf__zemin { justify-self: end; width: 100%; max-width: 26rem; height: auto; background: var(--zemin); }
   @media (max-width: 56rem) { .nf__zemin { justify-self: start; } }
 </style>

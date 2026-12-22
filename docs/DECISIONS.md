@@ -81,8 +81,8 @@ Each entry is a **default** chosen while building, with the reason and the alter
 
 ### D9 · Self-hosted, self-subset fonts instead of the Astro Fonts API
 **Why:**
-- Subsetting by hand (Fraunces and Instrument Sans only; Plex ships unmodified for licence reasons) cuts Fraunces' Turkish file from 103 KB to 9 KB, keeping only Ğ ğ İ Ş ş ₺.
-- We decide what each file holds: Fraunces keeps `opsz` and `SOFT`, weights 400–600, and `WONK` fixed at 0. The italic is only the letters of the map's sea label.
+- Each face is cut to the letters Turkish and the site need, so the whole set is 129 KB.
+- None of the faces has a ₺; the script takes that one sign from Vollkorn.
 
 **Alternative:** the Fonts API (stable since Astro 6) with the Fontsource provider. It's simpler, but ships the full latin-ext range.
 
@@ -129,10 +129,10 @@ Each entry is a **default** chosen while building, with the reason and the alter
 **To change:** colours in `tokens.css`; how many stones of which colour, and which tiles, in `scripts/build-zemin.mjs`.
 
 ### D16 · Things to touch behave like objects in the room
-**Default:** buttons are keys, fields are pockets, a stone set in a pocket marks the current or chosen thing, cards are paper tags on a string ([02](02-brand-system.md#how-things-behave)). The main key is brick on paper, mustard in the workshop, dark sage in the café; the second key on paper is pistachio.
+**Default:** buttons are glazed tiles set in a wall, fields are bays with the tile missing, a stone marks the current or chosen thing, cards are paper tags on a string ([02](02-brand-system.md#how-things-behave)).
 **Why:** the brief asked for tactile and physical. One small set of objects with fixed rules keeps that from turning into effects.
 **Alternative:** flat buttons and borders, quieter and more ordinary.
-**To change:** "How things behave" in `src/styles/global.css`; travel and spring are `--boy`, `--bas`, `--birak` and `--yay`.
+**To change:** "How things behave" in `src/styles/global.css`; the joint is `--ek`, the timings `--bas` and `--birak`.
 
 ### D17 · The forms open WhatsApp until the mail works
 **Default:** with `email.hazir: false` the form writes the visitor's WhatsApp message and no `@luthier.coffee` address is shown.
@@ -151,10 +151,19 @@ Each entry is a **default** chosen while building, with the reason and the alter
 **Why these:** each is either a legal duty or a statement in the owners' name. Prices, menu details and the shop can follow.
 **To change:** edit the list.
 
-### D20 · Brick and pistachio share the work
-**Default:** the main key on paper is brick, the second key is pistachio, a chosen key is pale pistachio with a brick stone in it, and the café's wash is pale pistachio. Navy keeps the focus ring and the pier.
+### D20 · Terracotta and pistachio share the work
+**Default:** terracotta is what you do, the same tile in every room. Pistachio is what goes with it and what is chosen. Clay, the thinned terracotta, is the ground of the forms; thinned pistachio is the café and the footer.
 **Why:** they asked for pistachio back, blended with the terracotta. Which colour does which job is our reading of that.
 - The floor stays as traced: it has olive stones, no pistachio ones.
 
-**Alternative:** pistachio only in the café, navy keys elsewhere, as it was on the morning of 22.12.2026.
-**To change:** `--action`, `--ikinci`, `--secili` and the `--fistik` tones in `src/styles/tokens.css`.
+**Alternative:** pistachio only in the café.
+**To change:** `--action`, `--ikinci`, `--secili` and the `--terakota` and `--fistik` tones in `src/styles/tokens.css`.
+
+### D21 · The lettering comes from the cup, the buttons from the wall
+**Default:** three related serifs, Libre Caslon Condensed, Besley and Libre Caslon Text, in upper and lower case. Buttons are glazed tiles in the wall behind the bar, terracotta and pistachio in one bed ([02](02-brand-system.md#3-type)).
+**Why:** they said the button lettering looked like "very usual generic AI website slop", and it did: a soft serif, a neutral sans and a typewriter face in small spaced capitals is the stock kit of 2025. The shop already owns a letter (the sticker) and a wall (the tiles), so both came from there.
+- Five directions were built on the real pages and judged blind against the old one by two reviewers (AI, not people). Both put the same lettering first. Its button shape, a ticket with scooped corners, looked like costume, so the tiles of another direction replaced it.
+- Small lines above headings, codes on the tags, arrows on the buttons and capitals went with it.
+
+**Alternative:** the ticket version, or a painted-sign version with the script of the yellow box, once the owners send the drawing of it.
+**To change:** `--font-*` in `src/styles/tokens.css`, `scripts/build-fonts.py`, and "how things behave" in `src/styles/global.css`.

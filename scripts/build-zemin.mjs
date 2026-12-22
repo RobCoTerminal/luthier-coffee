@@ -14,6 +14,7 @@
  *   src/assets/zemin/zemin.svg     three 60 cm tiles laid 6 × 2 in different turns, repeats both ways
  *   src/assets/zemin/<urun>.svg    a closer look at the same floor with a product lying on it (/dukkan)
  *   src/assets/zemin/eksik-tas.svg the same floor with one stone missing (/404)
+ *   src/assets/zemin/duvar.svg     the tiled wall behind the bar: tiles 2:1, joints straight, no two glazes quite alike
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -152,3 +153,13 @@ for (const [ad, u] of Object.entries(urunler)) {
   log.push(yaz(`${ad}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${u.w} ${u.h}" width="800" height="${Math.round(800 * u.h / u.w)}"><g transform="scale(${1 / S})" ${G}>${floor}</g>${u.ic}</svg>`));
 }
 console.log(`zemin · ${log.join(' · ')}`);
+
+// The wall behind the bar, for /kahve.
+{
+  const r = rng(11), [en, boy, ek] = [104, 52, 2], [sut, sira] = [8, 14];
+  const rgb = renk('fistik-acik').match(/\w\w/g).map((h) => parseInt(h, 16));
+  const ton = (d) => '#' + rgb.map((v, i) => Math.max(0, Math.min(255, Math.round(v + d + (r() - 0.5) * (i === 2 ? 5 : 2)))).toString(16).padStart(2, '0')).join('').toUpperCase();
+  let d = '';
+  for (let y = 0; y < sira; y++) for (let x = 0; x < sut; x++) d += `<path fill="${ton((r() - 0.5) * 9)}" d="M${x * en + ek / 2} ${y * boy + ek / 2}h${en - ek}v${boy - ek}h${ek - en}z"/>`;
+  writeFileSync(`${root}src/assets/zemin/duvar.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sut * en} ${sira * boy}" width="${sut * en}" height="${sira * boy}"><path fill="${ton(17)}" d="M0 0h${sut * en}v${sira * boy}H0z"/>${d}</svg>`);
+}

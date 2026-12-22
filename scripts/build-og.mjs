@@ -19,42 +19,43 @@ const img = async (p) => {
 // Colours follow src/styles/tokens.css; the floor is the site's own (npm run zemin).
 const css = readFileSync(path.join(root, 'src/styles/tokens.css'), 'utf8');
 const renk = (ad) => css.match(new RegExp(`--${ad}:\\s*(#[0-9A-Fa-f]{6})`))[1];
+const duvar = `data:image/svg+xml;base64,${readFileSync(path.join(root, 'src/assets/zemin/duvar.svg')).toString('base64')}`;
 const zemin = `data:image/svg+xml;base64,${readFileSync(path.join(root, 'src/assets/zemin/zemin.svg')).toString('base64')}`;
+const TR = 'unicode-range:U+011E-011F,U+0130,U+015E-015F';
+const yuz = (ad, dosya, agirlik) => ['', '-tr'].map((ek) => `@font-face{font-family:${ad};src:url(${f(`src/assets/fonts/${dosya}${ek}.woff2`)});font-weight:${agirlik};${ek && TR}}`).join('');
 const fonts = `
-@font-face{font-family:F;src:url(${f('src/assets/fonts/fraunces.woff2')});font-weight:100 900}
-@font-face{font-family:F;src:url(${f('src/assets/fonts/fraunces-tr.woff2')});font-weight:100 900;unicode-range:U+011E-011F,U+0130,U+015E-015F,U+20BA}
-@font-face{font-family:M;src:url(${f('src/assets/fonts/ibm-plex-mono-latin-500-normal.woff2')})}
-@font-face{font-family:M;src:url(${f('src/assets/fonts/ibm-plex-mono-latin-ext-500-normal.woff2')});unicode-range:U+0100-02BA}
-*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;font-family:F}
-.card{position:relative;width:1200px;height:630px;display:grid;grid-template-columns:1fr 470px;gap:48px;padding:52px 56px 110px}
+${yuz('Dar', 'caslon-condensed', '400 700')}${yuz('Besley', 'besley', '400 700')}${yuz('Caslon', 'caslon-text-bold', 700)}
+*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;font-family:Dar}
+.card{position:relative;width:1200px;height:630px;display:grid;grid-template-columns:1fr 470px;gap:48px;padding:48px 56px 110px}
 .zemin{position:absolute;inset:auto 0 0;height:110px;background-size:1560px auto}
-.mark{font-weight:560;font-variation-settings:'SOFT' 100,'opsz' 72;letter-spacing:.14em;font-size:30px}
-.desc{font-family:M;font-size:15px;letter-spacing:.17em;margin-top:8px;opacity:.8}
-.eyebrow{font-family:M;font-size:16px;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
-h1{font-weight:420;font-variation-settings:'SOFT' 60,'WONK' 0;font-optical-sizing:auto;font-size:88px;line-height:.98;letter-spacing:-.02em}
-.left{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:32px}
-.photo{border-radius:18px;background-size:cover;height:468px}
-.url{font-family:M;font-size:19px;letter-spacing:.04em}
+.duvar{position:absolute;inset:0;background-size:832px auto;-webkit-mask-image:linear-gradient(90deg,transparent 38%,#000 74%)}
+.marka{align-self:flex-start;display:inline-grid;justify-items:center;gap:.27em;line-height:1;padding:.66em 1.42em .72em;border-radius:50%;background:${renk('nane')};color:${renk('murekkep')};font:700 25px/1 Caslon;margin-left:-8px}
+.marka b{font-size:1.5em;letter-spacing:.115em;margin-right:-.115em}
+.marka span{font-size:.625em;letter-spacing:.055em;margin-right:-.055em}
+.eyebrow{font:600 22px/1.3 Besley}
+h1{font-weight:500;font-size:112px;line-height:1.02;letter-spacing:-.018em}
+.left{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:30px}
+.photo{background-size:cover;height:472px}
+.url{font:600 22px/1 Besley}
 `;
 // Each photo stands on the floor, the way the counter and the bench do.
 const cards = {
-  'og-luthier': { bg: renk('mermer'), fg: renk('murekkep'), derz: renk('mermer-2'), eyebrow: 'Bostanlı · Karşıyaka · İzmir', title: 'Aynı oda,<br>iki tezgâh.', photo: 'src/assets/photos/kahve-tezgah.jpg', pos: '40% 60%', radius: '14px 14px 0 0', kay: '-100px -60px' },
-  'og-atolye': { bg: renk('pano'), fg: renk('mermer'), derz: renk('mermer-2'), eyebrow: 'Atölye · Gitarabak', title: 'Gitara<br>bakıyoruz.', photo: 'src/assets/photos/atolye-gitarlar.jpg', pos: '50% 0%', radius: '14px 14px 0 0', accent: renk('hardal'), kay: '-900px -330px' },
-  'og-kahve': { bg: renk('fistik-acik'), fg: renk('murekkep'), derz: renk('mermer-2'), eyebrow: 'Kahve · <span lang="en">Luthier Coffee</span>', title: 'Kahve,<br>gitarların<br>yanında.', photo: 'src/assets/photos/kahve-tezgah.jpg', pos: '45% 55%', radius: '999px 999px 0 0', flutes: true, punto: 74, kay: '-520px -20px' },
+  'og-luthier': { bg: renk('mermer'), fg: renk('murekkep'), ust: renk('terakota-2'), eyebrow: 'Bostanlı · Karşıyaka · İzmir', title: 'Aynı oda,<br>iki tezgâh.', photo: 'src/assets/photos/kahve-tezgah.jpg', pos: '40% 60%', kay: '-100px -60px' },
+  'og-atolye': { bg: renk('pano'), fg: '#F0F2E4', ust: renk('fistik'), eyebrow: 'Atölye · Gitarabak', title: 'Gitara<br>bakıyoruz.', photo: 'src/assets/photos/atolye-gitarlar.jpg', pos: '50% 0%', kay: '-900px -330px' },
+  'og-kahve': { bg: renk('fistik-acik'), fg: renk('murekkep'), ust: renk('terakota-2'), eyebrow: 'Kahve · <span lang="en">Luthier Coffee</span>', title: 'Kahve,<br>gitarların<br>yanında.', photo: 'src/assets/photos/kahve-tezgah.jpg', pos: '45% 55%', duvar: true, punto: 78, kay: '-520px -20px' },
 };
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 for (const [name, c] of Object.entries(cards)) {
-  const flutes = c.flutes ? `<div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(143,167,157,.4) 22px 23px,transparent 23px 26px,rgba(255,255,255,.35) 26px 27px);opacity:.7"></div>` : '';
   const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fonts}</style></head><body>
-  <div class="card" style="background:${c.bg};color:${c.fg}">${flutes}
+  <div class="card" style="background:${c.bg};color:${c.fg}">${c.duvar ? `<div class="duvar" style="background-image:url(${duvar})"></div>` : ''}
     <div class="left" style="position:relative">
-      <div><div class="mark" lang="fr">LUTHIER</div><div class="desc" lang="en">COFFEE &amp; WORKSHOP</div></div>
-      <div><p class="eyebrow" style="margin-bottom:18px${c.accent ? `;color:${c.accent};opacity:1` : ''}">${c.eyebrow}</p><h1${c.punto ? ` style="font-size:${c.punto}px"` : ''}>${c.title}</h1></div>
+      <div class="marka"><b lang="fr">LUTHIER</b><span lang="en">COFFEE &amp; WORKSHOP</span></div>
+      <div><p class="eyebrow" style="margin-bottom:14px;color:${c.ust}">${c.eyebrow}</p><h1${c.punto ? ` style="font-size:${c.punto}px"` : ''}>${c.title}</h1></div>
       <p class="url">luthier.coffee</p>
     </div>
-    <div class="photo" style="position:relative;background-image:url(${await img(c.photo)});background-position:${c.pos};border-radius:${c.radius}"></div>
-    <div class="zemin" style="background-color:${c.derz};background-image:url(${zemin});background-position:${c.kay}"></div>
+    <div class="photo" style="position:relative;background-image:url(${await img(c.photo)});background-position:${c.pos}"></div>
+    <div class="zemin" style="background-color:${renk('zemin')};background-image:url(${zemin});background-position:${c.kay}"></div>
   </div></body></html>`;
   await page.setContent(html, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);

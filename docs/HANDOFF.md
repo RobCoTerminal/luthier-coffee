@@ -34,6 +34,11 @@ They confirmed later that day that "top bar" meant the band of chips **across th
 
 And after seeing the terracotta version: "there was some versions previously with pistachio color as well in the UI elements. That was also nice. Didn't mean the terracotta version to replace it altogether, but maybe make a well aesthetic, beautiful style and well balanced blend." How the two share the work: [02](02-brand-system.md#2-colour), D20.
 
+**The lettering and the buttons (22.12.2026), done the same day:**
+> "Some of the UI element fonts, such as the buttons, look terrible. They look like very usual generic AI website slop. Let's refine and dive deeper into the style, aesthetic, and the best blend of user enjoyment, visual cohesion."
+
+What came of it: [02](02-brand-system.md#3-type), D21.
+
 **Decided by them:** domain and systems on Cloudflare; the repo is public; the first push went straight to `main` with no pull request; the two Google Maps links are the same place.
 
 **Not decided by them:** everything in [DECISIONS](DECISIONS.md). Those are defaults picked while building, and nobody has ruled on them yet.
@@ -44,7 +49,7 @@ And after seeing the terracotta version: "there was some versions previously wit
 |---|---|
 | Website | 12 pages in Turkish, on `main`. Not deployed |
 | Test site | <https://robcoterminal.github.io/luthier-coffee/>, for the owner to look at. `npm run onizleme -- --gonder` updates it ([04](04-website.md#the-test-site)) |
-| Design | The floor is the shop's own, the palette follows its stones, and buttons, fields, cards and menu behave like objects ([02](02-brand-system.md#how-things-behave)). Choices behind it: D15, D16 |
+| Design | The floor is the shop's own, the lettering follows the cup sticker, and buttons are glazed tiles like the wall behind the bar ([02](02-brand-system.md#how-things-behave)). Choices behind it: D15, D16, D20, D21 |
 | Forms | Open the visitor's WhatsApp with the message written, because no mailbox exists. One switch turns them into e-mail ([04](04-website.md#forms)). The Worker for that is built and tested |
 | Café hours | Not shown until confirmed. The site says to call first |
 | Domain | `luthier.coffee` was unregistered on 18.12.2026. `gitarabak.com` is registered to 23.11.2028 in a GoDaddy and Cloudflare account nobody has identified |
@@ -61,7 +66,7 @@ And after seeing the terracotta version: "there was some versions previously wit
 
 ### 2. The site on real phones
 
-Browsers were tested on a server, not on phones. Open the [test site](04-website.md#the-test-site) on an iPhone and an Android phone, in the shop if possible, and hold it against the real floor. Look at: the feel of the keys, the menu opening and closing, swiping the service tags on `/atolye`, a form opening WhatsApp, the strings under a finger.
+Browsers were tested on a server, not on phones. Open the [test site](04-website.md#the-test-site) on an iPhone and an Android phone, in the shop if possible, and hold it against the real floor. Look at: the feel of the tiles under a finger, the menu opening and closing, swiping the service tags on `/atolye`, a form opening WhatsApp, the strings under a finger.
 
 ### 3. Launch
 
@@ -75,8 +80,9 @@ The runbook is [03](03-domain-dns-email.md): account and domain (steps 1–2), h
 - Every page by keyboard at 390 and 1440 px: each stop shows a ring, none hides under the header, the menu takes focus and gives it back.
 - Forms in both modes, with and without JavaScript, under the production security headers ([04](04-website.md#forms)).
 - Reduced motion, high contrast mode, and a simulated older browser.
-- With a mouse, every kind of key counts a press on its very top edge, its face and its side wall.
 - Other browsers, run for real on Linux: Safari's engine (WebKitGTK 2.36 to 2.52, about Safari 15.4 to 26), Firefox 102 to 162, Chrome 90 to 158. Found and fixed there: a crash in Chrome 117 to 121, coffee names broken mid-word on a first visit in Safari 18 and later, keys that shrank and lost presses in Safari 16.4 to 17, and no phone menu in browsers without popover. After the fixes: every control at 390 px in Safari's engine 2.36, 2.38, 2.40, 2.44 and 2.46 and in Chrome 90, 109, 120 and 158; menu and keys in 2.42, 2.48 and 2.52; the menu in Firefox 115 and 162; page to page in Chrome 117, 120 and 121.
+- After the new lettering and tiles, run again on 22.12.2026: every control at 390 px in Safari's engine 2.36, 2.40, 2.46 and 2.48 and in Chrome 90, 109 and 158, the menu in Firefox 115 and 162, and a first visit with slow fonts on seven pages in the four Safari engines (nothing moves when the letters arrive). One tap on the row of stones on `/atolye` was missed once in 2.36 with four engines running at the same time; repeated 12 times it worked every time. The Linux build of 2.36 ignores the weight of every variable font, so button letters look thin there; Safari itself has applied it since version 11.
+- Three fresh reviews of the new lettering and tiles (art direction, a customer on a phone, code and accessibility), all by AI. What they found is fixed, among it: no white in the message box in Chrome before 111 and Safari before 16.2, questions running under the plus tile at 200% text, and a phone menu wider than the screen there.
 - Four reviews of the design pass (phones, tablet and desktop, accessibility, code and Turkish), with a second reviewer trying to refute each finding. What held up is fixed.
 
 **Checked on 18.12.2026:** the 18.12 reviews, the Worker's bot traps and size limits, and no secrets, personal names or private e-mail addresses in the files.

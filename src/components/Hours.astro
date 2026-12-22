@@ -16,9 +16,11 @@ const rows = hoursRows(site.hours[lane] as readonly DayHours[]);
   )}
 </div>
 <style>
-  .hours dl { display: grid; gap: 0.35em; margin-top: 0.6em; }
-  .hours dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1em; border-bottom: 1px dotted var(--rule); padding-bottom: 0.35em; }
+  .hours dl { display: grid; gap: 0.45em; margin-top: 0.7em; }
+  .hours dl > div { display: flex; flex-wrap: wrap; align-items: baseline; }
   .hours__yok { margin-top: 0.6em; max-width: 30ch; color: var(--fg-2); }
-  .hours dt { color: var(--fg-2); white-space: nowrap; }
-  .hours dd { font-family: var(--font-mono); font-size: 0.92em; white-space: nowrap; }
+  /* a leader from the day to the hours */
+  .hours dt { flex: 1 0 auto; display: flex; align-items: baseline; white-space: nowrap; }
+  .hours dt::after { content: ''; flex: 1; min-width: 0.7em; margin-inline: 0.4em; border-bottom: 2px dotted var(--fg-2); opacity: 0.55; }
+  .hours dd { font-family: var(--font-etiket); font-weight: 500; white-space: nowrap; }
 </style>

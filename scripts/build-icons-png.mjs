@@ -3,9 +3,11 @@ import sharp from 'sharp';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const svg = await readFile(new URL('../public/favicon.svg', import.meta.url));
-const raster = (size) => sharp(svg, { density: 600 }).resize(size, size).png({ compressionLevel: 9 });
+// iOS paints see-through corners black before it rounds the icon itself, so its copy is a full square.
+const kare = Buffer.from(svg.toString().replace(' rx="14"', ''));
+const raster = (size, kaynak = svg) => sharp(kaynak, { density: 600 }).resize(size, size).png({ compressionLevel: 9 });
 for (const [name, size] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
-  await raster(size).toFile(fileURLToPath(new URL(`../public/${name}`, import.meta.url)));
+  await raster(size, name.startsWith('apple') ? kare : svg).toFile(fileURLToPath(new URL(`../public/${name}`, import.meta.url)));
   console.log(name, size);
 }
 // ICO with a single 32px PNG entry (valid for all current browsers). The PNG

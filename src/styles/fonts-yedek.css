@@ -1,11 +1,12 @@
 /*
-  Stand-ins for the moment before our fonts arrive on a first visit: fonts the
+  Stand-ins for the moment before our fonts arrive on a first visit: serifs the
   device already has, stretched to the same width and line height, so nothing
   jumps when the real ones land. The numbers come from the average letter
   width of this site's own text in each pair of fonts.
 */
-@font-face { font-family: 'Instrument Yedek'; font-weight: 400 500; src: local('Arial'), local('ArialMT'); size-adjust: 101.2%; ascent-override: 95.8%; descent-override: 24.7%; line-gap-override: 0%; }
-@font-face { font-family: 'Instrument Yedek'; font-weight: 600 700; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 97.8%; ascent-override: 99.2%; descent-override: 25.6%; line-gap-override: 0%; }
-@font-face { font-family: 'Instrument Yedek Android'; font-weight: 400 500; src: local('Roboto'), local('Roboto-Regular'); size-adjust: 102.3%; ascent-override: 94.8%; descent-override: 24.4%; line-gap-override: 0%; }
-@font-face { font-family: 'Instrument Yedek Android'; font-weight: 600 700; src: local('Roboto Bold'), local('Roboto-Bold'); size-adjust: 103.2%; ascent-override: 94.0%; descent-override: 24.2%; line-gap-override: 0%; }
-@font-face { font-family: 'Fraunces Yedek'; src: local('Times New Roman'), local('TimesNewRomanPSMT'); size-adjust: 105.5%; ascent-override: 92.7%; descent-override: 24.2%; line-gap-override: 0%; }
+@font-face { font-family: 'Caslon Yedek'; src: local('Georgia'); size-adjust: 106.6%; ascent-override: 91%; descent-override: 24.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Caslon Yedek Android'; src: local('Noto Serif'), local('NotoSerif'); size-adjust: 98.3%; ascent-override: 98.7%; descent-override: 26.5%; line-gap-override: 0%; }
+@font-face { font-family: 'Dar Yedek'; src: local('Times New Roman'), local('TimesNewRomanPSMT'); size-adjust: 95.4%; ascent-override: 108.1%; descent-override: 28.3%; line-gap-override: 0%; }
+@font-face { font-family: 'Dar Yedek Android'; src: local('Noto Serif'), local('NotoSerif'); size-adjust: 81.1%; ascent-override: 127%; descent-override: 33.2%; line-gap-override: 0%; }
+@font-face { font-family: 'Besley Yedek'; font-weight: 400 700; src: local('Georgia Bold'), local('Georgia-Bold'); size-adjust: 101.5%; ascent-override: 123.2%; descent-override: 41.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Besley Yedek Android'; font-weight: 400 700; src: local('Noto Serif Bold'), local('NotoSerif-Bold'); size-adjust: 102.6%; ascent-override: 121.8%; descent-override: 41.4%; line-gap-override: 0%; }

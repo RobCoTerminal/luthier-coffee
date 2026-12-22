@@ -2,28 +2,37 @@
   Luthier · design tokens
   Every colour is named after something in the room in Bostanlı. The stones
   come first: they are measured on the terrazzo floor, the one surface both
-  counters stand on, and the rest of the palette is tuned to sit with them.
-  Contrast pairs are listed in docs/02-brand-system.md.
+  counters stand on. What you can press is a glazed tile, as on the wall
+  behind the bar, in two glazes: terracotta and pistachio. The words are in the
+  deep teal of the cup sticker. Contrast pairs are in docs/02-brand-system.md.
 
-  scripts/build-zemin.mjs reads the hex values below to draw the floor.
+  scripts/build-zemin.mjs reads the hex values below to draw the floor and the wall.
 */
 :root {
-  /* — surfaces — */
-  --mermer: #F5F2EB;        /* marble tabletop · page paper */
-  --mermer-2: #EBE6DB;      /* the floor between the stones · cards, footer */
-  --mermer-3: #D9D2C4;      /* rules, hairlines on paper */
-  --derz: #D3CBBB;          /* the joints between the tiles */
+  /* — papers — */
+  --mermer: #F2F3EC;        /* the page: cool white, a little of the tiles' green in it */
+  --mermer-2: #DDE4CB;      /* pistachio, thinned · footer */
+  --kil: #E8D6C2;           /* terracotta, thinned · the sheet you fill in */
+  --nane: #CBDECD;          /* the oval on the cup */
+  --mermer-3: #BCC4B4;      /* hairlines on paper */
+  --beyaz: #FCFBF5;         /* white glaze and paper · tags, fields, choices */
+  --zemin: #EBE6DB;         /* the floor between the stones */
+  --derz: #D3CBBB;          /* the joints in the floor */
+  --harc: #A9B395;          /* the joints in the wall, round everything you can press */
   --pano: #2C3238;          /* workshop wall, the black stone · workshop surfaces */
-  --pano-2: #394047;        /* raised charcoal */
-  --pano-3: #4D555D;        /* hairlines on charcoal */
+  --pano-2: #394047;
+  --pano-3: #56605F;        /* hairlines on charcoal */
 
-  /* — ink — */
-  --murekkep: #1C1E1F;      /* primary text */
-  --murekkep-2: #53534D;    /* secondary text on paper */
-  --tas: #BDB6A8;           /* secondary text on charcoal */
+  /* — ink and glaze — */
+  --murekkep: #1A3731;      /* the deep teal on the cup sticker */
+  --murekkep-2: #475B53;    /* the same ink, thinned */
+  --tas: #BAC2B4;           /* secondary text on charcoal */
+  --terakota: #A4472A;      /* first glaze: what you do */
+  --terakota-2: #8F3B21;    /*   under the pointer · also text on paper */
+  --terakota-3: #7F341D;    /*   pressed in */
 
   /* — the stones in the floor — */
-  --lacivert: #223A66;      /* navy: the rarest and the largest · focus ring, the ferry */
+  --lacivert: #223A66;      /* navy: the rarest and the largest · the ferry on the map */
   --komur: #2E3840;         /* near-black */
   --kiremit: #A25E38;       /* brick */
   --somon: #DDA47A;         /* salmon */
@@ -32,39 +41,31 @@
   --gok: #A3BBC3;           /* duck-egg blue */
   --kum: #C9BEAD;           /* stone grey */
   --saman: #EEDFAE;         /* butter */
-  --kiremit-koyu: #86472A;  /* brick, text-safe */
 
   /* — the rest of the room — */
-  --adacayi: #8FA79D;       /* sage fluted bar front */
-  --adacayi-koyu: #37544B;  /* sage, text-safe on paper */
-  --mese: #C38A47;          /* oak butcher block */
   --mese-koyu: #7A4F26;     /* oak, text-safe on paper */
-  --hardal: #D9A93B;        /* mustard stool, the yellow box */
 
-  /* — pistachio: the bar, the wall tiles and the chairs as they look under the
-       shop's warm lamps. It takes areas (keys, washes, what is chosen); brick
-       takes points (stones, tag rings, the map pin). — */
-  --fistik: #BFCC9F;        /* the second key, selection */
-  --fistik-acik: #E1E7D4;   /* the café's wash */
+  /* second glaze, pistachio: what goes with it, and what is chosen */
+  --fistik: #C2D09D;
+  --fistik-2: #B5C58D;      /*   under the pointer */
+  --fistik-3: #A6B87E;      /*   pressed in */
+  --fistik-acik: #D2DDB9;   /* the café's walls */
   --fistik-orta: #6A7E49;   /* "open" */
-  --fistik-koyu: #415034;   /* text-safe */
+  --fistik-koyu: #3F5033;   /* text-safe */
 
   /* — semantic — */
   --bg: var(--mermer);
   --fg: var(--murekkep);
   --fg-2: var(--murekkep-2);
   --rule: var(--mermer-3);
-  --accent: var(--kiremit-koyu);
-  --focus: var(--lacivert);
-  --action: #8F4F2E;              /* the main key in this room: brick, dark enough for text */
-  --action-fg: var(--mermer);
-  --action-duvar: #4C2816;        /* its side wall: the same colour in shade */
-  --yuzey: #FBF9F4;               /* a raised surface in this room: secondary keys */
-  --duvar: #A79F8F;               /* and its side wall */
-  --kenar: #837E72;               /* edge of a field or an empty pocket (3:1) */
-  --ikinci: var(--fistik);        /* the second key in this room */
-  --ikinci-duvar: #7F8865;        /* and its side wall */
-  --secili: #D4DEBB;              /* a key that stays down: the surface, tinted pistachio */
+  --accent: var(--terakota-2);
+  --focus: var(--murekkep);
+  --yuzey: var(--beyaz);
+  --kenar: #6F8076;               /* edge of a field (3:1) */
+  --secili: var(--fistik);
+  /* the two tiles: glaze, under the pointer, pressed in, letters */
+  --action: var(--terakota); --action-2: #98401F; --action-3: var(--terakota-3); --action-fg: var(--beyaz);
+  --ikinci: var(--fistik); --ikinci-2: var(--fistik-2); --ikinci-3: var(--fistik-3); --ikinci-fg: var(--murekkep);
 
   /* — stone shapes: seven of the large stones in the floor, one per colour used — */
   --sekil-kiremit: polygon(91% 8%, 100% 73%, 72% 92%, 34% 95%, 0% 63%, 60% 5%);
@@ -76,25 +77,27 @@
   --sekil-kum: polygon(9% 19%, 80% 10%, 100% 48%, 87% 70%, 56% 90%, 0% 39%);
 
   /* — type — */
-  --font-display: 'Fraunces', 'Fraunces Yedek', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --font-text: 'Instrument Sans', 'Instrument Yedek', 'Instrument Yedek Android', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* A narrow Caslon for headlines, a Clarendon for everything you press or
+     look up, a Caslon to read; its italic is the quiet voice. */
+  --font-display: 'Libre Caslon Condensed', 'Dar Yedek', 'Dar Yedek Android', 'Times New Roman', serif;
+  --font-text: 'Libre Caslon Text', 'Caslon Yedek', 'Caslon Yedek Android', Georgia, serif;
+  --font-etiket: 'Besley', 'Besley Yedek', 'Besley Yedek Android', Georgia, serif;
 
   /*
     Fluid scale. The ratio moves from 1.25 (a major third) on a phone to
     1.333 (a perfect fourth) on a wide screen: the two intervals of standard
     guitar tuning, fourths everywhere except the major third between G and B.
   */
-  --step-n2: 0.75rem; /* off the scale on purpose: nothing is set under 12 px */
-  --step-n1: clamp(0.8125rem, 0.7930rem + 0.0868vw, 0.8711rem);
-  --step-0: clamp(1.0000rem, 0.9479rem + 0.2315vw, 1.1562rem);
-  --step-1: clamp(1.2500rem, 1.1528rem + 0.4321vw, 1.5417rem);
-  --step-2: clamp(1.5625rem, 1.3981rem + 0.7305vw, 2.0556rem);
-  --step-3: clamp(1.9531rem, 1.6906rem + 1.1668vw, 2.7407rem);
-  --step-4: clamp(2.4414rem, 2.0371rem + 1.7969vw, 3.6543rem);
-  --step-5: clamp(3.0518rem, 2.4449rem + 2.6973vw, 4.8724rem);
-  --step-6: clamp(3.8147rem, 2.9207rem + 3.9731vw, 6.4966rem);
-  --step-7: clamp(4.7684rem, 3.4705rem + 5.7685vw, 8.6621rem);
+  --step-n2: 0.8125rem;
+  --step-n1: clamp(0.8750rem, 0.8590rem + 0.0720vw, 0.9250rem);
+  --step-0: clamp(1.0625rem, 1.0250rem + 0.1600vw, 1.1562rem);
+  --step-1: clamp(1.2500rem, 1.1700rem + 0.3500vw, 1.5000rem);
+  --step-2: clamp(1.8125rem, 1.6400rem + 0.7500vw, 2.3125rem);
+  --step-3: clamp(2.2500rem, 1.9500rem + 1.3000vw, 3.1250rem);
+  --step-4: clamp(2.9375rem, 2.4500rem + 2.1000vw, 4.3750rem);
+  --step-5: clamp(3.6250rem, 2.9000rem + 3.2000vw, 5.7500rem);
+  --step-6: min(clamp(4.2500rem, 3.2500rem + 4.4000vw, 7.0000rem), 17vw);
+  --step-7: min(clamp(5.1250rem, 3.8500rem + 5.4000vw, 8.7500rem), 21vw);
 
   --space-3xs: clamp(0.2500rem, 0.2292rem + 0.0926vw, 0.3125rem);
   --space-2xs: clamp(0.5000rem, 0.4583rem + 0.1852vw, 0.6250rem);
@@ -110,53 +113,46 @@
   --wrap: 82rem;
   --wrap-text: 40rem;
   --gutter: max(clamp(1rem, 0.5rem + 2.5vw, 3rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* clears the notch when a phone is held sideways */
-  --radius: 4px;
-  --radius-l: 14px;
-  --radius-tus: 9px;
+  --radius: 1px;    /* a glazed edge is never quite sharp */
+  --ek: 3px;        /* the joint between two tiles */
 
-  /* — motion: a press lands at once, the release springs back — */
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --dur: 220ms;
-  --bas: 60ms;
-  --birak: 420ms;
-  --yay: linear(0, 0.26 8%, 0.66 17%, 0.95 26%, 1.06 34%, 1.07 41%, 1.03 54%, 0.995 70%, 0.998 84%, 1);
+  /* — motion: in at once, out calmly — */
+  --ease: cubic-bezier(0.25, 0.6, 0.3, 1);
+  --dur: 180ms;
+  --bas: 55ms;
+  --birak: 340ms;
 }
 
 /* Lane themes: the same components, two corners of the room. */
 .lane-atolye {
   --bg: var(--pano);
-  --fg: var(--mermer);
+  --fg: #F0F2E4;
   --fg-2: var(--tas);
   --rule: var(--pano-3);
-  --accent: var(--hardal);
-  --focus: var(--hardal);
-  --action: var(--hardal);
-  --action-fg: var(--murekkep);
-  --action-duvar: #7B5F1D;
+  --accent: var(--fistik);
+  --focus: #F0F2E4;
+  --harc: #12161A;
   --yuzey: var(--pano-2);
-  --duvar: #15191C;
-  --ikinci: var(--pano-2);
-  --ikinci-duvar: #15191C;
   --kenar: #8B9299;
   background: var(--bg);
   color: var(--fg);
 }
+.lane-atolye { box-shadow: 0 1px 0 var(--pano); } /* closes the hairline between two dark sections */
 .lane-kahve {
   --bg: var(--fistik-acik);
-  --fg: var(--murekkep);
-  --fg-2: var(--murekkep-2);
-  --rule: #C4CAB4;
-  --accent: var(--adacayi-koyu);
-  --action: var(--adacayi-koyu);
-  --action-duvar: #1B2C27;
-  --yuzey: #F4F6EE;
-  --duvar: #9BA189;
-  --kenar: #787D6B;
+  --fg-2: #3C5048;
+  --rule: #A5B489;
+  --harc: #ECEFDD;
+  --ikinci: var(--beyaz); --ikinci-2: #F3F4E6; --ikinci-3: #E2E8CF;
   background: var(--bg);
   color: var(--fg);
 }
 .lane-kagit {
-  --bg: var(--mermer-2);
+  --bg: var(--kil);
+  --fg-2: #4C5049;
+  --rule: #C6AC92;
+  --harc: #CBB79F;
+  --kenar: #8A7568;
   background: var(--bg);
   color: var(--fg);
 }

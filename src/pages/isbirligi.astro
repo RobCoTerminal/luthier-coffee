@@ -23,7 +23,7 @@ const teklifler = [
     <div class="wrap">
       <ol class="teklifler">
         {teklifler.map((x, i) => (
-          <Etiket as="li" no={`İ-${String(i + 1).padStart(2, '0')}`} renk={x.r} yerde={[-0.5, 0.35, -0.25, 0.3, -0.35][i]}>
+          <Etiket as="li" renk={x.r} yerde={[-0.5, 0.35, -0.25, 0.3, -0.35][i]}>
             <h2 class="h3">{x.k}</h2>
             <p>{x.m}</p>
           </Etiket>
@@ -50,7 +50,6 @@ const teklifler = [
   <section class="section lane-kagit" id="yaz">
     <div class="wrap form-grid">
       <div class="section-head">
-        <p class="eyebrow">Yazın</p>
         <h2>Fikrinizi anlatın.</h2>
         <p class="lead">Kısa bir not yeterli. Ne düşündüğünüzü ve zamanlamayı yazın, biz dönelim.</p>
       </div>
@@ -61,7 +60,8 @@ const teklifler = [
 
 <style>
   .c-head { padding-block: var(--space-2xl) var(--space-xl); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-m); }
-  .c-head h1 { font-size: min(var(--step-6), 15vw); }
+  .c-head h1 { font-size: var(--step-6); }
+  .c-head .eyebrow { margin-bottom: calc(var(--space-s) - var(--space-m)); }
   .teklif-zemin { --zy: 100%; /* ends on a tile joint */ box-shadow: inset 0 14px 16px -14px rgb(20 22 24 / 0.38); border-bottom: 1px solid var(--derz); }
   .teklifler { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl) var(--space-m); }
   /* five offers: 2+2+1 (the last spans) on tablets, 3 over 2 on desktop */
@@ -72,7 +72,7 @@ const teklifler = [
   .facts dd { overflow-wrap: anywhere; }
   .facts > div { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); gap: var(--space-m); padding-block: 0.8em; border-top: 1px solid var(--rule); }
   @media (max-width: 28rem) { .facts > div { grid-template-columns: minmax(0, 5rem) minmax(0, 1fr); gap: var(--space-s); } }
-  .facts dt { font-family: var(--font-mono); font-size: var(--step-n1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); padding-top: 0.2em; }
+  .facts dt { font-family: var(--font-etiket); font-weight: 600; font-size: var(--step-n1); padding-top: 0.2em; }
   .form-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--space-2xl); align-items: start; }
   @media (max-width: 56rem) { .form-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-l); } }
 </style>

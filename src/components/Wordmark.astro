@@ -15,24 +15,15 @@ const { size = 'md', descriptor = true, as: Tag = 'span' } = Astro.props;
 </Tag>
 
 <style>
-  .wordmark { display: inline-grid; justify-items: start; line-height: 1; gap: 0.34em; color: inherit; }
-  .wordmark__name {
-    font-family: var(--font-display);
-    font-weight: 560;
-    font-variation-settings: 'SOFT' 100, 'WONK' 0, 'opsz' 72;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    font-size: 1.32em;
-    margin-right: -0.14em;
+  /* Set as on the cup sticker: the name almost reaches the edge of the oval. */
+  .wordmark {
+    display: inline-grid; justify-items: center; line-height: 1; gap: 0.27em;
+    padding: 0.66em 1.42em 0.72em; border-radius: 50%;
+    background: var(--nane); color: var(--murekkep);
   }
-  .wordmark__desc {
-    font-family: var(--font-mono);
-    font-size: min(max(0.62em, 0.6875rem), 3.5vw);
-    letter-spacing: 0.055em;
-    text-transform: uppercase;
-    opacity: 0.85;
-  }
-  .wordmark--sm { font-size: min(1rem, 5.1vw); } /* leaves room for the menu key when text is enlarged */
-  .wordmark--md { font-size: 1.15rem; }
+  .wordmark__name { font-family: var(--font-text); font-weight: 700; font-size: 1.5em; letter-spacing: 0.115em; margin-right: -0.115em; text-transform: uppercase; }
+  .wordmark__desc { font-family: var(--font-text); font-weight: 700; font-size: 0.625em; letter-spacing: 0.055em; margin-right: -0.055em; text-transform: uppercase; }
+  .wordmark--sm { font-size: min(1rem, 4.6vw); } /* leaves room for the menu key when text is enlarged */
+  .wordmark--md { font-size: min(1.3rem, 6vw); }
   .wordmark--lg { font-size: clamp(1.6rem, 1rem + 2.5vw, 2.6rem); }
 </style>

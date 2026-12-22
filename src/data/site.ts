@@ -136,7 +136,7 @@ export function hoursRows(rows: readonly DayHours[]) {
   const order = [1, 2, 3, 4, 5, 6, 0];
   const out: { label: string; value: string }[] = [];
   const byDay = new Map<number, string>();
-  for (const r of rows) for (const d of r.days) byDay.set(d, `${fmtTime(r.open)}–${fmtTime(r.close)}`);
+  for (const r of rows) for (const d of r.days) byDay.set(d, `${fmtTime(r.open)}\u2009–\u2009${fmtTime(r.close)}`);
   let i = 0;
   while (i < order.length) {
     const v = byDay.get(order[i]) ?? 'Kapalı';

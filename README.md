@@ -38,7 +38,7 @@ src/
   content/             services (hizmetler), menu, beans (cekirdekler), products (urunler)
   pages/               one file per page
   components/          Etiket, Strings, FretRule, Zemin, MapBlock, ContactForm, …
-  styles/              tokens.css: colour, type, spacing · global.css: how keys, pockets and stones behave
+  styles/              tokens.css: colour, type, spacing · global.css: how tiles, bays and stones behave
   data/taslar.json     the stones traced from the floor
   lib/tr.ts            Turkish time suffixes (17.00’ye), prices
   assets/              photos, subset fonts, the map
@@ -57,4 +57,4 @@ brand/                 email signature
 - Nothing unconfirmed published as fact.
 - Every choice here is a default. See [DECISIONS](docs/DECISIONS.md).
 
-Map data © OpenStreetMap contributors (ODbL). Fonts: Fraunces, Instrument Sans, IBM Plex Mono (SIL OFL 1.1).
+Map data © OpenStreetMap contributors (ODbL). Fonts: Libre Caslon Condensed, Libre Caslon Text, Besley, and the ₺ of Vollkorn (SIL OFL 1.1).

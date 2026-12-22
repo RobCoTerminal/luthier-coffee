@@ -62,7 +62,7 @@ const summary = [ad, ...hoursRows(rows).map((r) => `${r.label} ${r.value}`)].fil
 </script>
 
 <style>
-  .open-status { display: inline-flex; align-items: center; gap: 0.55em; font-family: var(--font-mono); font-size: var(--step-n1); letter-spacing: 0.02em; color: var(--fg-2); }
+  .open-status { display: inline-flex; align-items: center; gap: 0.55em; font-family: var(--font-etiket); font-weight: 500; font-size: var(--step-n1); line-height: 1.3; color: var(--fg-2); }
   /* A stone: pistachio when open, brick when closed, grey until the clock is read. The words say it too. */
   .open-status__tas { --renk: var(--kum); --sekil: var(--sekil-zeytin); width: 0.85em; height: 0.85em; transition: background-color var(--dur) linear; }
   .open-status.is-open .open-status__tas { --renk: var(--fistik-orta); }

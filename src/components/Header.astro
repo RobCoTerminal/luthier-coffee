@@ -29,14 +29,14 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     </nav>
     <div class="hdr__status"><OpenStatus /></div>
     <button class="btn btn--ikinci btn--kucuk hdr__menu" popovertarget="mobil-menu" aria-label="Menüyü aç">
-      <svg class="teller" viewBox="0 0 20 15.2" stroke="currentColor" aria-hidden="true"><path d="M0 .5h20" /><path d="M0 7.06h20" stroke-width="1.75" /><path d="M0 13.83h20" stroke-width="2.75" /></svg>
+      <svg class="teller" viewBox="0 0 20 15.2" stroke="currentColor" aria-hidden="true"><path d="M0 .5h20" /><path d="M0 7.06h20" stroke-width="1.75" /><path d="M0 13.83h20" stroke-width="2.75" /></svg><span class="hdr__yazi" aria-hidden="true">Menü</span>
     </button>
   </div>
   <div id="mobil-menu" popover class="sheet" role="dialog" aria-label="Menü" tabindex="-1" autofocus>
     <div class="wrap sheet__top">
       <a href="/" class="hdr__home"><Wordmark size="sm" /><span class="visually-hidden">, ana sayfa</span></a>
       <button popovertarget="mobil-menu" popovertargetaction="hide" class="btn btn--ikinci btn--kucuk hdr__menu" aria-label="Menüyü kapat">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" /></svg><span class="hdr__yazi" aria-hidden="true">Kapat</span>
       </button>
     </div>
     <nav class="wrap" aria-label="Mobil menü">
@@ -46,7 +46,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
             <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
               <span class:list={['oyuk', `tas--${n.tas}`]} aria-hidden="true"><i class:list={['tas', `tas--${n.tas}`]}></i></span>
               <span class="sheet__ad">{n.label}</span>
-              <span class="sheet__not mono">{n.not}</span>
+              <span class="sheet__nokta" aria-hidden="true"></span>
+              <span class="sheet__not sessiz">{n.not}</span>
             </a>
           </li>
         ))}
@@ -54,7 +55,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     </nav>
     <div class="wrap sheet__alt">
       <OpenStatus />
-      <div class="sheet__tuslar">
+      <div class="btns sheet__tuslar">
         <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener" {...t('whatsapp')}>WhatsApp</a>
         <a class="btn btn--ikinci" href={`tel:${site.phone.e164}`}>Telefon et</a>
       </div>
@@ -95,27 +96,33 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
 </script>
 
 <style>
-  .hdr { view-transition-name: ust; /* above the photos while a page changes */ position: sticky; top: 0; z-index: 50; background: var(--mermer); border-bottom: 1px solid var(--mermer-3); color: var(--murekkep); }
-  .hdr__in { display: flex; align-items: center; gap: var(--space-l); min-height: 4.5rem; }
-  .hdr__home { text-decoration: none; }
-  .hdr__nav { margin-left: auto; }
-  .hdr__nav ul { list-style: none; display: flex; padding: 0; margin-right: -0.7rem; }
-  .hdr__nav a { position: relative; display: block; text-decoration: none; font-weight: 500; font-size: 1rem; line-height: 1.2; padding: 0.95rem clamp(0.55rem, 0.9vw, 0.85rem) 1.2rem; }
-  .hdr__nav a > span { display: block; transition: transform var(--birak) var(--yay); }
-  /* The stone waits just above its place, and drops into it. */
-  .hdr__nav .tas { position: absolute; left: 50%; bottom: 0.34rem; width: 0.82rem; height: 0.82rem; margin-left: -0.41rem; opacity: 0; transform: translateY(-0.45rem) rotate(-28deg) scale(0.7); transition: transform var(--birak) var(--yay), opacity 120ms linear; }
+  .hdr { view-transition-name: ust; /* above the photos while a page changes */ position: sticky; top: 0; z-index: 50; background: var(--mermer); border-bottom: 2px solid var(--murekkep); color: var(--murekkep); }
+  .hdr__in { display: flex; align-items: center; gap: min(var(--space-l), 4vw); min-height: 4.75rem; }
+  .hdr__home { display: block; text-decoration: none; border-radius: 50%; }
+  .hdr__home :global(.wordmark) { transition: background-color var(--birak) var(--ease); }
+  @media (hover: hover) { .hdr__home:hover :global(.wordmark) { background: #B9D1C2; } }
+  .hdr__home:active :global(.wordmark) { background: #A3C1AF; transition-duration: var(--bas); }
+  .hdr__nav { margin-left: auto; align-self: stretch; }
+  .hdr__nav ul { list-style: none; display: flex; height: 100%; padding: 0; margin-right: -0.7rem; }
+  .hdr__nav a { position: relative; display: flex; align-items: center; height: 100%; text-decoration: none; font-family: var(--font-etiket); font-weight: 500; font-size: 1rem; line-height: 1.2; padding: 0 clamp(0.55rem, 0.9vw, 0.85rem); }
+  /* The stone sits on the line under its page's name. */
+  .hdr__nav .tas { position: absolute; left: 50%; bottom: -1px; width: 1rem; height: 1rem; margin-left: -0.5rem; opacity: 0; transform: scale(0.6); transition: transform var(--dur) var(--ease), opacity 120ms linear; }
   .hdr__nav a[aria-current='page'] { font-weight: 700; } /* some stones are pale on paper, so the word carries it too */
   .hdr__nav a[aria-current='page'] .tas { opacity: 1; transform: none; view-transition-name: isaret; }
   @media (hover: hover) { .hdr__nav a:hover .tas { opacity: 1; transform: none; } }
   .hdr__nav a:focus-visible .tas { opacity: 1; transform: none; }
-  .hdr__nav a:active > span { transform: translateY(2px); transition-duration: var(--bas); }
-  .hdr__nav a:focus-visible { outline-offset: -4px; border-radius: 8px; }
+  .hdr__nav a:active > span { color: var(--terakota-2); }
+  .hdr__nav a:focus-visible { outline-offset: -6px; }
   /* One line, and only once the clock is read: the whole week's hours don't fit here. */
+  .hdr__status { padding-top: 3px; } /* on the line of the page names */
   .hdr__status :global(.open-status__text) { text-wrap: nowrap; }
   .hdr__status :global(.open-status:not(.is-live)) { display: none; }
-  .hdr__menu { display: none; flex: none; margin-left: auto; width: 3rem; height: 2.75rem; padding: 0; }
+  .hdr__menu { display: none; flex: none; margin-left: auto; padding-inline: min(1em, 4.5vw); gap: 0.65em; }
+  /* Containers, so enlarged text counts too: the drawing gives way first, the word last. */
+  @container (max-width: 19rem) { .hdr__menu svg { display: none; } }
+  @container (max-width: 13rem) { .hdr__menu svg { display: block; } .hdr__yazi { display: none; } }
   /* three strings, thin to thick */
-  .teller { width: 1.25rem; height: 0.95rem; }
+  .btn .teller { width: 1.25rem; height: 0.95rem; }
   @media (max-width: 74rem) { .hdr__status { display: none; } }
   .hdr__in { container-type: inline-size; }
   @container (max-width: 66rem) { .hdr__status { display: none; } } /* the same limit, counting enlarged text */
@@ -133,33 +140,37 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   :global(.menu-acik) { overflow: hidden; }
   .sheet:focus { outline: none; }
   .sheet::backdrop { background: none; }
-  .sheet__top { display: flex; align-items: center; min-height: 4.5rem; flex: none; }
-  .sheet ul { list-style: none; padding: 0; border-top: 1px solid var(--mermer-3); }
-  .sheet li { border-bottom: 1px solid var(--mermer-3); }
-  .sheet nav a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.9rem; min-height: 3.75rem; min-height: clamp(3.1rem, 8.2dvh, 4.4rem); text-decoration: none; }
-  .sheet__ad { font-family: var(--font-display); font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.3rem); font-variation-settings: 'SOFT' 100, 'WONK' 0; line-height: 1.1; transition: transform var(--birak) var(--yay); }
-  .sheet a[aria-current='page'] .sheet__ad { font-weight: 600; }
-  .sheet__not { font-size: var(--step-n2); color: var(--murekkep-2); }
-  /* A pocket cut to the shape of its stone: a dark rim, a lit floor. */
-  .oyuk { position: relative; width: 1.65rem; height: 1.65rem; background: #8F897C; clip-path: var(--sekil); }
-  .oyuk::before { content: ''; position: absolute; inset: 1.5px 1px 0.5px 1px; background: var(--mermer-3); clip-path: var(--sekil); }
-  .oyuk .tas { position: absolute; inset: 1px; width: auto; height: auto; opacity: 0; transform: translateY(-0.6rem) scale(1.25); transition: transform var(--birak) var(--yay), opacity 90ms linear; }
-  .sheet a[aria-current='page'] .tas, .sheet nav a:active .tas { opacity: 1; transform: none; }
-  @media (hover: hover) { .sheet nav a:hover .tas { opacity: 1; transform: none; } }
-  .sheet nav a:active .sheet__ad { transform: translateX(3px); transition-duration: var(--bas); }
+  /* The header stays where it was, with the way out in it, however long the list gets. */
+  .sheet__top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; width: 100%; min-height: calc(4.75rem + 2px); padding-inline: var(--gutter); flex: none; container-type: inline-size; background: var(--mermer); border-bottom: 2px solid var(--murekkep); }
+  .sheet nav { container-type: inline-size; }
+  /* A list you read down: stone, name, leader, what is there. */
+  .sheet ul { list-style: none; padding: 0; border-bottom: 1px solid var(--mermer-3); }
+  .sheet li + li { border-top: 1px solid var(--mermer-3); }
+  .sheet nav a { display: flex; align-items: center; gap: 0.7rem; min-height: 3.6rem; min-height: clamp(3.1rem, 8dvh, 4.3rem); text-decoration: none; }
+  .sheet__ad { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.9rem, 1.3rem + 2.6vw, 2.6rem); line-height: 1.05; letter-spacing: -0.006em; padding-bottom: 0.12em; }
+  .sheet__nokta { flex: 1; min-width: 0.5rem; border-bottom: 2px dotted var(--murekkep-2); opacity: 0.55; transform: translateY(0.35rem); }
+  .sheet__not { font-size: 1rem; white-space: nowrap; }
+  @container (max-width: 19rem) { .sheet nav a { gap: 0.4rem; } .sheet__nokta { min-width: 0; } .sheet__not { font-size: 0.9375rem; } }
+  @container (max-width: 17rem) { .sheet__nokta { display: none; } .sheet nav a { flex-wrap: wrap; row-gap: 0; padding-block: 0.5rem; } .sheet__ad { flex: 1; } .sheet__not { flex: 0 0 100%; padding-left: 2rem; font-size: 1rem; white-space: normal; } }
+  /* The stone of each page. Where you are, it is larger and the name bolder, as in the wide header. */
+  .oyuk { flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; }
+  .oyuk .tas { width: 1.15rem; height: 1.15rem; transition: transform var(--birak) var(--ease); }
+  .sheet a[aria-current='page'] .sheet__ad { font-weight: 700; }
+  .sheet a[aria-current='page'] .tas { transform: scale(1.4); }
+  @media (hover: hover) { .sheet nav a:hover .tas { transform: scale(1.35); transition-duration: var(--dur); } }
+  .sheet nav a:active { color: var(--terakota-2); }
+  .sheet nav a:active .tas { transform: scale(1.35); transition-duration: var(--bas); }
   .sheet nav a:focus-visible { outline-offset: -3px; }
   .sheet__alt { display: grid; gap: var(--space-s); padding-block: var(--space-m); }
-  .sheet__tuslar { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-xs); }
-  .sheet__zemin { flex: 1 0 4rem; border-top: 1px solid var(--derz); box-shadow: inset 0 12px 14px -12px rgb(20 22 24 / 0.3); }
+  .sheet__tuslar { width: 100%; }
+  .sheet__tuslar .btn:first-child { flex-grow: 1.6; }
+  .sheet__zemin { flex: 1 0 4rem; box-shadow: inset 0 14px 16px -14px rgb(20 22 24 / 0.38); }
   @media (prefers-reduced-motion: no-preference) {
     .sheet:popover-open li, .sheet:popover-open .sheet__alt { animation: yerlesir 420ms var(--ease) backwards; animation-delay: calc(60ms + var(--i, 6) * 28ms); }
-    @keyframes yerlesir { from { opacity: 0; transform: translateY(-0.7rem); } }
+    @keyframes yerlesir { from { opacity: 0; } }
   }
 
-  @media (forced-colors: active) {
-    .oyuk { forced-color-adjust: none; background: ButtonBorder; }
-    .oyuk::before { background: Canvas; }
-  }
+  @media (forced-colors: active) { .sheet a[aria-current='page'] .sheet__ad { text-decoration: underline; } }
 
   /* Browsers without popover would show the sheet in the page flow. There the
      script above opens it; without the script the links wrap under the name. */

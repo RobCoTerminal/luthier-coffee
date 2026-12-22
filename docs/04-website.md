@@ -10,7 +10,7 @@ A static Astro site on Cloudflare Workers with Static Assets, plus one small Wor
 | Hosting | **Cloudflare Workers + Static Assets** | Cloudflare now points new projects at Workers rather than Pages. Static asset requests are **free and unlimited**; only `/api/*` runs the Worker ([docs](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)) |
 | Tooling | **wrangler 4.176.0** (`send_metrics: false`) | Cloudflare's new `cf` CLI went GA on 08.12.2026, ten days ago. Workers Builds docs still describe Wrangler, and Wrangler gets 18 months of maintenance. `npx cf migrate --dry-run` previews the switch whenever we want it. See D7. |
 | Images | `astro:assets` + sharp 0.35.6 at build | AVIF + WebP + JPEG, sized per breakpoint, EXIF stripped |
-| Fonts | Self-subset woff2 (`scripts/build-fonts.py`); IBM Plex Mono shipped unmodified (Reserved Font Name) | 230 KB for three families with Turkish; nothing from Google |
+| Fonts | Self-subset woff2 (`scripts/build-fonts.py`): Libre Caslon Condensed, Libre Caslon Text, Besley | 129 KB with Turkish; nothing from Google |
 | Content | Astro content collections (`glob` / `file` loaders, Zod 4 schemas) | Services, menu, beans and products are Markdown/YAML files that fail the build if malformed |
 | Node | 22 (`.nvmrc`) | Astro 7 needs ≥ 22.23.4 |
 
@@ -41,7 +41,7 @@ A static Astro site on Cloudflare Workers with Static Assets, plus one small Wor
 | Products | `src/content/urunler/*.md`. `durum: stokta` + `satinAl:` URL → "Satın al"; without the URL → "Mesajla sipariş". `gorsel` (a photo in `src/assets/`) replaces the drawing. Coffee bags: fill `gramaj`, `kayitNo`, `sorumlu` before `stokta` (docs/06 B13) |
 | Photos | `src/assets/photos/` (JPEG, sRGB). The build makes all sizes |
 | Colours, type, spacing | `src/styles/tokens.css`. The floor redraws itself in the new colours at the next build; then run `npm run og` and `python3 scripts/build-icons.py && node scripts/build-icons-png.mjs` for the social cards and icons |
-| How keys, pockets, stones and tags behave | "How things behave" in `src/styles/global.css` ([02](02-brand-system.md#how-things-behave)) |
+| How tiles, bays, stones and tags behave | "how things behave" in `src/styles/global.css` ([02](02-brand-system.md#how-things-behave)) |
 | Switch the forms from WhatsApp to e-mail | `email.hazir` in `src/data/site.ts` (see [Forms](#forms)) |
 
 Then `npm run build`, or push to `main` and Workers Builds deploys.

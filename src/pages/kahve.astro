@@ -32,48 +32,51 @@ const menuLd = {
   jsonld={[menuLd]}
 >
   <section class="lane-kahve k-hero">
-    <div class="k-hero__flutes" aria-hidden="true"></div>
+    <div class="k-hero__duvar duvar" aria-hidden="true"></div>
     <div class="wrap k-hero__grid">
       <div class="k-hero__text">
-        <p class="eyebrow">Kahve · <span lang="en">{site.lanes.kahve.name}</span></p>
         <h1>Kahve, <br />gitarların <br />yanında.</h1>
         <p class="lead">Espresso, filtre ve Türk kahvesi. Bir tezgâhta kahve demlenirken öbüründe bir gitarın ayarı yapılıyor.</p>
+        <div class="btns">
+          <a class="btn" href="/iletisim">Yol tarifi</a>
+          <a class="btn btn--ikinci" href="#menu">Menüye bak</a>
+        </div>
         {barSaatleriBelli && <OpenStatus lane="kahve" />}
       </div>
-      <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu ön yüzlü kahve tezgâhı; meşe tezgâh, espresso makinesi, rafta kahve paketleri ve terrazzo zemin." sizes="(min-width: 56rem) 40vw, 100vw" ratio="3 / 4" position="45% 55%" eager radius="arch" />
+      <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu ön yüzlü kahve tezgâhı; meşe tezgâh, espresso makinesi, rafta kahve paketleri ve terrazzo zemin." sizes="(min-width: 56rem) 40vw, 100vw" ratio="3 / 4" position="45% 55%" eager />
     </div>
   </section>
 
   <section class="section wrap menu" id="menu">
     <div class="section-head menu__head">
-      <p class="eyebrow">Menü</p>
-      <h2>Tezgâhta</h2>
+      <h2>Menü</h2>
       {!fiyatVar && <p class="muted" {...t('kahve.menu')}>Güncel fiyatlar tezgâhtaki tahtada.</p>}
     </div>
-    <div class="menu__grid">
-      {menu.map((g, i) => (
-        <Etiket renk={['kiremit', 'zeytin', 'somon'][i % 3]}>
-          <h3>{g.data.baslik}</h3>
-          <ul class="kalemler">
-            {g.data.kalemler.map((k) => (
-              <li>
-                <span class="kalem__ad">{k.ad}</span>
-                {k.fiyat && (<><span class="kalem__dots" aria-hidden="true"></span><span class="kalem__fiyat mono num">{fiyat(k.fiyat)}</span></>)}
-                {k.aciklama && <span class="kalem__not">{k.aciklama}</span>}
-              </li>
-            ))}
-          </ul>
-          {g.data.not && <p class="muted menu__not">{g.data.not}</p>}
-        </Etiket>
-      ))}
-    </div>
+    <Etiket renk="zeytin" class="menu__kagit" as="div">
+      <div class="gruplar">
+        {menu.map((g) => (
+          <section class="grup">
+            <h3>{g.data.baslik}</h3>
+            <ul class="kalemler">
+              {g.data.kalemler.map((k) => (
+                <li>
+                  <span class="kalem__ad">{k.ad}</span>
+                  {k.fiyat && (<><span class="kalem__dots" aria-hidden="true"></span><span class="kalem__fiyat mono num">{fiyat(k.fiyat)}</span></>)}
+                  {k.aciklama && <span class="kalem__not sessiz">{k.aciklama}</span>}
+                </li>
+              ))}
+            </ul>
+            {g.data.not && <p class="muted menu__not">{g.data.not}</p>}
+          </section>
+        ))}
+      </div>
+    </Etiket>
   </section>
 
   {cekirdekler.length > 0 && (
     <section class="section wrap" id="cekirdek">
       <div class="section-head">
-        <p class="eyebrow">Değirmende</p>
-        <h2>Bu hafta</h2>
+        <h2>Bu hafta değirmende</h2>
       </div>
       <div class="cekirdek__grid">
         {cekirdekler.map((c) => (
@@ -98,9 +101,8 @@ const menuLd = {
 
   <section class="section lane-kahve bar">
     <div class="wrap bar__grid">
-      <Photo src={kahveBar} alt="Barın yakın görünümü: renkli cam mozaik lamba, espresso makinesi, kahve rafı ve sarı Luthier kutusu." sizes="(min-width: 56rem) 60vw, 100vw" ratio="4 / 3" position="50% 50%" radius="l" />
+      <Photo src={kahveBar} alt="Barın yakın görünümü: renkli cam mozaik lamba, espresso makinesi, kahve rafı ve sarı Luthier kutusu." sizes="(min-width: 56rem) 60vw, 100vw" ratio="4 / 3" position="50% 50%" />
       <div class="bar__text">
-        <p class="eyebrow">Ziyaret</p>
         <h2>Vapura yürüme mesafesinde.</h2>
         <p>{site.address.street}, {site.address.neighbourhood}. {site.landmark.name}’ne yürüyerek yaklaşık {site.landmark.walkMinutes} dakika.</p>
         <Hours lane="kahve" title="Bar saatleri" />
@@ -112,30 +114,31 @@ const menuLd = {
 
 <style>
   .k-hero { position: relative; padding-block: var(--space-2xl); }
-  .k-hero__flutes {
-    position: absolute; inset: 0;
-    background: repeating-linear-gradient(90deg, transparent 0 22px, color-mix(in oklab, var(--adacayi) 40%, transparent) 22px 23px, transparent 23px 26px, color-mix(in oklab, white 35%, transparent) 26px 27px);
-    mask-image: linear-gradient(90deg, transparent 0%, black 55%, black 100%);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 55%, black 100%);
-    opacity: 0.7;
-  }
+  /* The wall comes in behind the photograph and stays clear of the words. */
+  .k-hero__duvar { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 74%); mask-image: linear-gradient(90deg, transparent 38%, #000 74%); }
+  @media (max-width: 56rem) { .k-hero__duvar { inset: auto 0 0; height: 70%; background-size: 40rem auto; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); } }
   .k-hero__grid { position: relative; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--space-2xl); align-items: center; }
   @media (max-width: 56rem) { .k-hero__grid { grid-template-columns: minmax(0, 1fr); } }
   .k-hero :global(.photo) { view-transition-name: foto-kahve; }
   .k-hero__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-m); justify-items: start; }
   @media (min-width: 74.01rem) { .k-hero__text :global(.open-status) { display: none; } } /* the header already says it */
-  .k-hero h1 { font-size: min(var(--step-7), 21vw); line-height: 0.95; }
+  .k-hero h1 { font-size: var(--step-7); margin-bottom: 0.08em; }
 
-  .menu__grid { display: grid; gap: var(--space-xl) var(--space-m); padding-top: 1rem; align-items: start; }
-  @media (min-width: 45rem) { .menu__grid { grid-template-columns: repeat(auto-fit, minmax(max(13rem, 30%), 1fr)); } }
-  .menu__grid h3 { font-size: var(--step-2); }
-  .kalemler { list-style: none; padding: 0; display: grid; gap: 0.55em; margin-top: 0.3em; }
+  /* One sheet on one nail, the way a menu hangs. The groups fill its columns by themselves. */
+  .menu__head { gap: 0.6rem; }
+  @media (min-width: 56.01rem) { .menu { display: grid; grid-template-columns: 1fr 2fr; column-gap: var(--space-2xl); align-items: start; } .menu__kagit { margin-top: 1rem; } }
+  .gruplar { column-gap: var(--space-xl); margin-bottom: calc(-1 * var(--space-l)); }
+  @media (min-width: 40rem) { .gruplar { columns: 2; } }
+  .grup { break-inside: avoid; padding-bottom: var(--space-l); }
+  .grup h3 { font-size: var(--step-2); }
+  .kalemler { list-style: none; padding: 0; display: grid; gap: 0.55em; margin-top: 0.7rem; }
   /* Flex, not grid: Safari 18 and later keep a grid column at the width it had before the font arrived, and break the names. */
+  .kalemler li + li { border-top: 1px solid var(--rule); padding-top: 0.55em; }
   .kalemler li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5em; }
-  .kalem__ad { font-size: var(--step-0); font-weight: 500; }
-  .kalem__dots { flex: 1; border-bottom: 1.5px dotted var(--rule); transform: translateY(-0.3em); }
+  .kalem__ad { font-family: var(--font-etiket); font-size: var(--step-0); font-weight: 500; }
+  .kalem__dots { flex: 1; border-bottom: 2px dotted var(--fg-2); }
   .kalem__fiyat { font-size: 0.95em; }
-  .kalem__not { flex: 0 0 100%; font-size: var(--step-n1); color: var(--fg-2); margin-top: -0.35em; }
+  .kalem__not { flex: 0 0 100%; font-size: 1rem; line-height: 1.3; margin-top: -0.3em; }
 
   .cekirdek__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-m); }
   .cekirdek__spec { display: grid; grid-template-columns: auto 1fr; gap: 0.2em 1em; font-size: var(--step-n1); }

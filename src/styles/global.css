@@ -47,20 +47,20 @@ h1, h2, h3, h4 { text-wrap: balance; overflow-wrap: break-word; hyphens: manual;
 
 h1, h2, h3, .display {
   font-family: var(--font-display);
-  font-weight: 420;
-  font-optical-sizing: auto;
-  font-variation-settings: 'SOFT' 60, 'WONK' 0;
-  line-height: 1.04;
-  letter-spacing: -0.012em;
+  font-weight: 500;
+  line-height: 1.07; /* room for ş, ğ and y above â, İ and ğ */
+  letter-spacing: -0.01em;
 }
-h1, .h1 { font-size: var(--step-6); letter-spacing: -0.022em; }
-h2, .h2 { font-size: min(var(--step-4), 12.5vw); } /* the longest words still fit when text is enlarged */
-h3, .h3 { font-size: var(--step-2); line-height: 1.15; font-weight: 480; }
-h4, .h4 { font-family: var(--font-text); font-size: var(--step-0); font-weight: 600; letter-spacing: 0; }
+h1, .h1 { font-size: var(--step-6); line-height: 1.03; letter-spacing: -0.018em; }
+h2, .h2 { font-size: min(var(--step-4), 14vw); } /* the longest words still fit when text is enlarged */
+h3, .h3 { font-size: var(--step-2); line-height: 1.11; letter-spacing: -0.004em; }
+h4, .h4 { font-family: var(--font-etiket); font-size: var(--step-0); font-weight: 600; letter-spacing: 0; }
 
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); transition: text-decoration-color var(--dur) var(--ease); }
-a:hover { text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* A link is a word with a line under it; the line thickens under the hand. */
+a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; text-decoration-color: var(--accent); }
+@media (hover: hover) { a:hover { text-decoration-thickness: 3px; } }
+a:active { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 ::selection { background: var(--fistik); color: var(--murekkep); }
 
@@ -68,21 +68,16 @@ a:hover { text-decoration-color: currentColor; }
 .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
 .wrap-text { max-width: var(--wrap-text); }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.skip { position: absolute; left: var(--space-s); top: -100px; z-index: 100; background: var(--murekkep); color: var(--mermer); padding: var(--space-2xs) var(--space-s); border-radius: var(--radius); }
+.skip { position: absolute; left: var(--space-s); top: -100px; z-index: 100; background: var(--murekkep); color: var(--mermer); padding: var(--space-2xs) var(--space-s); }
 .skip:focus { top: var(--space-s); }
 
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--step-n1);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;   /* lang="tr" maps i → İ */
-  color: var(--fg-2);
-}
-.lead { font-size: var(--step-1); line-height: 1.45; color: var(--fg); max-width: 34ch; hyphens: manual; }
-.mono { font-family: var(--font-mono); font-feature-settings: 'zero' 0; }
+/* The small line above a headline, only where it says something the headline doesn't. */
+.eyebrow { font-family: var(--font-etiket); font-size: var(--step-n1); font-weight: 600; line-height: 1.3; letter-spacing: 0.005em; color: var(--accent); }
+.lead { font-size: var(--step-1); line-height: 1.42; color: var(--fg); max-width: 34ch; hyphens: manual; }
+.mono { font-family: var(--font-etiket); font-weight: 500; font-variant-numeric: lining-nums; }
 .muted { color: var(--fg-2); }
-.num { font-variant-numeric: tabular-nums lining-nums; }
+.sessiz { font-family: var(--font-text); font-style: italic; font-weight: 400; color: var(--fg-2); } /* asides */
+.num { font-variant-numeric: lining-nums; } /* not tabular: Besley's tabular figures come in one weight only */
 
 .prose > * + * { margin-top: 1em; }
 .prose { max-width: 62ch; }
@@ -93,74 +88,51 @@ a:hover { text-decoration-color: currentColor; }
 
 /*
   — how things behave —
-  Four objects, one light. The track lights in the shop shine from above, so
-  top edges catch light and undersides fall into shade.
+  Everything you can press is a glazed tile set in a wall, lit from above.
 
-  .btn     a key. It has a side wall and travel: it goes down at once under a
-           finger, stays down while it works, and springs back.
-  .yuva    a pocket cut into the surface. Things go into it.
-  .tas     a stone from the floor. Set in a pocket it means "this one": the
-           current page, a ticked box, a chosen answer, open or closed.
+  .btn     a tile in its joint. Under the pointer the glaze deepens. Under a
+           finger it goes into the wall: down two pixels, its top edge in the
+           shade of the joint. It comes back calmly when you let go.
+  .btns    tiles side by side in one bed, two glazes together.
+  .yuva    a bay with its tile missing: you fill it in.
+  .tas     a stone from the floor, let into a tile: "this one".
   .etiket  a paper tag hung by its hole (components/Etiket.astro).
+
+  A tile on its own brings its joint along as a shadow with no blur; when it goes
+  in, the joint stays where it was. Tiles in a group (.yatak) lie in one bed.
 */
-
 .btn {
-  --tus: var(--action);
-  --tus-fg: var(--action-fg);
-  --y: 0px;   /* how far down it is now */
-  --boy: 4px; /* height of the side wall, and how far the key can travel */
+  --tus: var(--action); --tus-2: var(--action-2); --tus-3: var(--action-3); --tus-fg: var(--action-fg);
   position: relative;
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
-  min-height: 3rem; padding: 0.7em 1.3em; margin-bottom: var(--boy);
-  border: 0; border-radius: var(--radius-tus);
-  background: linear-gradient(rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 55%) var(--tus);
-  color: var(--tus-fg);
-  font-family: var(--font-text); font-weight: 600; font-size: var(--step-0); line-height: 1.15;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  min-height: 3.25rem; max-width: calc(100% - 2 * var(--ek)); margin: var(--ek); padding: 0.56em min(1.35em, 6.5vw) 0.66em; /* Besley sits a little low in its line */
+  border: 0; border-radius: var(--radius); background: var(--tus); color: var(--tus-fg);
+  font-family: var(--font-etiket); font-weight: 600; font-size: var(--step-0); line-height: 1.15; letter-spacing: 0.004em;
   text-align: center; text-decoration: none; font-style: normal; cursor: pointer; user-select: none; -webkit-user-select: none;
-  transform: translateY(var(--y));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 calc(var(--boy) - var(--y)) 0 var(--action-duvar),
-    0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.32);
-  /* Not --y itself: while a custom property moves, Safari 16.4 to 18.4 get the font size wrong and the key shrinks or swells. */
-  transition: transform var(--birak) var(--yay), box-shadow var(--birak) var(--yay), background-color var(--dur) var(--ease);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(10 24 21 / 0.17), 0 0 0 var(--dis, var(--ek)) var(--harc);
+  transition: transform var(--birak) var(--ease), box-shadow var(--birak) var(--ease), background-color var(--birak) var(--ease);
 }
-/* What the pointer hits stays still while the key moves, side wall included: a press on the very edge still counts. */
-.btn:not(.arti)::after { content: ''; position: absolute; z-index: -1; inset: calc(var(--y) * -1) 0 calc(var(--y) - var(--boy)); }
-@media (hover: hover) { .btn:hover { --y: -1px; } }
-.btn:active, .btn[aria-disabled='true'], .btn.is-basili { --y: 3px; transition-duration: var(--bas), var(--bas), var(--dur); transition-timing-function: ease-out; }
+@media (hover: hover) { .btn:hover { background-color: var(--tus-2); transition-duration: var(--dur); } }
+.btn:active, .btn[aria-disabled='true'] {
+  color: var(--tus-fg); background-color: var(--tus-3);
+  transform: translateY(2px);
+  box-shadow: inset 0 3px 3px -1px rgb(10 24 21 / 0.5), inset 0 0 0 1px rgb(10 24 21 / 0.2), 0 -2px 0 var(--dis, var(--ek)) var(--harc);
+  transition-duration: var(--bas);
+}
 .btn[aria-disabled='true'] { cursor: progress; }
-.btn:focus-visible { outline-offset: 4px; }
+.btn:focus-visible { outline-offset: calc(var(--ek) + 1px); z-index: 1; }
 
-/* the same key, cut from the room's own surface */
-.btn--ikinci {
-  --tus: var(--ikinci); --tus-fg: var(--fg);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(28 30 31 / 0.13),
-    0 calc(var(--boy) - var(--y)) 0 var(--ikinci-duvar),
-    0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.22);
-}
-.lane-atolye .btn--ikinci {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.07),
-    0 calc(var(--boy) - var(--y)) 0 var(--ikinci-duvar),
-    0 calc(var(--boy) + 2px - var(--y)) calc(6px - var(--y)) rgb(0 0 0 / 0.4);
-}
-.lane-atolye .etiket .btn--ikinci {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(28 30 31 / 0.13),
-    0 calc(var(--boy) - var(--y)) 0 var(--ikinci-duvar),
-    0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.22);
-}
-.btn--kucuk { --boy: 3px; min-height: 2.75rem; padding: 0.55em 1em; font-size: calc(var(--step-0) * 0.92); }
-.btn--kucuk:active { --y: 2px; }
-.btn svg { width: 1em; height: 1em; }
-.btns { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+.btn--ikinci { --tus: var(--ikinci); --tus-2: var(--ikinci-2); --tus-3: var(--ikinci-3); --tus-fg: var(--ikinci-fg); }
+.btn--kucuk { min-height: 2.875rem; padding-inline: min(1.15em, 5vw); font-size: 1rem; }
+.btn svg { width: 1em; height: 1em; flex: none; }
 
-.yuva {
-  background: color-mix(in oklab, var(--bg) 55%, var(--yuzey));
-  box-shadow: inset 0 2px 4px rgb(20 22 24 / 0.2), inset 0 0 0 1px var(--kenar), 0 1px 0 rgb(255 255 255 / 0.5);
-}
+/* Tiles that belong together. When they no longer fit side by side, each fills its row. */
+.yatak, .btns { --dis: 0px; gap: var(--ek); padding: var(--ek); border-radius: calc(var(--radius) + 2px); background: var(--harc); }
+.yatak .btn, .btns .btn { margin: 0; max-width: 100%; }
+.btns { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; }
+.btns .btn { flex: 1 1 auto; }
+
+.yuva { background: var(--yuzey); border: 1px solid var(--kenar); border-radius: var(--radius); box-shadow: inset 0 3px 4px -2px rgb(10 24 21 / 0.28); }
 
 .tas { --renk: var(--lacivert); --sekil: var(--sekil-lacivert); display: inline-block; flex: none; width: 0.75em; height: 0.75em; background: var(--renk); clip-path: var(--sekil); }
 .tas--lacivert { --renk: var(--lacivert); --sekil: var(--sekil-lacivert); }
@@ -171,10 +143,13 @@ a:hover { text-decoration-color: currentColor; }
 .tas--arduvaz { --renk: var(--arduvaz); --sekil: var(--sekil-arduvaz); }
 .tas--kum { --renk: var(--kum); --sekil: var(--sekil-kum); }
 /* Forced colours drop shadows, gradients and backgrounds: edges become borders, and stones take the system's highlight. */
-@media (forced-colors: active) { .tas { forced-color-adjust: none; background: Highlight; } .btn, .yuva { border: 1px solid; } }
+@media (forced-colors: active) { .tas { forced-color-adjust: none; background: Highlight; } .btn, .yuva { border: 1px solid; } .yatak, .btns { background: none; } }
+
+/* The wall behind the bar: tiles twice as wide as high, joints straight up and down. */
+.duvar { background: url('../assets/zemin/duvar.svg') 50% 0 / 52rem auto; }
 
 /* The floor. scripts/build-zemin.mjs draws it; one file, cached for every page. */
-.zemin { --karo: clamp(19rem, 26vw, 25rem); background: var(--mermer-2) url('../assets/zemin/zemin.svg') var(--zx, 0) var(--zy, 0) / calc(var(--karo) * 6) auto; }
+.zemin { --karo: clamp(19rem, 26vw, 25rem); background: var(--zemin) url('../assets/zemin/zemin.svg') var(--zx, 0) var(--zy, 0) / calc(var(--karo) * 6) auto; }
 
 /* Going to another page, the current-page stone slides to its new place and a
    photo that both pages share grows into the new one. No script; browsers
@@ -190,8 +165,9 @@ a:hover { text-decoration-color: currentColor; }
 /* — sections — */
 .section { padding-block: var(--space-3xl); }
 .section--tight { padding-block: var(--space-2xl); }
-.section-head { display: grid; gap: var(--space-s); margin-bottom: var(--space-xl); }
-.section-head h2 { max-width: 18ch; }
+.section-head { display: grid; gap: 0.95rem; align-content: start; margin-bottom: var(--space-xl); }
+.section-head h2 { max-width: 16ch; }
+.lane-kagit[id] { scroll-margin-top: calc(2px - 0.75rem); } /* lands right under the header, with no strip of the page above it */
 
 hr.rule { border: 0; border-top: 1px solid var(--rule); }
 

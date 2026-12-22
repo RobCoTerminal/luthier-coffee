@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
 """Cut the Fontsource woff2 files down to what Turkish pages use.
 
-IBM Plex Mono is the exception: IBM's licence reserves the font name "Plex",
-and a subset is a Modified Version under the OFL, so Plex ships exactly as
-Fontsource distributes it (latin + latin-ext files, with their unicode-ranges).
-
 Fontsource ships each family as a 'latin' file plus a large 'latin-ext' file.
 Turkish needs only six code points from latin-ext (Ğ ğ İ Ş ş and ₺), so the
 ext file is subset to those and the latin file to printable Latin-1 plus
-punctuation. All OpenType layout features are kept; Fraunces loses the
-axis range the site never asks for (AXES below).
+punctuation. All OpenType layout features are kept.
+
+None of the three families has a lira sign, so prices borrow ₺ from Vollkorn,
+a serif of about the same weight: one glyph, named into the other families by
+its unicode-range.
 
 Run after changing font packages:  python3 scripts/build-fonts.py
 Needs: pip install fonttools brotli
 Output: src/assets/fonts/*.woff2 and src/styles/fonts.css (both committed).
 """
-import re, shutil
+import io, shutil
 from pathlib import Path
 from fontTools import subset
 from fontTools.varLib import instancer
@@ -25,32 +24,27 @@ NM = ROOT / "node_modules"
 OUT = ROOT / "src" / "assets" / "fonts"
 CSS = ROOT / "src" / "styles" / "fonts.css"
 
-LATIN = "U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2009-200B,U+2010-2015,U+2018-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2116,U+2122,U+2190-2193,U+2212,U+00D7"
-TR_EXT = "U+011E-011F,U+0130,U+015E-015F,U+20BA"
+LATIN = "U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2009-200B,U+2010-2015,U+2018-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2116,U+2122,U+2212"
+TR_EXT = "U+011E-011F,U+0130,U+015E-015F"
+LIRA = "U+20BA"
 
-# (css family, weight range, style, source stem, output stem, font-variation axes note)
+# (css family, weight range, style, source stem, output stem)
 FACES = [
-    ("Fraunces", "400 600", "normal", "@fontsource-variable/fraunces/files/fraunces-{sub}-full-normal.woff2", "fraunces"),
-    ("Fraunces Harita", "400", "italic", "@fontsource-variable/fraunces/files/fraunces-{sub}-wght-italic.woff2", "fraunces-harita"),
-    ("Instrument Sans", "400 700", "normal", "@fontsource-variable/instrument-sans/files/instrument-sans-{sub}-wght-normal.woff2", "instrument-sans"),
-    ("Instrument Sans", "400 700", "italic", "@fontsource-variable/instrument-sans/files/instrument-sans-{sub}-wght-italic.woff2", "instrument-sans-italic"),
-    ("IBM Plex Mono", "400", "normal", "@fontsource/ibm-plex-mono/files/ibm-plex-mono-{sub}-400-normal.woff2", "plex-mono-400"),
-    ("IBM Plex Mono", "500", "normal", "@fontsource/ibm-plex-mono/files/ibm-plex-mono-{sub}-500-normal.woff2", "plex-mono-500"),
+    ("Libre Caslon Condensed", "400 700", "normal", "@fontsource-variable/libre-caslon-condensed/files/libre-caslon-condensed-{sub}-wght-normal.woff2", "caslon-condensed"),
+    ("Besley", "400 700", "normal", "@fontsource-variable/besley/files/besley-{sub}-wght-normal.woff2", "besley"),
+    ("Libre Caslon Text", "400", "normal", "@fontsource/libre-caslon-text/files/libre-caslon-text-{sub}-400-normal.woff2", "caslon-text"),
+    ("Libre Caslon Text", "400", "italic", "@fontsource/libre-caslon-text/files/libre-caslon-text-{sub}-400-italic.woff2", "caslon-text-italic"),
+    ("Libre Caslon Text", "700", "normal", "@fontsource/libre-caslon-text/files/libre-caslon-text-{sub}-700-normal.woff2", "caslon-text-bold"),
 ]
-# Axes narrowed to what the site uses. WONK 0 is the upright n, m and h; the
-# file's own default is the leaning ones, so no CSS rule can bring them back.
-AXES = {"Fraunces": {"WONK": 0, "wght": (400, 600)}, "Fraunces Harita": {"wght": 400}}
-# The one italic on the site: the sea's name on the map, as maps write water.
-ONLY = {"Fraunces Harita": ("U+0020,U+004B,U+0065-0066,U+0069,U+006D,U+0072,U+007A,U+00F6", "U+0130")}
-COPY_ONLY = {"IBM Plex Mono"}  # Reserved Font Name: never modify, ship as distributed
-
-def fontsource_range(pkg, filename, weight):
-    """unicode-range of the @font-face in Fontsource's {weight}.css that points at filename."""
-    css = (NM / pkg / f"{weight}.css").read_text()
-    for block in css.split("@font-face")[1:]:
-        if filename in block:
-            return re.search(r"unicode-range:\s*([^;]+);", block).group(1).strip()
-    raise SystemExit(f"no unicode-range for {filename}")
+AXES = {"Besley": {"wght": (400, 700)}}  # narrowed to what the site uses
+LIRA_SRC = "@fontsource-variable/vollkorn/files/vollkorn-latin-ext-wght-normal.woff2"
+LIRA_AXES = {"wght": (400, 700)}
+LICENSES = {
+    "OFL-LibreCaslonCondensed.txt": "@fontsource-variable/libre-caslon-condensed/LICENSE",
+    "OFL-LibreCaslonText.txt": "@fontsource/libre-caslon-text/LICENSE",
+    "OFL-Besley.txt": "@fontsource-variable/besley/LICENSE",
+    "OFL-Vollkorn.txt": "@fontsource-variable/vollkorn/LICENSE",
+}
 
 def parse_ranges(spec):
     cps = []
@@ -76,44 +70,52 @@ def cut(src, dst, ranges, axes=None):
     font = subset.load_font(str(src), opts)
     if axes:
         font = instancer.instantiateVariableFont(font, axes, inplace=True)
+        buf = io.BytesIO()  # written out and read back, so glyphs that lost their variations are filled in
+        font.save(buf); buf.seek(0)
+        font = subset.load_font(buf, opts)
     s = subset.Subsetter(opts)
     s.populate(unicodes=parse_ranges(ranges))
     s.subset(font)
     subset.save_font(font, str(dst), opts)
     return dst.stat().st_size
 
+def face(family, weight, style, dst, ranges):
+    fmt = "woff2-variations" if " " in weight else "woff2"
+    return (
+        "@font-face {\n"
+        f"  font-family: '{family}';\n"
+        f"  font-style: {style};\n"
+        f"  font-weight: {weight};\n"
+        "  font-display: swap;\n"
+        f"  src: url('../assets/fonts/{dst.name}') format('{fmt}');\n"
+        f"  unicode-range: {ranges};\n"
+        "}"
+    )
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     css = ["/* Generated by scripts/build-fonts.py. Do not edit by hand. */"]
-    total = 0
+    total = files = 0
+    def add(src, dst, ranges, axes=None):
+        nonlocal total, files
+        size = cut(src, dst, ranges, axes)
+        total += size; files += 1
+        print(f"{dst.name:34s} {size/1024:6.1f} KB  (from {src.stat().st_size/1024:.1f} KB)")
     for family, weight, style, pattern, stem in FACES:
         for sub, ranges, suffix in (("latin", LATIN, ""), ("latin-ext", TR_EXT, "-tr")):
-            src = NM / pattern.format(sub=sub)
-            if family in COPY_ONLY:
-                dst = OUT / src.name
-                shutil.copyfile(src, dst)
-                ranges = fontsource_range(pattern.split("/files/")[0], src.name, weight)
-                size = dst.stat().st_size
-            else:
-                dst = OUT / f"{stem}{suffix}.woff2"
-                ranges = ONLY[family][sub == "latin-ext"] if family in ONLY else ranges
-                size = cut(src, dst, ranges, AXES.get(family))
-            total += size
-            print(f"{dst.name:34s} {size/1024:6.1f} KB  (from {src.stat().st_size/1024:.1f} KB)")
-            fmt = "woff2-variations" if " " in weight else "woff2"
-            css.append(
-                "@font-face {\n"
-                f"  font-family: '{family}';\n"
-                f"  font-style: {style};\n"
-                f"  font-weight: {weight};\n"
-                "  font-display: swap;\n"
-                f"  src: url('../assets/fonts/{dst.name}') format('{fmt}');\n"
-                f"  unicode-range: {ranges};\n"
-                "}"
-            )
+            dst = OUT / f"{stem}{suffix}.woff2"
+            add(NM / pattern.format(sub=sub), dst, ranges, AXES.get(family))
+            css.append(face(family, weight, style, dst, ranges))
+    lira = OUT / "lira.woff2"
+    add(NM / LIRA_SRC, lira, LIRA, LIRA_AXES)
+    # The same weight and style as each real face: a wider range would win the match and hide it.
+    for family, weight, style, *_ in FACES:
+        css.append(face(family, weight, style, lira, LIRA))
+    for name, src in LICENSES.items():
+        shutil.copyfile(NM / src, OUT / name)
     CSS.parent.mkdir(parents=True, exist_ok=True)
     CSS.write_text("\n\n".join(css) + "\n")
-    print(f"total {total/1024:.1f} KB across {len(FACES)*2} files -> {CSS.relative_to(ROOT)}")
+    print(f"total {total/1024:.1f} KB across {files} files -> {CSS.relative_to(ROOT)}")
 
 if __name__ == "__main__":
     main()
