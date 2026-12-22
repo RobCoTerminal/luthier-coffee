@@ -154,12 +154,16 @@ for (const [ad, u] of Object.entries(urunler)) {
 }
 console.log(`zemin · ${log.join(' · ')}`);
 
-// The wall behind the bar, for /kahve.
+// The wall behind the bar, for /kahve: joints and thin tints on a clear ground, so the
+// wall's own colour shows through. (Solid tiles streaked where the page fades them in.)
 {
-  const r = rng(11), [en, boy, ek] = [104, 52, 2], [sut, sira] = [8, 14];
-  const rgb = renk('fistik-acik').match(/\w\w/g).map((h) => parseInt(h, 16));
-  const ton = (d) => '#' + rgb.map((v, i) => Math.max(0, Math.min(255, Math.round(v + d + (r() - 0.5) * (i === 2 ? 5 : 2)))).toString(16).padStart(2, '0')).join('').toUpperCase();
-  let d = '';
-  for (let y = 0; y < sira; y++) for (let x = 0; x < sut; x++) d += `<path fill="${ton((r() - 0.5) * 9)}" d="M${x * en + ek / 2} ${y * boy + ek / 2}h${en - ek}v${boy - ek}h${ek - en}z"/>`;
-  writeFileSync(`${root}src/assets/zemin/duvar.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sut * en} ${sira * boy}" width="${sut * en}" height="${sira * boy}"><path fill="${ton(17)}" d="M0 0h${sut * en}v${sira * boy}H0z"/>${d}</svg>`);
+  const r = rng(11), [en, boy, ek] = [104, 52, 2], [sut, sira] = [8, 14], W = sut * en, H = sira * boy;
+  let d = '', derz = '';
+  for (let y = 0; y < sira; y++) for (let x = 0; x < sut; x++) {
+    const t = r() - 0.5; // no two glazes quite alike: up to 2.5% darker or 6% lighter
+    d += `<path fill="${t < 0 ? renk('murekkep') : '#FFFFFF'}" opacity="${(t < 0 ? -t * 0.05 : t * 0.12).toFixed(3)}" d="M${x * en} ${y * boy}h${en}v${boy}h${-en}z"/>`;
+  }
+  for (let x = 0; x <= sut; x++) derz += `M${x * en} 0v${H}`;
+  for (let y = 0; y <= sira; y++) derz += `M0 ${y * boy}h${W}`;
+  writeFileSync(`${root}src/assets/zemin/duvar.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${d}<path d="${derz}" fill="none" stroke="#F2F8DE" stroke-opacity="0.55" stroke-width="${ek}"/></svg>`);
 }

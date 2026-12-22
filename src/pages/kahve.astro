@@ -123,6 +123,7 @@ const menuLd = {
   .k-hero__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-m); justify-items: start; }
   @media (min-width: 74.01rem) { .k-hero__text :global(.open-status) { display: none; } } /* the header already says it */
   .k-hero h1 { font-size: var(--step-7); margin-bottom: 0.08em; }
+  @media (min-width: 56.01rem) { .k-hero { padding-block: var(--space-xl); } .k-hero h1 { font-size: calc(var(--step-7) * 0.88); } } /* three lines: the tiles still come above the fold on a laptop */
 
   /* One sheet on one nail, the way a menu hangs. The groups fill its columns by themselves. */
   .menu__head { gap: 0.6rem; }
