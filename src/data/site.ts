@@ -6,7 +6,9 @@
  *
  * TEYİT (to confirm): anything in `teyit` below is a draft or comes from a
  * public listing and has not been confirmed by the owners. Dev builds outline
- * those spots on the page; `npm run teyit` prints the list.
+ * those spots on the page; `npm run teyit` prints the list. Deleting a line
+ * once it is confirmed is also what publishes the café's hours and the KVKK
+ * transfer sentence: until then the site leaves them out.
  */
 
 export type DayHours = { days: number[]; open: string; close: string };
@@ -51,6 +53,10 @@ export const site = {
   phone: { e164: '+905326201080', display: '0532 620 10 80' },
   whatsapp: '905326201080',
   email: {
+    // Turn on once the mailboxes exist and a test form arrives (docs/03, steps 4–6).
+    // While false, no @luthier.coffee address is printed and the forms open
+    // WhatsApp with the message filled in, so nothing a visitor writes is lost.
+    hazir: false as boolean,
     general: 'merhaba@luthier.coffee',
     atolye: 'atolye@luthier.coffee',
     collab: 'isbirligi@luthier.coffee',
@@ -96,11 +102,11 @@ export const site = {
 
 /** Facts that still need the owners' confirmation, keyed by where they show. */
 export const teyit: Record<string, string> = {
-  'hours.kahve': 'Kahve barının saatleri: Google kaydında yok. Şimdilik atölye saatleri kullanılıyor.',
+  'hours.kahve': 'Kahve barının saatleri: Google kaydında yok. Bu satır silinene kadar site saat yazmaz, “gelmeden önce ara” der. hours.kahve içindekiler atölyenin saatleridir, silmeden önce düzeltin.',
   'hours.atolye': 'Atölye saatleri Gitarabak Google kaydından alındı (18.12.2026).',
   'address.street': 'Aynı mekân, iki Google kaydı (teyit edildi, 18.12.2026): Luthier · Şht. Kadir Turunç Sk. No:37 ve Gitarabak · Prof. Dr. Yusuf Vardar Sk. No:16/A. Fatura ve künyede hangi adres kullanılacak?',
   whatsapp: '0532 620 10 80 WhatsApp’ta mı? (Gitarabak Google kaydındaki numara.)',
-  email: 'E-posta adresleri henüz yok; alan adı ve posta kurulunca etkinleşecek.',
+  email: 'E-posta adresleri henüz yok. Kurulup denenince site.ts içinde email.hazir: true yapın; o zamana kadar formlar WhatsApp’ı açar ve adresler görünmez.',
   'atolye.hizmetler': 'Hizmet listesi fotoğraflardaki işlerden derlendi (perde, eşik, elektronik, Floyd Rose, parça gitar, deri kayış). Usta onaylamalı.',
   'atolye.fiyatlar': 'Fiyatlar boş bırakıldı; isteğe bağlı “başlangıç” fiyatları eklenebilir.',
   'kahve.menu': 'Menü kalemleri tezgâhtaki kara tahtadan okundu; fiyatlar okunamadı.',
@@ -109,8 +115,14 @@ export const teyit: Record<string, string> = {
   'legal.unvan': 'Veri sorumlusunun unvanı, vergi dairesi ve numarası (KVKK metni ve ileride e-ticaret künyesi için).',
   'foto.izin': 'Fotoğraflardaki kişilerden kullanım izni alınmalı.',
   'dukkan.durum': 'Çekirdek, kayış ya da tişört şu an tezgâhta satılıyor mu? Satılıyorsa ilgili dosyada durum: stokta yapın; sayfa satış metnine ve “Mesajla sipariş” düğmesine kendiliğinden geçer.',
-  'kvkk.aktarim': 'Yurt dışı aktarım cümlesi: Cloudflare ve Google ile KVKK standart sözleşmesi imzalanıp 5 iş günü içinde Kuruma bildirildi mi? Bir KVKK avukatına sorulmalı (docs/06).',
+  'kvkk.aktarim': 'Yurt dışı aktarım cümlesi: Cloudflare ve Google ile KVKK standart sözleşmesi imzalanıp 5 iş günü içinde Kuruma bildirildi mi? Bu satır silinene kadar metin aktarımı anlatır ama güvenceyi yazmaz. Bir KVKK avukatına sorulmalı (docs/06).',
 };
+
+/** The ones to settle before the site goes public; the rest can follow. `npm run yayin` checks them. */
+export const yayindanOnce = ['whatsapp', 'legal.unvan', 'kvkk.aktarim', 'foto.izin', 'hikaye', 'atolye.hizmetler'];
+
+/** The café's hours are shown only once the owners confirm them. */
+export const barSaatleriBelli = !('hours.kahve' in teyit);
 
 export const isDev = import.meta.env.DEV;
 /** Spread onto an element to outline it in dev builds only. */

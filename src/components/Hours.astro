@@ -1,18 +1,24 @@
 ---
-import { site, hoursRows, t, type DayHours } from '~/data/site';
+import { site, hoursRows, t, barSaatleriBelli, type DayHours } from '~/data/site';
 interface Props { lane: 'atolye' | 'kahve'; title?: string }
 const { lane, title } = Astro.props;
+const belli = lane === 'atolye' || barSaatleriBelli;
 const rows = hoursRows(site.hours[lane] as readonly DayHours[]);
 ---
 <div class="hours" {...(lane === 'kahve' ? t('hours.kahve') : t('hours.atolye'))}>
   {title && <p class="eyebrow">{title}</p>}
-  <dl>
-    {rows.map((r) => (<div><dt>{r.label}</dt><dd class="num">{r.value}</dd></div>))}
-  </dl>
+  {belli ? (
+    <dl>
+      {rows.map((r) => (<div><dt>{r.label}</dt><dd class="num">{r.value}</dd></div>))}
+    </dl>
+  ) : (
+    <p class="hours__yok">Saatleri yakında buraya yazacağız. Gelmeden önce <a href={`tel:${site.phone.e164}`}>aramakta</a> fayda var.</p>
+  )}
 </div>
 <style>
   .hours dl { display: grid; gap: 0.35em; margin-top: 0.6em; }
   .hours dl > div { display: flex; justify-content: space-between; gap: 1em; border-bottom: 1px dotted var(--rule); padding-bottom: 0.35em; }
+  .hours__yok { margin-top: 0.6em; max-width: 30ch; color: var(--fg-2); }
   .hours dt { color: var(--fg-2); white-space: nowrap; }
   .hours dd { font-family: var(--font-mono); font-size: 0.92em; white-space: nowrap; }
 </style>

@@ -5,7 +5,7 @@ import Photo from '~/components/Photo.astro';
 import Etiket from '~/components/Etiket.astro';
 import Hours from '~/components/Hours.astro';
 import OpenStatus from '~/components/OpenStatus.astro';
-import { site, t } from '~/data/site';
+import { site, t, barSaatleriBelli } from '~/data/site';
 import { fiyat } from '~/lib/tr';
 import kahveTezgah from '~/assets/photos/kahve-tezgah.jpg';
 import kahveBar from '~/assets/photos/kahve-bar.jpg';
@@ -38,7 +38,7 @@ const menuLd = {
         <p class="eyebrow">Kahve · <span lang="en">{site.lanes.kahve.name}</span></p>
         <h1>Kahve, <br />gitarların <br />yanında.</h1>
         <p class="lead">Espresso, filtre ve Türk kahvesi. Bir tezgâhta kahve demlenirken öbüründe bir gitarın ayarı yapılıyor.</p>
-        <OpenStatus lane="kahve" />
+        {barSaatleriBelli && <OpenStatus lane="kahve" />}
       </div>
       <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu ön yüzlü kahve tezgâhı; meşe tezgâh, espresso makinesi, rafta kahve paketleri ve terrazzo zemin." sizes="(min-width: 56rem) 40vw, 100vw" ratio="3 / 4" position="45% 55%" eager radius="arch" />
     </div>

@@ -4,13 +4,15 @@
  * script swaps in the live status computed in Europe/Istanbul time, with
  * correct Turkish suffixes (see src/lib/tr.ts).
  */
-import { site, hoursRows, type DayHours } from '~/data/site';
+import { site, hoursRows, barSaatleriBelli, type DayHours } from '~/data/site';
 interface Props { lane?: 'atolye' | 'kahve'; class?: string }
-const { lane = 'kahve', class: cls } = Astro.props;
+// Until the café's hours are confirmed the status is the workshop's, and says so.
+const { lane = barSaatleriBelli ? 'kahve' : 'atolye', class: cls } = Astro.props;
+const ad = lane === 'atolye' ? site.lanes.atolye.label : '';
 const rows = site.hours[lane] as readonly DayHours[];
-const summary = hoursRows(rows).map((r) => `${r.label} ${r.value}`).join(' · ');
+const summary = [ad, ...hoursRows(rows).map((r) => `${r.label} ${r.value}`)].filter(Boolean).join(' · ');
 ---
-<p class:list={['open-status', cls]} data-open-status data-hours={JSON.stringify(rows)} data-tz={site.timeZone}>
+<p class:list={['open-status', cls]} data-open-status data-hours={JSON.stringify(rows)} data-ad={ad} data-tz={site.timeZone}>
   <i class="tas open-status__tas" aria-hidden="true"></i>
   <span class="open-status__text">{summary}</span>
 </p>
@@ -29,25 +31,26 @@ const summary = hoursRows(rows).map((r) => `${r.label} ${r.value}`).join(' · ')
     return { day: wd, min: h * 60 + m };
   }
 
-  function status(rows: Row[], tz: string) {
+  function status(rows: Row[], tz: string, ad: string) {
+    const suan = ad || 'Şu an'; // "Şu an açık" or, with a name, "Atölye açık"
     const { day, min } = nowIn(tz);
     const today = rows.find((r) => r.days.includes(day));
     if (today && min >= mins(today.open) && min < mins(today.close)) {
-      return { open: true, text: `Şu an açık · ${timeWith(today.close, 'dat')} kadar` };
+      return { open: true, text: `${suan} açık · ${timeWith(today.close, 'dat')} kadar` };
     }
-    if (today && min < mins(today.open)) return { open: false, text: `Bugün ${timeWith(today.open, 'loc')} açılıyor` };
+    if (today && min < mins(today.open)) return { open: false, text: `${ad ? `${ad} bugün` : 'Bugün'} ${timeWith(today.open, 'loc')} açılıyor` };
     for (let k = 1; k <= 7; k++) {
       const d = (day + k) % 7;
       const r = rows.find((x) => x.days.includes(d));
-      if (r) return { open: false, text: `Şu an kapalı · ${k === 1 ? 'Yarın' : days[d]} ${timeWith(r.open, 'loc')} açılıyor` };
+      if (r) return { open: false, text: `${suan} kapalı · ${k === 1 ? 'Yarın' : days[d]} ${timeWith(r.open, 'loc')} açılıyor` };
     }
-    return { open: false, text: 'Şu an kapalı' };
+    return { open: false, text: `${suan} kapalı` };
   }
 
   function paint() {
     document.querySelectorAll<HTMLElement>('[data-open-status]').forEach((el) => {
       try {
-        const s = status(JSON.parse(el.dataset.hours || '[]'), el.dataset.tz || 'Europe/Istanbul');
+        const s = status(JSON.parse(el.dataset.hours || '[]'), el.dataset.tz || 'Europe/Istanbul', el.dataset.ad || '');
         el.classList.toggle('is-open', s.open);
         el.classList.add('is-live');
         el.querySelector('.open-status__text')!.textContent = s.text;

@@ -1,5 +1,5 @@
 ---
-import { site } from '~/data/site';
+import { site, barSaatleriBelli } from '~/data/site';
 import { pagePath } from '~/lib/path';
 interface Props { title: string; description: string; image?: string; imageAlt?: string; noindex?: boolean; jsonld?: Record<string, unknown>[] }
 const { title, description, image = '/og/og-luthier.jpg', imageAlt = 'Luthier: Bostanlı’da kahve barı ve gitar atölyesi', noindex = false, jsonld = [] } = Astro.props;
@@ -37,7 +37,7 @@ const place = {
   address,
   geo,
   hasMap: site.maps.google,
-  openingHoursSpecification: hoursSpec(site.hours.kahve),
+  ...(barSaatleriBelli ? { openingHoursSpecification: hoursSpec(site.hours.kahve) } : {}),
   servesCuisine: 'Kahve',
   menu: `${site.url}/kahve#menu`,
   hasMenu: `${site.url}/kahve#menu`,

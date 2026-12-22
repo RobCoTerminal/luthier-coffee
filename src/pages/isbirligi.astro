@@ -39,7 +39,9 @@ const teklifler = [
         <div><dt>Yer</dt><dd>{site.address.neighbourhood}, {site.address.district} · {site.address.city}</dd></div>
         <div><dt>Atölye</dt><dd>Gitar bakımı, ayarı ve onarımı · @{site.lanes.atolye.instagram}</dd></div>
         <div><dt>Bar</dt><dd>Espresso, filtre, Türk kahvesi · @{site.lanes.kahve.instagram}</dd></div>
-        <div {...t('email')}><dt>E-posta</dt><dd><a href={`mailto:${site.email.collab}`}>{site.email.collab}</a></dd></div>
+        {site.email.hazir
+          ? <div {...t('email')}><dt>E-posta</dt><dd><a href={`mailto:${site.email.collab}`}>{site.email.collab}</a></dd></div>
+          : <div><dt>Telefon</dt><dd><a href={`tel:${site.phone.e164}`}>{site.phone.display}</a></dd></div>}
       </dl>
     </div>
     <Strings labels />

@@ -1,24 +1,35 @@
 ---
 /**
- * One form, three purposes. Posts to /api/form (worker/index.ts), which
- * checks the honeypot and timing, validates, and emails the right inbox.
+ * One form, three purposes, two ways out.
+ *
+ * With mail set up (site.email.hazir) it posts to /api/form (worker/index.ts),
+ * which checks the honeypot and timing, validates, and emails the right inbox.
  * Works without JavaScript: the browser checks the required fields, then a
  * plain POST redirects to /tesekkurler (or /hata). With JS it submits inline
  * and shows the reply in place.
+ *
+ * Before that it writes the visitor's WhatsApp message for them and opens it
+ * there; nothing is sent to this site. That needs JavaScript, so without it
+ * the direct links stand in for the form.
  */
 import { site } from '~/data/site';
 interface Props { konu?: 'atolye' | 'isbirligi' | 'genel'; id?: string }
 const { konu = 'genel', id = 'form' } = Astro.props;
 // Customers are addressed with "sen"; brands (iş birliği) with "siz". See docs/02-brand-system.md.
 const siz = konu === 'isbirligi';
+const posta = site.email.hazir;
+const wa = `https://wa.me/${site.whatsapp}`;
 const L = siz
   ? { ad: 'Adınız', iletisim: 'Telefon ya da e-posta', mesaj: 'Aklınızdaki iş birliği', wa: 'WhatsApp’tan yazın', ok: 'Mesajınız bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. E-postayla ya da telefonla ulaşabilirsiniz.',
+      ac: 'WhatsApp’ta aç', acildi: `Mesajınız WhatsApp’ta hazır; göndermek için oradaki düğmeye basın. Açılmadıysa bizi arayın: ${site.phone.display}.`, ara: 'Ya da arayın:',
       bos: { ad: 'Adınızı yazın.', iletisim: 'Size ulaşabileceğimiz bir telefon ya da e-posta yazın.', marka: 'Marka ya da kurum adını yazın.', mesaj: 'Birkaç cümle yazın.', kvkk: 'Göndermeden önce burayı işaretleyin.' } }
   : { ad: 'Adın', iletisim: 'Telefon ya da e-posta', mesaj: konu === 'atolye' ? 'Ne oluyor? Sorunu birkaç cümleyle anlat.' : 'Mesajın', wa: 'WhatsApp’tan yaz', ok: 'Mesajın bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. WhatsApp’tan ya da telefonla ulaşabilirsin.',
+      ac: 'WhatsApp’ta aç', acildi: `Mesajın WhatsApp’ta hazır; göndermek için oradaki düğmeye bas. Açılmadıysa bizi ara: ${site.phone.display}.`, ara: 'Ya da ara:',
       bos: { ad: 'Adını yaz.', iletisim: 'Sana ulaşabileceğimiz bir telefon ya da e-posta yaz.', marka: '', mesaj: 'Birkaç cümle yaz.', kvkk: 'Göndermeden önce burayı işaretle.' } };
 const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik'], ['Klasik gitar', 'Klasik'], ['Bas gitar', 'Bas'], ['Başka bir şey', 'Başka']];
 ---
-<form class="form" id={id} method="post" action="/api/form" data-form data-ok={L.ok} data-err={L.err}>
+{!posta && <noscript><p class="btns"><a class="btn" href={wa} rel="noopener">{L.wa}</a><a class="btn btn--ikinci" href={`tel:${site.phone.e164}`}>{site.phone.display}</a></p></noscript>}
+<form class:list={['form', { 'form--wa': !posta }]} id={id} method="post" action="/api/form" data-form data-wa={posta ? undefined : wa} data-ok={posta ? L.ok : L.acildi} data-err={L.err}>
   <input type="hidden" name="konu" value={konu} />
   <input type="hidden" name="t" value="" data-started />
   <div class="form__hp" aria-hidden="true">
@@ -59,30 +70,38 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
 
   <label class="field">
     <span>{L.mesaj}</span>
-    <textarea class="yuva" name="mesaj" required rows="5" maxlength="4000" data-bos={L.bos.mesaj}></textarea>
+    <textarea class="yuva" name="mesaj" required rows="5" maxlength={posta ? 4000 : 1500} data-bos={L.bos.mesaj}></textarea>
   </label>
 
-  <div class="form__row">
+  <div class:list={{ form__row: posta }}>
     <label class="field">
       <span>{L.ad}</span>
       <input class="yuva" name="ad" required autocomplete="name" maxlength="80" data-bos={L.bos.ad} />
     </label>
-    <label class="field">
-      <span>{L.iletisim}</span>
-      <input class="yuva" name="iletisim" required autocomplete="email" maxlength="120" inputmode="email" data-bos={L.bos.iletisim} />
-    </label>
+    {posta && (
+      <label class="field">
+        <span>{L.iletisim}</span>
+        <input class="yuva" name="iletisim" required autocomplete="email" maxlength="120" inputmode="email" data-bos={L.bos.iletisim} />
+      </label>
+    )}
   </div>
 
-  <div class="field">
-    <label class="check">
-      <input class="yuva" type="checkbox" name="kvkk" value="evet" required data-bos={L.bos.kvkk} />
-      <span>Mesajıma dönüş yapılabilmesi için bilgilerimin işlenmesine ilişkin <a href="/kvkk" target="_blank">aydınlatma metnini</a> okudum.</span>
-    </label>
-  </div>
+  {posta ? (
+    <div class="field">
+      <label class="check">
+        <input class="yuva" type="checkbox" name="kvkk" value="evet" required data-bos={L.bos.kvkk} />
+        <span>Mesajıma dönüş yapılabilmesi için bilgilerimin işlenmesine ilişkin <a href="/kvkk" target="_blank">aydınlatma metnini</a> okudum.</span>
+      </label>
+    </div>
+  ) : (
+    <p class="form__bilgi muted">{siz ? 'Yazdıklarınız WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsünüz. Kişisel verilerinizi nasıl işlediğimiz' : 'Yazdıkların WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsün. Kişisel verilerini nasıl işlediğimiz'} <a href="/kvkk" target="_blank">aydınlatma metninde</a>.</p>
+  )}
 
   <div class="form__foot">
-    <button type="submit" class="btn">Gönder</button>
-    <p class="form__alt muted">Ya da <a href={`https://wa.me/${site.whatsapp}`} rel="noopener">{L.wa}</a>.</p>
+    <button type="submit" class="btn">{posta ? 'Gönder' : L.ac}</button>
+    {posta
+      ? <p class="form__alt muted">Ya da <a href={wa} rel="noopener">{L.wa}</a>.</p>
+      : <p class="form__alt muted">{L.ara} <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a></p>}
   </div>
   <p class="form__msg" role="status"></p>
 </form>
@@ -125,11 +144,27 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
       form.addEventListener('reset', () => sec(''));
     }
 
+    // — before the mailboxes exist: the same answers, written as a WhatsApp message —
+    const mesaj = () => {
+      const veri = new FormData(form), v = (ad: string) => String(veri.get(ad) ?? '').trim();
+      const ek = [['İş', v('is')], ['Enstrüman', v('enstruman')], ['Marka/model', v('model')]].filter(([, x]) => x).map(([k, x]) => `${k}: ${x}`);
+      return [`Merhaba, ben ${v('ad')}${v('marka') ? ` (${v('marka')})` : ''}.`, v('mesaj'), ek.join('\n')].filter(Boolean).join('\n\n');
+    };
+    const waAc = () => {
+      // On a phone the link hands over to the app and this page stays put; on a computer it gets its own tab.
+      const a = Object.assign(document.createElement('a'), { href: `${form.dataset.wa}?text=${encodeURIComponent(mesaj())}`, rel: 'noopener' });
+      if (!matchMedia('(pointer: coarse)').matches) a.target = '_blank';
+      a.click();
+      msg.dataset.state = 'ok';
+      msg.textContent = form.dataset.ok || '';
+    };
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (form.dataset.busy) return;
       const eksik = alanlar.filter((el) => !denetle(el));
       if (eksik.length) { eksik[0].focus(); return; }
+      if (form.dataset.wa) { waAc(); return; }
       // aria-disabled, not disabled: the button keeps focus while sending. It also stays pressed.
       form.dataset.busy = '1'; msg.textContent = '';
       btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Gönderiliyor…';
@@ -204,6 +239,9 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
   .form__is[hidden] { display: none; }
   .form__is-sil { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 6px; background: none; color: var(--fg-2); }
   @media (hover: hover) { .form__is-sil:hover { background: var(--bg); color: var(--fg); } }
+
+  .form__bilgi { font-size: 0.9375rem; line-height: 1.5; max-width: 60ch; }
+  @media (scripting: none) { .form--wa { display: none; } }
 
   .form__foot { display: flex; flex-wrap: wrap; gap: var(--space-m); align-items: center; }
   .form__foot .btn { min-width: 9.5rem; }

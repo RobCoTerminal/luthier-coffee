@@ -16,10 +16,10 @@ const kunye = [
   { k: 'KEP', v: L.kep },
   { k: 'Adres', v: fullAddress() },
   { k: 'Telefon', v: site.phone.display },
-  { k: 'E-posta', v: site.email.general },
+  { k: 'E-posta', v: site.email.hazir ? site.email.general : '' },
 ].filter((r) => r.v || (isDev && r.k !== 'KEP'));
 ---
-<Base saatler={false} title="İletişim" description="Luthier ve Gitarabak atölyesi: Bostanlı, Karşıyaka. Adres, çalışma saatleri, telefon, WhatsApp ve e-posta.">
+<Base saatler={false} title="İletişim" description={`Luthier ve Gitarabak atölyesi: Bostanlı, Karşıyaka. Adres, çalışma saatleri, telefon${site.email.hazir ? ', WhatsApp ve e-posta' : ' ve WhatsApp'}.`}>
   <section class="wrap i-head">
     <p class="eyebrow">İletişim</p>
     <h1>Gel, yaz <br />ya da ara.</h1>
@@ -29,11 +29,11 @@ const kunye = [
     <dl class="kanallar">
       <div><dt>Telefon</dt><dd><a href={`tel:${site.phone.e164}`} class="btn numara">{site.phone.display}</a></dd></div>
       <div {...t('whatsapp')}><dt>WhatsApp</dt><dd><a href={`https://wa.me/${site.whatsapp}`} rel="noopener" class="btn btn--ikinci">Mesaj gönder</a></dd></div>
-      <div {...t('email')}><dt>E-posta</dt><dd>
+      {site.email.hazir && <div {...t('email')}><dt>E-posta</dt><dd>
         <a href={`mailto:${site.email.general}`}>{site.email.general}</a><br />
         <a href={`mailto:${site.email.atolye}`}>{site.email.atolye}</a> <span class="muted">· atölye</span><br />
         <a href={`mailto:${site.email.collab}`}>{site.email.collab}</a> <span class="muted">· iş birliği</span>
-      </dd></div>
+      </dd></div>}
       <div><dt>Instagram</dt><dd>
         <a href={site.social.instagramKahve} rel="noopener">@{site.lanes.kahve.instagram}</a> <span class="muted">· kahve</span><br />
         <a href={site.social.instagramAtolye} rel="noopener">@{site.lanes.atolye.instagram}</a> <span class="muted">· atölye</span>

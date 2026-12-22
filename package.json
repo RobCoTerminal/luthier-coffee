@@ -12,11 +12,12 @@
     "check": "astro check",
     "astro": "astro",
     "teyit": "node scripts/teyit.mjs",
+    "yayin": "node scripts/teyit.mjs --yayin",
     "fonts": "python3 scripts/build-fonts.py",
     "map": "python3 scripts/build-map.py",
     "og": "node scripts/build-og.mjs",
     "zemin": "node scripts/build-zemin.mjs",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run yayin && npm run build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
