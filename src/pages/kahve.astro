@@ -51,8 +51,8 @@ const menuLd = {
       {!fiyatVar && <p class="muted" {...t('kahve.menu')}>Güncel fiyatlar tezgâhtaki tahtada.</p>}
     </div>
     <div class="menu__grid">
-      {menu.map((g) => (
-        <Etiket>
+      {menu.map((g, i) => (
+        <Etiket renk={['kiremit', 'zeytin', 'somon'][i % 3]}>
           <h3>{g.data.baslik}</h3>
           <ul class="kalemler">
             {g.data.kalemler.map((k) => (
@@ -104,7 +104,7 @@ const menuLd = {
         <h2>Vapura yürüme mesafesinde.</h2>
         <p>{site.address.street}, {site.address.neighbourhood}. {site.landmark.name}’ne yürüyerek yaklaşık {site.landmark.walkMinutes} dakika.</p>
         <Hours lane="kahve" title="Bar saatleri" />
-        <p><a class="btn btn--adacayi" href="/iletisim">Yol tarifi ve iletişim</a></p>
+        <p><a class="btn" href="/iletisim">Yol tarifi ve iletişim</a></p>
       </div>
     </div>
   </section>
@@ -121,11 +121,12 @@ const menuLd = {
   }
   .k-hero__grid { position: relative; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--space-2xl); align-items: center; }
   @media (max-width: 56rem) { .k-hero__grid { grid-template-columns: 1fr; } }
-  .k-hero__text { display: grid; gap: var(--space-m); }
+  .k-hero :global(.photo) { view-transition-name: foto-kahve; }
+  .k-hero__text { display: grid; gap: var(--space-m); justify-items: start; }
+  @media (min-width: 74.01rem) { .k-hero__text :global(.open-status) { display: none; } } /* the header already says it */
   .k-hero h1 { font-size: var(--step-7); line-height: 0.95; }
 
-  .menu__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-m); align-items: start; }
-  .menu :global(.etiket) { --tag-bg: var(--mermer-2); }
+  .menu__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-xl) var(--space-m); padding-top: 1rem; align-items: start; }
   .menu__grid h3 { font-size: var(--step-2); }
   .kalemler { list-style: none; padding: 0; display: grid; gap: 0.55em; margin-top: 0.3em; }
   .kalemler li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 0.5em; }
@@ -135,7 +136,7 @@ const menuLd = {
   .kalem__not { grid-column: 1 / -1; font-size: var(--step-n1); color: var(--fg-2); margin-top: -0.35em; }
 
   .cekirdek__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-m); }
-  .cekirdek__spec { display: grid; grid-template-columns: auto 1fr; gap: 0.2em 1em; font-size: 0.8rem; }
+  .cekirdek__spec { display: grid; grid-template-columns: auto 1fr; gap: 0.2em 1em; font-size: var(--step-n1); }
   .cekirdek__spec dt { color: var(--fg-2); }
 
   .bar__grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-2xl); align-items: center; }

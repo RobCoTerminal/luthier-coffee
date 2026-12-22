@@ -19,7 +19,7 @@ const kunye = [
   { k: 'E-posta', v: site.email.general },
 ].filter((r) => r.v || (isDev && r.k !== 'KEP'));
 ---
-<Base title="İletişim" description="Luthier ve Gitarabak atölyesi: Bostanlı, Karşıyaka. Adres, çalışma saatleri, telefon, WhatsApp ve e-posta.">
+<Base saatler={false} title="İletişim" description="Luthier ve Gitarabak atölyesi: Bostanlı, Karşıyaka. Adres, çalışma saatleri, telefon, WhatsApp ve e-posta.">
   <section class="wrap i-head">
     <p class="eyebrow">İletişim</p>
     <h1>Gel, yaz <br />ya da ara.</h1>
@@ -27,8 +27,8 @@ const kunye = [
 
   <section class="wrap i-grid">
     <dl class="kanallar">
-      <div><dt>Telefon</dt><dd><a href={`tel:${site.phone.e164}`} class="big">{site.phone.display}</a></dd></div>
-      <div {...t('whatsapp')}><dt>WhatsApp</dt><dd><a href={`https://wa.me/${site.whatsapp}`} rel="noopener" class="big">Mesaj gönder</a></dd></div>
+      <div><dt>Telefon</dt><dd><a href={`tel:${site.phone.e164}`} class="btn numara">{site.phone.display}</a></dd></div>
+      <div {...t('whatsapp')}><dt>WhatsApp</dt><dd><a href={`https://wa.me/${site.whatsapp}`} rel="noopener" class="btn btn--ikinci">Mesaj gönder</a></dd></div>
       <div {...t('email')}><dt>E-posta</dt><dd>
         <a href={`mailto:${site.email.general}`}>{site.email.general}</a><br />
         <a href={`mailto:${site.email.atolye}`}>{site.email.atolye}</a> <span class="muted">· atölye</span><br />
@@ -77,12 +77,17 @@ const kunye = [
   .kanallar dd { overflow-wrap: anywhere; }
   .kanallar > div { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); gap: var(--space-m); padding-block: var(--space-s); border-top: 1px solid var(--rule); }
   .kanallar dt { font-family: var(--font-mono); font-size: var(--step-n1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); padding-top: 0.3em; }
-  .big { font-family: var(--font-display); font-size: var(--step-2); font-variation-settings: 'SOFT' 100; text-decoration: none; }
+  .kanallar > div:has(.btn) { align-items: center; }
+  @media (max-width: 28rem) { .kanallar > div { grid-template-columns: 1fr; gap: var(--space-2xs); } }
+  .kanallar > div:has(.btn) dt { padding: 0; }
+  .numara { font-family: var(--font-display); font-size: var(--step-1); font-weight: 500; font-variation-settings: 'SOFT' 100; font-variant-numeric: lining-nums tabular-nums; user-select: text; -webkit-user-select: text; }
+  .kanallar .btn { margin-top: 2px; }
   .i-hours { display: grid; gap: var(--space-l); align-content: start; }
   .kunye { padding-block: var(--space-xl) var(--space-2xl); }
   .kunye dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2xs) var(--space-l); margin-top: var(--space-s); font-size: var(--step-n1); color: var(--fg-2); }
   .kunye dd { overflow-wrap: anywhere; }
   .kunye dl > div { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: var(--space-xs); padding-block: var(--space-3xs); border-top: 1px solid var(--rule); }
+  @media (max-width: 24rem) { .kunye dl > div { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); } }
   .kunye dt { font-family: var(--font-mono); letter-spacing: 0.04em; }
   .form-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--space-2xl); align-items: start; }
   @media (max-width: 56rem) { .form-grid { grid-template-columns: 1fr; } }

@@ -1,35 +1,48 @@
 /*
   Luthier · design tokens
-  Every colour is named after something in the room in Bostanlı:
-  the marble tabletops, the charcoal pegboard, the sage fluted bar, the oak
-  butcher block, the mustard stool, the terrazzo chips and the mint chairs.
+  Every colour is named after something in the room in Bostanlı. The stones
+  come first: they are measured on the terrazzo floor, the one surface both
+  counters stand on, and the rest of the palette is tuned to sit with them.
   Contrast pairs are listed in docs/02-brand-system.md.
+
+  scripts/build-zemin.mjs reads the hex values below to draw the floor.
 */
 :root {
   /* — surfaces — */
-  --mermer: #F4F0E8;        /* marble tabletop · page paper */
-  --mermer-2: #EAE3D6;      /* deeper paper, cards */
-  --mermer-3: #DED5C4;      /* rules, hairlines on paper */
-  --pano: #2F3337;          /* pegboard charcoal · workshop surfaces */
-  --pano-2: #3B4045;        /* raised charcoal */
-  --pano-3: #4A5056;        /* hairlines on charcoal */
+  --mermer: #F5F2EB;        /* marble tabletop · page paper */
+  --mermer-2: #EBE6DB;      /* the floor between the stones · cards, footer */
+  --mermer-3: #D9D2C4;      /* rules, hairlines on paper */
+  --derz: #D3CBBB;          /* the joints between the tiles */
+  --pano: #2C3238;          /* workshop wall, the black stone · workshop surfaces */
+  --pano-2: #394047;        /* raised charcoal */
+  --pano-3: #4D555D;        /* hairlines on charcoal */
 
   /* — ink — */
-  --murekkep: #1D1E1B;      /* primary text */
-  --murekkep-2: #55544C;    /* secondary text on paper (6.7:1) */
-  --tas: #B9B2A3;           /* secondary text on charcoal (6.0:1) */
+  --murekkep: #1C1E1F;      /* primary text */
+  --murekkep-2: #53534D;    /* secondary text on paper */
+  --tas: #BDB6A8;           /* secondary text on charcoal */
 
-  /* — room colours — */
+  /* — the stones in the floor — */
+  --lacivert: #223A66;      /* navy: the rarest and the largest · main action, focus */
+  --komur: #2E3840;         /* near-black */
+  --kiremit: #A25E38;       /* brick */
+  --somon: #DDA47A;         /* salmon */
+  --zeytin: #B9B276;        /* olive */
+  --arduvaz: #71818D;       /* slate: the most common */
+  --gok: #A3BBC3;           /* duck-egg blue */
+  --kum: #C9BEAD;           /* stone grey */
+  --saman: #EEDFAE;         /* butter */
+  --kiremit-koyu: #86472A;  /* brick, text-safe */
+  --zeytin-koyu: #66622B;   /* olive, text-safe */
+  --arduvaz-koyu: #4C5B67;  /* slate, text-safe */
+
+  /* — the rest of the room — */
   --adacayi: #8FA79D;       /* sage fluted bar front */
-  --adacayi-koyu: #3F5B52;  /* sage, text-safe on paper (6.5:1) */
-  --adacayi-acik: #DCE5DF;  /* pale sage wash */
+  --adacayi-koyu: #37544B;  /* sage, text-safe on paper */
+  --adacayi-acik: #DBE4DF;  /* pale sage wash */
   --mese: #C38A47;          /* oak butcher block */
-  --mese-koyu: #7E5226;     /* oak, text-safe on paper (5.9:1) */
-  --hardal: #D8A83C;        /* mustard stool, the yellow box */
-  --kiremit: #B9522B;       /* terracotta terrazzo chip (large text only on paper) */
-  --kiremit-koyu: #9C4220;  /* terracotta, text-safe (5.7:1) */
-  --lacivert: #25395B;      /* navy terrazzo chip */
-  --nane: #C3E2D5;          /* mint chairs */
+  --mese-koyu: #7A4F26;     /* oak, text-safe on paper */
+  --hardal: #D9A93B;        /* mustard stool, the yellow box */
 
   /* — semantic — */
   --bg: var(--mermer);
@@ -38,6 +51,21 @@
   --rule: var(--mermer-3);
   --accent: var(--kiremit-koyu);
   --focus: var(--lacivert);
+  --action: var(--lacivert);      /* the main key in this room */
+  --action-fg: var(--mermer);
+  --yuzey: #FBF9F4;               /* a raised surface in this room: secondary keys */
+  --duvar: #A79F8F;               /* and its side wall */
+  --kenar: #837E72;               /* edge of a field or an empty pocket (3:1) */
+
+  /* — stone shapes: eight of the large stones in the floor, one per colour — */
+  --sekil-kiremit: polygon(91% 8%, 100% 73%, 72% 92%, 34% 95%, 0% 63%, 60% 5%);
+  --sekil-zeytin: polygon(14% 0%, 58% 3%, 90% 24%, 92% 90%, 76% 100%, 36% 88%, 8% 42%);
+  --sekil-lacivert: polygon(42% 0%, 70% 6%, 94% 34%, 92% 70%, 64% 100%, 47% 94%, 6% 44%);
+  --sekil-somon: polygon(100% 21%, 86% 62%, 47% 91%, 0% 83%, 2% 43%, 21% 10%, 88% 9%);
+  --sekil-gok: polygon(42% 3%, 68% 6%, 100% 61%, 100% 77%, 74% 97%, 45% 97%, 0% 55%, 3% 32%);
+  --sekil-arduvaz: polygon(36% 0%, 59% 8%, 88% 74%, 86% 87%, 49% 100%, 33% 97%, 12% 42%, 22% 11%);
+  --sekil-komur: polygon(12% 7%, 75% 0%, 92% 28%, 97% 61%, 62% 100%, 3% 41%);
+  --sekil-kum: polygon(9% 19%, 80% 10%, 100% 48%, 87% 70%, 56% 90%, 0% 39%);
 
   /* — type — */
   --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -49,8 +77,8 @@
     1.333 (a perfect fourth) on a wide screen: the two intervals of standard
     guitar tuning, fourths everywhere except the major third between G and B.
   */
-  --step-n2: clamp(0.6400rem, 0.6365rem + 0.0154vw, 0.6504rem);
-  --step-n1: clamp(0.8000rem, 0.7776rem + 0.0995vw, 0.8672rem);
+  --step-n2: 0.75rem; /* off the scale on purpose: nothing is set under 12 px */
+  --step-n1: clamp(0.8125rem, 0.7930rem + 0.0868vw, 0.8711rem);
   --step-0: clamp(1.0000rem, 0.9479rem + 0.2315vw, 1.1562rem);
   --step-1: clamp(1.2500rem, 1.1528rem + 0.4321vw, 1.5417rem);
   --step-2: clamp(1.5625rem, 1.3981rem + 0.7305vw, 2.0556rem);
@@ -77,10 +105,14 @@
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
   --radius: 4px;
   --radius-l: 14px;
+  --radius-tus: 9px;
 
-  /* — motion — */
+  /* — motion: a press lands at once, the release springs back — */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur: 220ms;
+  --bas: 60ms;
+  --birak: 420ms;
+  --yay: linear(0, 0.26 8%, 0.66 17%, 0.95 26%, 1.06 34%, 1.07 41%, 1.03 54%, 0.995 70%, 0.998 84%, 1);
 }
 
 /* Lane themes: the same components, two corners of the room. */
@@ -91,6 +123,11 @@
   --rule: var(--pano-3);
   --accent: var(--hardal);
   --focus: var(--hardal);
+  --action: var(--hardal);
+  --action-fg: var(--murekkep);
+  --yuzey: var(--pano-2);
+  --duvar: #15191C;
+  --kenar: #8B9299;
   background: var(--bg);
   color: var(--fg);
 }
@@ -98,8 +135,12 @@
   --bg: var(--adacayi-acik);
   --fg: var(--murekkep);
   --fg-2: var(--murekkep-2);
-  --rule: #C3D0C8;
+  --rule: #C1CEC7;
   --accent: var(--adacayi-koyu);
+  --action: var(--adacayi-koyu);
+  --yuzey: #F3F6F3;
+  --duvar: #8FA097;
+  --kenar: #75807A;
   background: var(--bg);
   color: var(--fg);
 }

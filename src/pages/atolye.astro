@@ -20,6 +20,8 @@ const adimlar = [
   { n: '3', baslik: 'Tezgâha alırız', metin: 'İş bitince haber veririz. Kısa işlerde beklerken kahveni içebilirsin.' },
   { n: '4', baslik: 'Çalarak teslim', metin: 'Teslimden önce gitarı birlikte çalıp deneriz; içine sinmeyen bir şey varsa orada konuşuruz.' },
 ];
+// one stone per job, for the ring round the tag's hole
+const halka = ['kiremit', 'arduvaz', 'zeytin', 'lacivert', 'somon', 'gok', 'kum'];
 const sorular = [
   { s: 'Ne kadar sürer?', c: 'İşe göre değişir. Bir bakım ve ayar çoğu zaman kısa sürer; perde değişimi ya da onarım birkaç gün alabilir. Gitarı görünce net bir süre söyleriz.' },
   { s: 'Fiyatlar ne kadar?', c: 'Fiyat, gitarın durumuna ve yapılacak işe göre belirlenir. Gitarı gördükten sonra ve işe başlamadan önce söyleriz; sürpriz olmaz.' },
@@ -49,8 +51,8 @@ const faqLd = {
         <div class="a-hero__side">
           <p class="lead">Bakım ve ayar, perde ve eşik işleri, elektronik, onarım. Elektro, akustik, klasik ve bas gitarlar Bostanlı’daki tezgâhta elden geçiyor.</p>
           <div class="btns">
-            <a class="btn btn--hardal" href={`https://wa.me/${site.whatsapp}`} rel="noopener" {...t('whatsapp')}>WhatsApp’tan yaz</a>
-            <a class="btn btn--ghost" href="#on-kayit">Ön kayıt formu</a>
+            <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener" {...t('whatsapp')}>WhatsApp’tan yaz</a>
+            <a class="btn btn--ikinci" href="#on-kayit">Ön kayıt formu</a>
           </div>
         </div>
       </div>
@@ -66,9 +68,9 @@ const faqLd = {
         <p class="eyebrow">Tezgâhta neler yapılıyor</p>
         <h2>İşler</h2>
       </div>
-      <ol class="hizmetler" {...t('atolye.hizmetler')} style={`--n:${rendered.length}`}>
+      <ol class="hizmetler" data-ray {...t('atolye.hizmetler')}>
         {rendered.map(({ h, Content }, i) => (
-          <Etiket as="li" no={String(i + 1).padStart(2, '0')}>
+          <Etiket as="li" no={String(i + 1).padStart(2, '0')} renk={halka[i % halka.length]} id={`is-${i + 1}`}>
             <h3>{h.data.baslik}</h3>
             <p class="ozet">{h.data.ozet}</p>
             <ul class="kapsam">{h.data.kapsam.map((k) => <li>{k}</li>)}</ul>
@@ -77,10 +79,16 @@ const faqLd = {
               {h.data.olcu && <p class="olcu mono">{h.data.olcu}</p>}
               {h.data.baslangicFiyati && <p class="fiyat mono">{fiyatTL(h.data.baslangicFiyati)}’den başlar</p>}
               {h.data.sure && <p class="sure mono">{h.data.sure}</p>}
+              <a class="btn btn--ikinci btn--kucuk sor" href="#on-kayit" data-is-sec={h.data.baslik}>Bu iş için yaz<span class="visually-hidden">: {h.data.baslik}</span></a>
             </div>
           </Etiket>
         ))}
       </ol>
+      <nav class="ray-taslar" data-ray-taslar aria-label="İşler">
+        {rendered.map(({ h }, i) => (
+          <a href={`#is-${i + 1}`} aria-label={h.data.baslik} aria-current={i === 0 ? 'true' : undefined}><span class:list={['oyuk', `tas--${halka[i % halka.length]}`]}><i class:list={['tas', `tas--${halka[i % halka.length]}`]}></i></span></a>
+        ))}
+      </nav>
     </div>
   </section>
 
@@ -114,7 +122,7 @@ const faqLd = {
       <div class="sss__list">
         {sorular.map((q) => (
           <details>
-            <summary><span>{q.s}</span></summary>
+            <summary><span>{q.s}</span><i class="btn btn--ikinci arti" aria-hidden="true"></i></summary>
             <p>{q.c}</p>
           </details>
         ))}
@@ -134,6 +142,32 @@ const faqLd = {
   </section>
 </Base>
 
+<script>
+  // The rail on phones: the stones below show which tag you're at, and the
+  // tags swing when the rail stops, the way hangers do.
+  const ray = document.querySelector<HTMLElement>('[data-ray]');
+  const taslar = [...document.querySelectorAll<HTMLAnchorElement>('[data-ray-taslar] a')];
+  if (ray && taslar.length) {
+    const kartlar = [...ray.children] as HTMLElement[];
+    let onceki = 0, hiz = 0, dur = 0;
+    ray.addEventListener('scroll', () => {
+      hiz = ray.scrollLeft - onceki || hiz; onceki = ray.scrollLeft;
+      const son = ray.scrollLeft + ray.clientWidth >= ray.scrollWidth - 4;
+      const i = son ? kartlar.length - 1 : kartlar.reduce((a, k, n) => (Math.abs(k.offsetLeft - kartlar[0].offsetLeft - ray.scrollLeft) < Math.abs(kartlar[a].offsetLeft - kartlar[0].offsetLeft - ray.scrollLeft) ? n : a), 0);
+      taslar.forEach((a, n) => { if (n === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      clearTimeout(dur);
+      dur = window.setTimeout(() => {
+        for (const k of [kartlar[i], kartlar[i + 1]]) k?.dispatchEvent(new CustomEvent('salla', { detail: { yon: hiz > 0 ? -1 : 1, guc: 0.9 } }));
+        hiz = 0;
+      }, 70);
+    }, { passive: true });
+    taslar.forEach((a, n) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      ray.scrollTo({ left: kartlar[n].offsetLeft - kartlar[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }));
+  }
+</script>
+
 <style>
   .a-hero { padding-top: var(--space-l); }
   .a-hero__rule { margin-bottom: var(--space-2xl); }
@@ -142,9 +176,9 @@ const faqLd = {
   .a-hero h1 { font-size: min(var(--step-7), 17vw); line-height: 0.95; margin-top: var(--space-s); }
   .a-hero__side { display: grid; gap: var(--space-m); }
   .a-hero__photo { margin-top: var(--space-2xl); }
-  .btns { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+  .a-hero__photo :global(.photo) { view-transition-name: foto-atolye; }
 
-  .hizmetler { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--space-m); }
+  .hizmetler { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--space-xl) var(--space-m); padding-top: 1rem; }
   @media (min-width: 40rem) { .hizmetler { grid-template-columns: repeat(2, 1fr); } .hizmetler > :global(li:last-child:nth-child(2n+1)) { grid-column: 1 / -1; } }
   @media (min-width: 64rem) {
     .hizmetler { grid-template-columns: repeat(3, 1fr); }
@@ -156,14 +190,36 @@ const faqLd = {
     .hizmetler > :global(li:last-child:nth-child(3n+1) > .alt) { grid-column: 2; }
     .hizmetler > :global(li:last-child:nth-child(3n+1) > .kapsam) { grid-row: 1 / span 2; align-self: start; padding-top: 0.4em; }
   }
+  /* the wide last tag is a grid; the others are columns, so their keys line up */
+  .hizmetler > :global(li:not(:last-child)) { display: flex; flex-direction: column; }
+
+  /* Phones: the tags hang on a rail you flick through. */
+  .ray-taslar { display: none; }
+  @media (max-width: 39.99rem) {
+    .hizmetler {
+      --ray: 1.15rem;
+      display: flex; align-items: flex-start; gap: 0.9rem; margin-inline: calc(var(--gutter) * -1); padding: calc(var(--ray) + 13px) var(--gutter) 1.8rem;
+      overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+      background: linear-gradient(#11151A, #0B0E11) 0 calc(var(--ray) + 2px) / 100% 3px no-repeat, linear-gradient(#8C949B, #5A636B) 0 calc(var(--ray) - 3px) / 100% 5px no-repeat;
+    }
+    .hizmetler::-webkit-scrollbar { display: none; }
+    .hizmetler > :global(li) { display: flex !important; flex-direction: column; flex: 0 0 min(86%, 22rem); scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: 7rem; }
+    .ray-taslar { display: flex; justify-content: center; margin-top: 0.2rem; }
+    .ray-taslar a { display: grid; place-items: center; flex: 0 1 2.9rem; height: 2.9rem; }
+    .oyuk { position: relative; width: 1.15rem; height: 1.15rem; background: #11151A; clip-path: var(--sekil); }
+    .oyuk::before { content: ''; position: absolute; inset: 1.5px 1px 0.5px; background: var(--pano-3); clip-path: var(--sekil); }
+    .oyuk .tas { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; transform: translateY(-0.5rem) scale(1.3); transition: transform var(--birak) var(--yay), opacity 90ms linear; }
+    .ray-taslar a[aria-current] .tas { opacity: 1; transform: none; }
+    .ray-taslar .tas--lacivert { --renk: #4C6BA6; } /* navy is too close to the wall at this size */
+  }
   .hizmetler h3 { font-size: var(--step-2); }
   .ozet { font-size: var(--step-0); }
   .kapsam { padding-left: 1.1em; display: grid; gap: 0.25em; font-size: 0.95em; }
-  .kapsam li::marker { color: var(--mese); }
+  .kapsam li::marker { color: var(--arduvaz); }
   .aciklama { font-size: 0.92em; }
   .alt { margin-top: auto; display: grid; gap: 0.3em; border-top: 1px dashed var(--rule); padding-top: 0.8em; }
-  .alt:empty { display: none; }
-  .olcu, .fiyat, .sure { font-size: 0.74rem; letter-spacing: 0.04em; color: var(--fg-2); }
+  .sor { justify-self: start; margin-top: 0.7em; }
+  .olcu, .fiyat, .sure { font-size: var(--step-n1); letter-spacing: 0; color: var(--fg-2); }
   .fiyat { color: var(--kiremit-koyu); }
 
   .adimlar { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-l); counter-reset: a; }
@@ -179,10 +235,22 @@ const faqLd = {
   .sss__grid :global(.hours) { margin-top: var(--space-l); max-width: 22rem; }
   details { border-top: 1px solid var(--rule); }
   details:last-child { border-bottom: 1px solid var(--rule); }
-  summary { list-style: none; cursor: pointer; padding: var(--space-s) 0; display: flex; justify-content: space-between; gap: 1em; font-family: var(--font-display); font-size: var(--step-1); font-variation-settings: 'SOFT' 100; }
+  summary { list-style: none; cursor: pointer; padding: var(--space-xs) 0; display: flex; justify-content: space-between; align-items: center; gap: 1em; min-height: 4rem; font-family: var(--font-display); font-size: var(--step-1); font-variation-settings: 'SOFT' 100; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: '+'; font-family: var(--font-mono); color: var(--kiremit-koyu); transition: transform var(--dur) var(--ease); }
-  details[open] summary::after { transform: rotate(45deg); }
+  /* A small key: up when closed, down while the answer is open. */
+  .arti { --boy: 3px; flex: none; width: 2.5rem; min-height: 2.25rem; padding: 0; }
+  .arti::before, .arti::after { content: ''; position: absolute; width: 0.85rem; height: 1.75px; border-radius: 1px; background: currentColor; transition: transform var(--dur) var(--ease); }
+  .arti::after { transform: rotate(90deg); }
+  @media (forced-colors: active) { .arti::before, .arti::after { background: ButtonText; } }
+  @media (hover: hover) { summary:hover .arti { --y: -1px; } }
+  details[open] .arti { --y: 2px; }
+  details[open] .arti::after { transform: rotate(0deg); }
+  summary:active .arti { --y: 3px; transition-duration: var(--bas); }
+  @media (prefers-reduced-motion: no-preference) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; transition: height 300ms var(--ease), content-visibility 300ms allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
   details p { padding: 0 0 var(--space-s); max-width: 60ch; color: var(--fg-2); }
 
   .form-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--space-2xl); align-items: start; }

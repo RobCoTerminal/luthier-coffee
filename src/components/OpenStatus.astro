@@ -11,7 +11,7 @@ const rows = site.hours[lane] as readonly DayHours[];
 const summary = hoursRows(rows).map((r) => `${r.label} ${r.value}`).join(' · ');
 ---
 <p class:list={['open-status', cls]} data-open-status data-hours={JSON.stringify(rows)} data-tz={site.timeZone}>
-  <span class="open-status__dot" aria-hidden="true"></span>
+  <i class="tas open-status__tas" aria-hidden="true"></i>
   <span class="open-status__text">{summary}</span>
 </p>
 
@@ -60,7 +60,8 @@ const summary = hoursRows(rows).map((r) => `${r.label} ${r.value}`).join(' · ')
 
 <style>
   .open-status { display: inline-flex; align-items: center; gap: 0.55em; font-family: var(--font-mono); font-size: var(--step-n1); letter-spacing: 0.02em; color: var(--fg-2); }
-  .open-status__dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.5; flex: none; }
-  .open-status.is-open .open-status__dot { background: #3E9B6A; opacity: 1; box-shadow: 0 0 0 3px color-mix(in oklab, #3E9B6A 25%, transparent); }
-  .open-status.is-live:not(.is-open) .open-status__dot { background: var(--kiremit); opacity: 1; }
+  /* A stone: olive when open, brick when closed, grey until the clock is read. The words say it too. */
+  .open-status__tas { --renk: var(--kum); --sekil: var(--sekil-zeytin); width: 0.85em; height: 0.85em; transition: background-color var(--dur) linear; }
+  .open-status.is-open .open-status__tas { --renk: var(--zeytin-koyu); }
+  .open-status.is-live:not(.is-open) .open-status__tas { --renk: var(--kiremit); --sekil: var(--sekil-kiremit); }
 </style>

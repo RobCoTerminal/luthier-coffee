@@ -28,9 +28,11 @@ const usable = widths.filter((w) => w <= src.width);
 <style>
   .photo { position: relative; margin: 0; }
   .photo :global(picture), .photo :global(img) { display: block; width: 100%; }
-  .photo :global(img) { height: 100%; object-fit: cover; object-position: var(--pos); border-radius: inherit; background: var(--mermer-2); }
+  .photo :global(picture) { overflow: hidden; border-radius: var(--kose, 0); background: var(--mermer-2); }
+  /* The source photos carry a 2 px black frame; the slight scale keeps it outside. */
+  .photo :global(img) { height: 100%; object-fit: cover; object-position: var(--pos); transform: scale(1.007); }
   .photo[style*='--ratio'] :global(img) { aspect-ratio: var(--ratio); height: auto; }
-  .photo--r-l :global(img) { border-radius: var(--radius-l); }
-  .photo--r-arch :global(img) { border-radius: 999px 999px var(--radius-l) var(--radius-l); }
+  .photo--r-l { --kose: var(--radius-l); }
+  .photo--r-arch { --kose: 999px 999px var(--radius-l) var(--radius-l); }
   .photo figcaption { margin-top: 0.7em; font-size: var(--step-n1); color: var(--fg-2); letter-spacing: 0.02em; }
 </style>

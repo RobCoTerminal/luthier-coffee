@@ -1,10 +1,12 @@
 {
-  "name": "gitarabak",
+  "name": "luthier-coffee",
   "type": "module",
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/build-zemin.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/build-zemin.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
@@ -13,7 +15,8 @@
     "fonts": "python3 scripts/build-fonts.py",
     "map": "python3 scripts/build-map.py",
     "og": "node scripts/build-og.mjs",
-    "deploy": "astro build && wrangler deploy"
+    "zemin": "node scripts/build-zemin.mjs",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

@@ -38,6 +38,8 @@ main { flex: 1; }
 img, svg, video, picture { display: block; max-width: 100%; height: auto; }
 input, button, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+a, button, summary, label { touch-action: manipulation; }
 p, li, dd, figcaption { text-wrap: pretty; overflow-wrap: break-word; hyphens: auto; }
 h1, h2, h3, h4 { text-wrap: balance; overflow-wrap: break-word; }
 
@@ -56,9 +58,9 @@ h4, .h4 { font-family: var(--font-text); font-size: var(--step-0); font-weight: 
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); transition: text-decoration-color var(--dur) var(--ease); }
 a:hover { text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
-::selection { background: var(--hardal); color: var(--murekkep); }
+::selection { background: var(--saman); color: var(--murekkep); }
 
 /* — utilities — */
 .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
@@ -87,25 +89,99 @@ a:hover { text-decoration-color: currentColor; }
 .prose ul, .prose ol { padding-left: 1.2em; }
 .prose li + li { margin-top: 0.35em; }
 
-/* — buttons — */
+/*
+  — how things behave —
+  Four objects, one light. The track lights in the shop shine from above, so
+  top edges catch light and undersides fall into shade.
+
+  .btn     a key. It has a side wall and travel: it goes down at once under a
+           finger, stays down while it works, and springs back.
+  .yuva    a pocket cut into the surface. Things go into it.
+  .tas     a stone from the floor. Set in a pocket it means "this one": the
+           current page, a ticked box, a chosen answer, open or closed.
+  .etiket  a paper tag hung by its hole (components/Etiket.astro).
+*/
+@property --y { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
 .btn {
-  --btn-bg: var(--murekkep);
-  --btn-fg: var(--mermer);
-  display: inline-flex; align-items: center; gap: 0.6em;
-  padding: 0.85em 1.35em;
-  border-radius: 999px;
-  background: var(--btn-bg); color: var(--btn-fg);
-  font-family: var(--font-text); font-weight: 600; font-size: var(--step-0);
-  line-height: 1; text-decoration: none; border: 1px solid transparent;
-  transition: transform var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+  --tus: var(--action);
+  --tus-fg: var(--action-fg);
+  --boy: 4px; /* height of the side wall, and how far the key can travel */
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
+  min-height: 3rem; padding: 0.7em 1.3em; margin-bottom: var(--boy);
+  border: 0; border-radius: var(--radius-tus);
+  background: linear-gradient(rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 55%) var(--tus);
+  color: var(--tus-fg);
+  font-family: var(--font-text); font-weight: 600; font-size: var(--step-0); line-height: 1.15;
+  text-align: center; text-decoration: none; cursor: pointer; user-select: none; -webkit-user-select: none;
+  transform: translateY(var(--y));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 calc(var(--boy) - var(--y)) 0 color-mix(in oklab, var(--tus) 66%, black),
+    0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.32);
+  transition: --y var(--birak) var(--yay), background-color var(--dur) var(--ease);
 }
-.btn:hover { transform: translateY(-1px); }
-.btn:active { transform: translateY(0); }
-.btn--hardal { --btn-bg: var(--hardal); --btn-fg: var(--murekkep); }
-.btn--adacayi { --btn-bg: var(--adacayi-koyu); --btn-fg: var(--mermer); }
-.btn--ghost { --btn-bg: transparent; --btn-fg: var(--fg); border-color: color-mix(in oklab, var(--fg) 35%, transparent); }
-.btn--ghost:hover { border-color: var(--fg); }
+@media (hover: hover) { .btn:hover { --y: -1px; } }
+.btn:active, .btn[aria-disabled='true'], .btn.is-basili { --y: 3px; transition-duration: var(--bas), var(--dur); transition-timing-function: ease-out; }
+.btn[aria-disabled='true'] { cursor: progress; }
+.btn:focus-visible { outline-offset: 4px; }
+
+/* the same key, cut from the room's own surface */
+.btn--ikinci {
+  --tus: var(--yuzey); --tus-fg: var(--fg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px color-mix(in oklab, var(--fg) 13%, transparent),
+    0 calc(var(--boy) - var(--y)) 0 var(--duvar),
+    0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.22);
+}
+.lane-atolye .btn--ikinci {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 calc(var(--boy) - var(--y)) 0 var(--duvar),
+    0 calc(var(--boy) + 2px - var(--y)) calc(6px - var(--y)) rgb(0 0 0 / 0.4);
+}
+.lane-atolye .etiket .btn--ikinci {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 1px color-mix(in oklab, var(--fg) 13%, transparent),
+    0 calc(var(--boy) - var(--y)) 0 var(--duvar),
+    0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.22);
+}
+.btn--kucuk { --boy: 3px; min-height: 2.75rem; padding: 0.55em 1em; font-size: calc(var(--step-0) * 0.92); }
+.btn--kucuk:active { --y: 2px; }
 .btn svg { width: 1em; height: 1em; }
+.btns { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+
+.yuva {
+  background: color-mix(in oklab, var(--bg) 55%, var(--yuzey));
+  box-shadow: inset 0 2px 4px rgb(20 22 24 / 0.2), inset 0 0 0 1px var(--kenar), 0 1px 0 rgb(255 255 255 / 0.5);
+}
+.lane-atolye .yuva { background: #22272B; box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.5), inset 0 0 0 1px var(--kenar), 0 1px 0 rgb(255 255 255 / 0.08); }
+
+.tas { --renk: var(--lacivert); --sekil: var(--sekil-lacivert); display: inline-block; flex: none; width: 0.75em; height: 0.75em; background: var(--renk); clip-path: var(--sekil); }
+.tas--lacivert { --renk: var(--lacivert); --sekil: var(--sekil-lacivert); }
+.tas--kiremit { --renk: var(--kiremit); --sekil: var(--sekil-kiremit); }
+.tas--zeytin { --renk: var(--zeytin); --sekil: var(--sekil-zeytin); }
+.tas--somon { --renk: var(--somon); --sekil: var(--sekil-somon); }
+.tas--gok { --renk: var(--gok); --sekil: var(--sekil-gok); }
+.tas--arduvaz { --renk: var(--arduvaz); --sekil: var(--sekil-arduvaz); }
+.tas--komur { --renk: var(--komur); --sekil: var(--sekil-komur); }
+.tas--kum { --renk: var(--kum); --sekil: var(--sekil-kum); }
+@media (forced-colors: active) { .tas { forced-color-adjust: none; } .btn, .yuva { border: 1px solid; } }
+
+/* The floor. scripts/build-zemin.mjs draws it; one file, cached for every page. */
+.zemin { --karo: clamp(19rem, 26vw, 25rem); background: var(--mermer-2) url('../assets/zemin/zemin.svg') var(--zx, 0) var(--zy, 0) / calc(var(--karo) * 6) auto; }
+
+/* Going to another page, the current-page stone slides to its new place and a
+   photo that both pages share grows into the new one. No script; browsers
+   without it just load the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--ease); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+  ::view-transition-old(foto-atolye), ::view-transition-new(foto-atolye),
+  ::view-transition-old(foto-kahve), ::view-transition-new(foto-kahve) { height: 100%; width: 100%; object-fit: cover; overflow: clip; }
+}
 
 /* — sections — */
 .section { padding-block: var(--space-3xl); }

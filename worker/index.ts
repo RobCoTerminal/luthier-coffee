@@ -29,6 +29,7 @@ const KONU_AD: Record<Konu, string> = { genel: 'Genel mesaj', atolye: 'Atölye �
 const FIELDS: Record<string, { label: string; max: number; required?: boolean }> = {
   ad: { label: 'Ad', max: 80, required: true },
   iletisim: { label: 'İletişim', max: 120, required: true },
+  is: { label: 'İş', max: 80 }, // picked on a service card
   enstruman: { label: 'Enstrüman', max: 40 },
   model: { label: 'Marka / model', max: 120 },
   marka: { label: 'Marka / kurum', max: 120 },

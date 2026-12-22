@@ -1,20 +1,20 @@
 ---
 /**
  * A photograph we still need. In dev it shows the shot brief; in production
- * it renders a quiet terrazzo panel so the layout never looks unfinished.
+ * it renders a piece of the floor so the layout never looks unfinished.
  * The shot list lives in docs/02-brand-system.md.
  */
-import Terrazzo from './Terrazzo.astro';
+import Zemin from './Zemin.astro';
 import { isDev } from '~/data/site';
-interface Props { brief: string; ratio?: string; seed?: number }
-const { brief, ratio = '4 / 5', seed = 3 } = Astro.props;
+interface Props { brief: string; ratio?: string; x?: number; y?: number }
+const { brief, ratio = '4 / 5', x = 0, y = 0 } = Astro.props;
 ---
 <div class="slot" style={`aspect-ratio:${ratio}`} aria-hidden="true">
-  <Terrazzo seed={seed} tone="quiet" height={600} density={0.6} class="slot__bg" />
+  <Zemin x={x} y={y} class="slot__bg" />
   {isDev && <p class="slot__brief mono">FOTOĞRAF · {brief}</p>}
 </div>
 <style>
   .slot { position: relative; border-radius: var(--radius-l); overflow: hidden; background: var(--mermer-2); }
   .slot :global(.slot__bg) { position: absolute; inset: 0; }
-  .slot__brief { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; font-size: 11px; letter-spacing: 0.08em; background: var(--mermer); color: var(--murekkep); padding: 0.6em 0.8em; border-radius: 3px; }
+  .slot__brief { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; font-size: var(--step-n2); letter-spacing: 0.08em; background: var(--mermer); color: var(--murekkep); padding: 0.6em 0.8em; border-radius: 3px; }
 </style>

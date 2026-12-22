@@ -3,6 +3,10 @@
  * Six strings as a divider. Line weights follow a real 10–46 electric set
  * (.010 .013 .017 .026 .036 .046 in); the three wound strings get a fine
  * winding texture. Highest string on top, as a player looks down at the neck.
+ *
+ * They can be plucked: run the pointer across them, or tap. Each one bends at
+ * the point it is caught and rings down on its own; the thin ones move faster
+ * and stop sooner. Silent.
  */
 interface Props { labels?: boolean; class?: string; tone?: 'ink' | 'nickel' }
 const { labels = false, class: cls, tone = 'ink' } = Astro.props;
@@ -14,40 +18,91 @@ const set = [
   { n: 'A', g: 0.036, wound: true },
   { n: 'E', g: 0.046, wound: true },
 ];
-const gap = 9, top = 6, scale = 70; // px per inch of gauge (visual, not literal)
+const gap = 12, top = 8, scale = 70; // px per inch of gauge (visual, not literal)
 const h = top * 2 + gap * (set.length - 1);
 ---
-<div class:list={['strings', `strings--${tone}`, cls]} aria-hidden="true">
-  <svg viewBox={`0 0 1000 ${h}`} preserveAspectRatio="none" width="100%" height={h}>
+<div class:list={['strings', `strings--${tone}`, { 'strings--labels': labels }, cls]} aria-hidden="true">
+  {labels && (
+    <ol class="strings__labels">
+      {set.map((s) => <li><b>{s.n}</b> .{String(Math.round(s.g * 1000)).padStart(3, '0')}</li>)}
+    </ol>
+  )}
+  <svg viewBox={`0 0 1000 ${h}`} preserveAspectRatio="none" style={`height:${h}px`} data-teller={JSON.stringify({ gap, top })}>
     {set.map((s, i) => {
       const y = top + i * gap;
       const w = Math.max(0.7, s.g * scale);
       return (
         <g>
-          <line x1="0" x2="1000" y1={y} y2={y} stroke-width={w} class="strings__line" vector-effect="non-scaling-stroke" />
-          {s.wound && <line x1="0" x2="1000" y1={y} y2={y} stroke-width={w} class="strings__wind" stroke-dasharray="0.8 1.6" vector-effect="non-scaling-stroke" />}
+          <path d={`M0 ${y}H1000`} stroke-width={w} class="strings__line" vector-effect="non-scaling-stroke" />
+          {s.wound && <path d={`M0 ${y}H1000`} stroke-width={w} class="strings__wind" stroke-dasharray="0.8 1.6" vector-effect="non-scaling-stroke" />}
         </g>
       );
     })}
   </svg>
-  {labels && (
-    <ol class="strings__labels">
-      {set.map((s) => <li>{s.n}<span>.{String(Math.round(s.g * 1000)).padStart(3, '0')}</span></li>)}
-    </ol>
-  )}
 </div>
 
+<script>
+  const durgun = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<SVGSVGElement>('svg[data-teller]').forEach((svg) => {
+    const { gap, top } = JSON.parse(svg.dataset.teller!) as { gap: number; top: number };
+    const teller = [...svg.querySelectorAll('g')].map((g, i) => ({ yollar: [...g.querySelectorAll('path')], y: top + i * gap, i, x: 500, a: 0, t0: 0 }));
+    let kare = 0;
+    const ciz = (now: number) => {
+      let canli = false;
+      for (const s of teller) {
+        if (!s.a) continue;
+        const t = (now - s.t0) / 1000;
+        const a = s.a * Math.exp(-t * (3.4 - s.i * 0.28)) * Math.cos(t * (92 - s.i * 9));
+        if (Math.abs(s.a) * Math.exp(-t * (3.4 - s.i * 0.28)) < 0.15) s.a = 0; else canli = true;
+        // Two curves that meet flat at the point of the pluck.
+        const y = s.y, m = s.a ? y + a : y, x = s.x;
+        const d = s.a ? `M0 ${y}C${x * 0.45} ${y} ${x * 0.6} ${m.toFixed(2)} ${x} ${m.toFixed(2)}S${1000 - (1000 - x) * 0.45} ${y} 1000 ${y}` : `M0 ${y}H1000`;
+        for (const p of s.yollar) p.setAttribute('d', d);
+      }
+      kare = canli ? requestAnimationFrame(ciz) : 0;
+    };
+    const cek = (i: number, x: number, guc: number) => {
+      if (durgun.matches) return;
+      const s = teller[i];
+      s.x = Math.max(60, Math.min(940, x)); s.a = guc; s.t0 = performance.now();
+      if (!kare) kare = requestAnimationFrame(ciz);
+    };
+    const yer = (e: PointerEvent) => { const r = svg.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 1000, y: e.clientY - r.top, t: e.timeStamp }; };
+    let son: { x: number; y: number; t: number } | null = null;
+    svg.addEventListener('pointermove', (e) => {
+      const p = yer(e);
+      if (son) for (const s of teller) if ((son.y - s.y) * (p.y - s.y) < 0) {
+        const hiz = Math.abs(p.y - son.y) / Math.max(1, p.t - son.t);
+        cek(s.i, p.x, Math.sign(p.y - son.y) * Math.min(5.5, 2 + hiz * 3));
+      }
+      son = p;
+    });
+    svg.addEventListener('pointerleave', () => { son = null; });
+    svg.addEventListener('pointerdown', (e) => {
+      const p = yer(e); son = p;
+      const en = teller.reduce((a, b) => (Math.abs(b.y - p.y) < Math.abs(a.y - p.y) ? b : a));
+      cek(en.i, p.x, 5);
+    });
+    // One light strum when they first come into view, so it's clear they are strings.
+    new IntersectionObserver((g, o) => {
+      if (!g.some((x) => x.isIntersecting)) return;
+      o.disconnect();
+      teller.forEach((s) => setTimeout(() => cek(s.i, 300 + s.i * 22, 2.4), 200 + (5 - s.i) * 55));
+    }, { threshold: 1 }).observe(svg);
+  });
+</script>
+
 <style>
-  .strings { position: relative; display: grid; grid-template-columns: 1fr; align-items: center; }
-  .strings svg { display: block; width: 100%; overflow: visible; }
-  .strings--ink .strings__line { stroke: color-mix(in oklab, var(--fg) 70%, transparent); }
-  .strings--nickel .strings__line { stroke: #A9ABA6; }
-  .strings__wind { stroke: var(--bg); opacity: 0.55; }
+  .strings { display: grid; grid-template-columns: 1fr; align-items: center; gap: 0.9rem; }
+  .strings--labels { grid-template-columns: auto 1fr; }
+  .strings svg { display: block; width: 100%; overflow: visible; fill: none; }
+  .strings__line { pointer-events: none; }
+  .strings--ink .strings__line { stroke: color-mix(in oklab, var(--fg) 72%, transparent); }
+  .strings--nickel .strings__line { stroke: #A9ADAF; }
+  .strings__wind { stroke: var(--bg); opacity: 0.55; pointer-events: none; }
   .strings__labels {
-    position: absolute; inset: 0 auto 0 0; list-style: none; padding: 0; margin: 0;
-    display: grid; grid-auto-rows: 9px; align-content: center;
-    font-family: var(--font-mono); font-size: 9px; line-height: 9px; letter-spacing: 0.06em;
-    color: var(--fg-2); background: var(--bg); padding-right: 0.6em;
+    list-style: none; padding: 0; margin: 0; display: grid; grid-auto-rows: 12px; align-content: center;
+    font-family: var(--font-mono); font-size: 0.6875rem; line-height: 12px; letter-spacing: 0.02em; color: var(--fg-2);
   }
-  .strings__labels span { margin-left: 0.5em; opacity: 0.7; }
+  .strings__labels b { display: inline-block; width: 1.1em; font-weight: 500; color: var(--fg); }
 </style>

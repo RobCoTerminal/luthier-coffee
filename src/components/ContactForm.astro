@@ -12,8 +12,11 @@ const { konu = 'genel', id = 'form' } = Astro.props;
 // Customers are addressed with "sen"; brands (iş birliği) with "siz". See docs/02-brand-system.md.
 const siz = konu === 'isbirligi';
 const L = siz
-  ? { ad: 'Adınız', iletisim: 'Telefon ya da e-posta', mesaj: 'Aklınızdaki iş birliği', kvkk: 'Mesajıma dönüş yapılabilmesi için bilgilerimin işlenmesine ilişkin', wa: 'WhatsApp’tan yazın', ok: 'Mesajınız bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. E-postayla ya da telefonla ulaşabilirsiniz.' }
-  : { ad: 'Adın', iletisim: 'Telefon ya da e-posta', mesaj: konu === 'atolye' ? 'Ne oluyor? Sorunu birkaç cümleyle anlat.' : 'Mesajın', kvkk: 'Mesajıma dönüş yapılabilmesi için bilgilerimin işlenmesine ilişkin', wa: 'WhatsApp’tan yaz', ok: 'Mesajın bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. WhatsApp’tan ya da telefonla ulaşabilirsin.' };
+  ? { ad: 'Adınız', iletisim: 'Telefon ya da e-posta', mesaj: 'Aklınızdaki iş birliği', wa: 'WhatsApp’tan yazın', ok: 'Mesajınız bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. E-postayla ya da telefonla ulaşabilirsiniz.',
+      bos: { ad: 'Adınızı yazın.', iletisim: 'Size ulaşabileceğimiz bir telefon ya da e-posta yazın.', marka: 'Marka ya da kurum adını yazın.', mesaj: 'Birkaç cümle yazın.', kvkk: 'Göndermeden önce burayı işaretleyin.' } }
+  : { ad: 'Adın', iletisim: 'Telefon ya da e-posta', mesaj: konu === 'atolye' ? 'Ne oluyor? Sorunu birkaç cümleyle anlat.' : 'Mesajın', wa: 'WhatsApp’tan yaz', ok: 'Mesajın bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.', err: 'Bir şeyler ters gitti. WhatsApp’tan ya da telefonla ulaşabilirsin.',
+      bos: { ad: 'Adını yaz.', iletisim: 'Sana ulaşabileceğimiz bir telefon ya da e-posta yaz.', marka: '', mesaj: 'Birkaç cümle yaz.', kvkk: 'Göndermeden önce burayı işaretle.' } };
+const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik'], ['Klasik gitar', 'Klasik'], ['Bas gitar', 'Bas'], ['Başka bir şey', 'Başka']];
 ---
 <form class="form" id={id} method="post" action="/api/form" data-form data-ok={L.ok} data-err={L.err}>
   <input type="hidden" name="konu" value={konu} />
@@ -22,52 +25,60 @@ const L = siz
     <label>Bu alanı boş bırak <input type="text" name="web" tabindex="-1" autocomplete="off" /></label>
   </div>
 
-  <div class="form__row">
-    <label class="field">
-      <span>{L.ad}</span>
-      <input name="ad" required autocomplete="name" maxlength="80" />
-    </label>
-    <label class="field">
-      <span>{L.iletisim}</span>
-      <input name="iletisim" required autocomplete="email" maxlength="120" inputmode="email" />
-    </label>
-  </div>
-
   {konu === 'atolye' && (
-    <div class="form__row">
-      <label class="field">
-        <span>Enstrüman</span>
-        <select name="enstruman">
-          <option>Elektro gitar</option>
-          <option>Akustik gitar</option>
-          <option>Klasik gitar</option>
-          <option>Bas gitar</option>
-          <option>Başka bir şey</option>
-        </select>
-      </label>
+    <>
+      <p class="form__is" data-is hidden>
+        <input type="hidden" name="is" value="" disabled />
+        <i class="tas tas--kiremit" aria-hidden="true"></i>
+        <span><span class="muted">İş:</span> <b data-is-ad></b></span>
+        <button type="button" class="form__is-sil" data-is-sil aria-label="Seçili işi kaldır">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        </button>
+      </p>
+      <fieldset class="secim">
+        <legend>Enstrüman</legend>
+        <div class="secim__tuslar">
+          {enstrumanlar.map(([deger, ad]) => (
+            <label class="btn btn--ikinci btn--kucuk"><input type="radio" name="enstruman" value={deger} /><i class="tas tas--lacivert" aria-hidden="true"></i>{ad}</label>
+          ))}
+        </div>
+      </fieldset>
       <label class="field">
         <span>Marka ve model <small>(biliyorsan)</small></span>
-        <input name="model" maxlength="120" />
+        <input class="yuva" name="model" maxlength="120" />
       </label>
-    </div>
+    </>
   )}
 
   {konu === 'isbirligi' && (
     <label class="field">
       <span>Marka ya da kurum</span>
-      <input name="marka" required maxlength="120" autocomplete="organization" />
+      <input class="yuva" name="marka" required maxlength="120" autocomplete="organization" data-bos={L.bos.marka} />
     </label>
   )}
 
   <label class="field">
     <span>{L.mesaj}</span>
-    <textarea name="mesaj" required rows="5" maxlength="4000"></textarea>
+    <textarea class="yuva" name="mesaj" required rows="5" maxlength="4000" data-bos={L.bos.mesaj}></textarea>
   </label>
 
-  <label class="check">
-    <input type="checkbox" name="kvkk" value="evet" required />
-    <span>{L.kvkk} <a href="/kvkk" target="_blank">aydınlatma metnini</a> okudum.</span>
-  </label>
+  <div class="form__row">
+    <label class="field">
+      <span>{L.ad}</span>
+      <input class="yuva" name="ad" required autocomplete="name" maxlength="80" data-bos={L.bos.ad} />
+    </label>
+    <label class="field">
+      <span>{L.iletisim}</span>
+      <input class="yuva" name="iletisim" required autocomplete="email" maxlength="120" inputmode="email" data-bos={L.bos.iletisim} />
+    </label>
+  </div>
+
+  <div class="field">
+    <label class="check">
+      <input class="yuva" type="checkbox" name="kvkk" value="evet" required data-bos={L.bos.kvkk} />
+      <span>Mesajıma dönüş yapılabilmesi için bilgilerimin işlenmesine ilişkin <a href="/kvkk" target="_blank">aydınlatma metnini</a> okudum.</span>
+    </label>
+  </div>
 
   <div class="form__foot">
     <button type="submit" class="btn">Gönder</button>
@@ -77,19 +88,49 @@ const L = siz
 </form>
 
 <script>
+  type Alan = HTMLInputElement | HTMLTextAreaElement;
   document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => {
-    // With JS the script validates; without it the browser's own checks run.
+    // With JS the script validates, in the page's own words; without it the browser's checks run.
     form.noValidate = true;
     // Time on the form, measured here so no clock is compared with the server's.
     const elapsed = form.querySelector<HTMLInputElement>('[data-started]');
     let t0 = performance.now();
     const msg = form.querySelector<HTMLElement>('.form__msg')!;
     const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+    // — a note under each field that still needs something —
+    const alanlar = [...form.querySelectorAll<Alan>('[data-bos]')];
+    const denetle = (el: Alan) => {
+      const bos = el.type === 'checkbox' ? !(el as HTMLInputElement).checked : !el.value.trim();
+      const kutu = el.closest<HTMLElement>('.field')!;
+      let not = kutu.querySelector<HTMLElement>('.field__not');
+      if (bos && !not) {
+        not = Object.assign(document.createElement('span'), { className: 'field__not', id: `${form.id}-${el.name}-not`, textContent: el.dataset.bos });
+        kutu.appendChild(not);
+        el.setAttribute('aria-describedby', not.id);
+      }
+      if (!bos && not) { not.remove(); el.removeAttribute('aria-describedby'); }
+      if (bos) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+      return !bos;
+    };
+    alanlar.forEach((el) => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => { if (el.hasAttribute('aria-invalid')) denetle(el); }));
+
+    // — a job picked on one of the service cards comes along as a tag —
+    const is = form.querySelector<HTMLElement>('[data-is]');
+    if (is) {
+      const gizli = is.querySelector('input')!;
+      const sec = (ad: string) => { is.hidden = !ad; gizli.disabled = !ad; gizli.value = ad; is.querySelector('[data-is-ad]')!.textContent = ad; };
+      document.querySelectorAll<HTMLElement>('[data-is-sec]').forEach((a) => a.addEventListener('click', () => sec(a.dataset.isSec!)));
+      is.querySelector('[data-is-sil]')!.addEventListener('click', () => { sec(''); form.querySelector<HTMLElement>('[name=enstruman]')?.focus(); });
+      form.addEventListener('reset', () => sec(''));
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!form.checkValidity()) { form.reportValidity(); return; }
       if (form.dataset.busy) return;
-      // aria-disabled, not disabled: the button keeps focus while sending.
+      const eksik = alanlar.filter((el) => !denetle(el));
+      if (eksik.length) { eksik[0].focus(); return; }
+      // aria-disabled, not disabled: the button keeps focus while sending. It also stays pressed.
       form.dataset.busy = '1'; msg.textContent = '';
       btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Gönderiliyor…';
       if (elapsed) elapsed.value = String(Math.round(performance.now() - t0));
@@ -115,25 +156,60 @@ const L = siz
 
 <style>
   .form { display: grid; gap: var(--space-m); max-width: 44rem; }
-  .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-m); }
+  .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-m); align-items: start; }
   @media (max-width: 40rem) { .form__row { grid-template-columns: 1fr; } }
-  .field { display: grid; gap: 0.45em; }
-  .field > span { font-size: var(--step-n1); font-family: var(--font-mono); letter-spacing: 0.04em; color: var(--fg-2); }
+
+  /* Fields are pockets in the surface. */
+  .field { display: grid; gap: 0.5em; align-content: start; }
+  .field > span:first-child, .secim legend { font-size: var(--step-n1); font-family: var(--font-mono); letter-spacing: 0.02em; color: var(--fg-2); padding: 0; }
   .field small { font-size: inherit; }
-  .field input, .field select, .field textarea {
-    width: 100%; padding: 0.8em 0.9em; border-radius: var(--radius);
-    border: 1px solid color-mix(in oklab, var(--fg) 22%, transparent);
-    background: color-mix(in oklab, var(--bg) 70%, white); color: var(--fg);
-    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  .field input:not([type='checkbox']), .field textarea {
+    width: 100%; min-height: 3.25rem; padding: 0.8em 0.95em; border: 0; border-radius: var(--radius-tus); color: var(--fg);
+    transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
   }
-  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 22%, transparent); }
-  .field textarea { resize: vertical; min-height: 8rem; }
-  .check { display: grid; grid-template-columns: auto 1fr; gap: 0.7em; align-items: start; font-size: var(--step-n1); color: var(--fg-2); }
-  .check input { margin-top: 0.25em; width: 1.05em; height: 1.05em; accent-color: var(--murekkep); }
+  @media (hover: hover) { .field .yuva:hover { --kenar: var(--murekkep-2); } }
+  .field input:not([type='checkbox']):focus, .field textarea:focus { outline: 3px solid color-mix(in oklab, var(--focus) 28%, transparent); outline-offset: 0; --kenar: var(--focus); background: var(--yuzey); }
+  .field [aria-invalid='true'] { --kenar: var(--kiremit-koyu); }
+  .field textarea { display: block; resize: vertical; min-height: 9rem; }
+  .field :global(.field__not) { font-size: var(--step-n1); color: var(--kiremit-koyu); }
+
+  /* Choices are keys: the chosen one stays down, with its stone set. */
+  .secim { border: 0; padding: 0; min-width: 0; }
+  .secim__tuslar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.6em; }
+  @media (max-width: 40rem) { .secim__tuslar { display: grid; grid-template-columns: repeat(6, 1fr); } .secim__tuslar > * { grid-column: span 2; } .secim__tuslar > :nth-child(n + 4) { grid-column: span 3; } }
+  .secim .btn { padding-inline: 0.95em; font-weight: 500; }
+  .secim input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .secim .tas { width: 0; margin-right: -0.55em; height: 0.8em; transform: translateY(-0.6em) scale(1.2); opacity: 0; transition: width var(--dur) var(--ease), margin var(--dur) var(--ease), transform var(--birak) var(--yay), opacity 90ms linear; }
+  .secim .btn:has(:checked) { --y: 2px; --tus: color-mix(in oklab, var(--yuzey) 62%, var(--gok)); }
+  .secim .btn:has(:checked) .tas { width: 0.8em; margin-right: 0; transform: none; opacity: 1; }
+  .secim .btn:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 4px; }
+
+  /* The box is an empty pocket; ticking it sets a stone. */
+  .check { display: grid; grid-template-columns: auto 1fr; gap: 0.85em; align-items: center; min-height: 2.75rem; font-size: 0.9375rem; line-height: 1.45; color: var(--fg-2); cursor: pointer; }
+  .check input { appearance: none; -webkit-appearance: none; position: relative; width: 1.9rem; height: 1.9rem; margin: 0; border-radius: 6px; cursor: pointer; }
+  .check input::before {
+    content: ''; position: absolute; inset: 3px; clip-path: var(--sekil-lacivert);
+    background: var(--action);
+    transform: translateY(-0.7rem) scale(1.3) rotate(-20deg); opacity: 0;
+    transition: transform var(--birak) var(--yay), opacity 90ms linear;
+  }
+  .check input::after { content: ''; position: absolute; left: 50%; top: 46%; width: 0.32rem; height: 0.62rem; border: solid var(--action-fg); border-width: 0 1.75px 1.75px 0; transform: translate(-50%, -50%) rotate(42deg); opacity: 0; transition: opacity 120ms linear; }
+  .check input:checked::before { transform: none; opacity: 1; }
+  .check input:checked::after { opacity: 1; transition-delay: 120ms; }
+  .check input:active { box-shadow: inset 0 3px 5px rgb(20 22 24 / 0.32), inset 0 0 0 1px var(--kenar); }
+  /* Shadows vanish in forced colours, so the edges become real borders. */
+  @media (forced-colors: active) { .field input:not([type='checkbox']), .field textarea { border: 1px solid; } .check input { appearance: auto; -webkit-appearance: auto; } .check input::before, .check input::after { display: none; } }
+
+  .form__is { display: flex; align-items: center; gap: 0.7em; justify-self: start; max-width: 100%; padding: 0.35em 0.4em 0.35em 0.9em; border-radius: var(--radius-tus); background: var(--yuzey); box-shadow: 0 1px 0 rgb(20 22 24 / 0.12), 0 3px 7px rgb(20 22 24 / 0.1); }
+  .form__is[hidden] { display: none; }
+  .form__is-sil { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 6px; background: none; color: var(--fg-2); }
+  @media (hover: hover) { .form__is-sil:hover { background: var(--bg); color: var(--fg); } }
+
   .form__foot { display: flex; flex-wrap: wrap; gap: var(--space-m); align-items: center; }
+  .form__foot .btn { min-width: 9.5rem; }
   .form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .form__msg { padding: 0.9em 1.1em; border-radius: var(--radius); background: var(--adacayi-acik); color: var(--murekkep); }
-  .form__msg[data-state='err'] { background: #F3DDD3; }
+  .form__msg { padding: 0.9em 1.1em; border-radius: var(--radius-tus); background: var(--adacayi-acik); color: var(--murekkep); }
+  .form__msg[data-state='err'] { background: #F2DFD2; }
   /* Stays in the accessibility tree while empty, so the first message is announced. */
   .form__msg:empty { position: absolute; padding: 0; }
 </style>

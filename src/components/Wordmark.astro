@@ -15,7 +15,7 @@ const { size = 'md', descriptor = true, as: Tag = 'span' } = Astro.props;
 </Tag>
 
 <style>
-  .wordmark { display: inline-grid; justify-items: start; line-height: 1; gap: 0.32em; color: inherit; }
+  .wordmark { display: inline-grid; justify-items: start; line-height: 1; gap: 0.34em; color: inherit; }
   .wordmark__name {
     font-family: var(--font-display);
     font-weight: 560;
@@ -27,12 +27,12 @@ const { size = 'md', descriptor = true, as: Tag = 'span' } = Astro.props;
   }
   .wordmark__desc {
     font-family: var(--font-mono);
-    font-size: 0.56em;
-    letter-spacing: 0.2em;
+    font-size: max(0.62em, 0.6875rem);
+    letter-spacing: 0.055em;
     text-transform: uppercase;
-    opacity: 0.8;
+    opacity: 0.85;
   }
-  .wordmark--sm { font-size: 0.95rem; }
+  .wordmark--sm { font-size: 1rem; }
   .wordmark--md { font-size: 1.15rem; }
   .wordmark--lg { font-size: clamp(1.6rem, 1rem + 2.5vw, 2.6rem); }
 </style>

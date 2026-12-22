@@ -1,23 +1,32 @@
 ---
 import Base from '~/layouts/Base.astro';
-import FretRule from '~/components/FretRule.astro';
+import Zemin from '~/components/Zemin.astro';
 ---
 <Base title="Sayfa bulunamadı" description="Aradığın sayfa burada değil." noindex>
   <section class="wrap section nf">
-    <FretRule frets={12} />
-    <p class="eyebrow">404</p>
-    <h1>Bu sayfa burada değil.</h1>
-    <p class="lead">Taşınmış ya da hiç var olmamış olabilir. Buradan devam edebilirsin:</p>
-    <ul class="nf__links">
-      <li><a href="/atolye">Atölye</a></li>
-      <li><a href="/kahve">Kahve</a></li>
-      <li><a href="/iletisim">İletişim</a></li>
-      <li><a href="/">Ana sayfa</a></li>
-    </ul>
+    <div class="nf__metin">
+      <p class="eyebrow">404</p>
+      <h1>Bu sayfa burada değil.</h1>
+      <p class="lead">Taşınmış ya da hiç var olmamış olabilir. Buradan devam edebilirsin:</p>
+      <ul class="nf__links">
+        <li><a class="btn" href="/">Ana sayfa</a></li>
+        <li><a class="btn btn--ikinci" href="/atolye">Atölye</a></li>
+        <li><a class="btn btn--ikinci" href="/kahve">Kahve</a></li>
+        <li><a class="btn btn--ikinci" href="/iletisim">İletişim</a></li>
+      </ul>
+    </div>
+    <!-- the floor with one stone missing -->
+    <div class="nf__zemin" aria-hidden="true"><Zemin x={0.2} y={0.1} class="nf__karo" /><span class="nf__bosluk"></span></div>
   </section>
 </Base>
 <style>
-  .nf { display: grid; gap: var(--space-m); }
+  .nf { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-2xl); align-items: center; }
+  @media (max-width: 56rem) { .nf { grid-template-columns: 1fr; } }
+  .nf__metin { display: grid; gap: var(--space-m); }
   .nf h1 { font-size: var(--step-6); }
-  .nf__links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-l); font-family: var(--font-display); font-size: var(--step-2); font-variation-settings: 'SOFT' 100; }
+  .nf__links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-s); }
+  .nf__zemin { position: relative; aspect-ratio: 1; max-height: 26rem; border-radius: var(--radius-l); overflow: hidden; }
+  .nf__karo { position: absolute; inset: 0; }
+  .nf__bosluk { position: absolute; left: 50%; top: 50%; width: 9rem; height: 9rem; margin: -4.5rem 0 0 -4.5rem; background: #8A8476; clip-path: var(--sekil-lacivert); }
+  .nf__bosluk::before { content: ''; position: absolute; inset: 0; clip-path: var(--sekil-lacivert); background: linear-gradient(#CFC7B7, #DDD6C8 45%); transform: translateY(5px) scale(0.965); }
 </style>
