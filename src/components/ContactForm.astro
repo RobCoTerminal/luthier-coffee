@@ -50,39 +50,39 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
         <legend>Enstrüman</legend>
         <div class="secim__tuslar">
           {enstrumanlar.map(([deger, ad]) => (
-            <label class="btn btn--ikinci btn--kucuk"><input type="radio" name="enstruman" value={deger} /><i class="tas tas--lacivert" aria-hidden="true"></i>{ad}</label>
+            <label class="btn btn--ikinci btn--kucuk"><input type="radio" name="enstruman" value={deger} /><span class="oyuk" aria-hidden="true"><i class="tas tas--lacivert"></i></span>{ad}</label>
           ))}
         </div>
       </fieldset>
-      <label class="field">
-        <span>Marka ve model <small>(biliyorsan)</small></span>
-        <input class="yuva" name="model" maxlength="120" />
-      </label>
+      <div class="field">
+        <label for={`${id}-model`}>Marka ve model <small>(biliyorsan)</small></label>
+        <input class="yuva" name="model" id={`${id}-model`} maxlength="120" />
+      </div>
     </>
   )}
 
   {konu === 'isbirligi' && (
-    <label class="field">
-      <span>Marka ya da kurum</span>
-      <input class="yuva" name="marka" required maxlength="120" autocomplete="organization" data-bos={L.bos.marka} />
-    </label>
+    <div class="field">
+      <label for={`${id}-marka`}>Marka ya da kurum</label>
+      <input class="yuva" name="marka" id={`${id}-marka`} required maxlength="120" autocomplete="organization" data-bos={L.bos.marka} />
+    </div>
   )}
 
-  <label class="field">
-    <span>{L.mesaj}</span>
-    <textarea class="yuva" name="mesaj" required rows="5" maxlength={posta ? 4000 : 1500} data-bos={L.bos.mesaj}></textarea>
-  </label>
+  <div class="field">
+    <label for={`${id}-mesaj`}>{L.mesaj}</label>
+    <textarea class="yuva" name="mesaj" id={`${id}-mesaj`} required rows="5" maxlength={posta ? 4000 : 1500} data-bos={L.bos.mesaj}></textarea>
+  </div>
 
   <div class:list={{ form__row: posta }}>
-    <label class="field">
-      <span>{L.ad}</span>
-      <input class="yuva" name="ad" required autocomplete="name" maxlength="80" data-bos={L.bos.ad} />
-    </label>
+    <div class="field">
+      <label for={`${id}-ad`}>{L.ad}</label>
+      <input class="yuva" name="ad" id={`${id}-ad`} required autocomplete="name" maxlength="80" data-bos={L.bos.ad} />
+    </div>
     {posta && (
-      <label class="field">
-        <span>{L.iletisim}</span>
-        <input class="yuva" name="iletisim" required autocomplete="email" maxlength="120" inputmode="email" data-bos={L.bos.iletisim} />
-      </label>
+      <div class="field">
+        <label for={`${id}-iletisim`}>{L.iletisim}</label>
+        <input class="yuva" name="iletisim" id={`${id}-iletisim`} required autocomplete="email" maxlength="120" inputmode="email" data-bos={L.bos.iletisim} />
+      </div>
     )}
   </div>
 
@@ -97,13 +97,13 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
     <p class="form__bilgi muted">{siz ? 'Yazdıklarınız WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsünüz. Kişisel verilerinizi nasıl işlediğimiz' : 'Yazdıkların WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsün. Kişisel verilerini nasıl işlediğimiz'} <a href="/kvkk" target="_blank">aydınlatma metninde</a>.</p>
   )}
 
+  <p class="form__msg" role="status"></p>
   <div class="form__foot">
     <button type="submit" class="btn">{posta ? 'Gönder' : L.ac}</button>
     {posta
       ? <p class="form__alt muted">Ya da <a href={wa} rel="noopener">{L.wa}</a>.</p>
       : <p class="form__alt muted">{L.ara} <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a></p>}
   </div>
-  <p class="form__msg" role="status"></p>
 </form>
 
 <script>
@@ -144,6 +144,13 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
       form.addEventListener('reset', () => sec(''));
     }
 
+    // The answer goes right above the key, where the eye is, and into view if it isn't.
+    const bildir = (durum: 'ok' | 'err') => {
+      msg.dataset.state = durum;
+      msg.textContent = form.dataset[durum] || '';
+      msg.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    };
+
     // — before the mailboxes exist: the same answers, written as a WhatsApp message —
     const mesaj = () => {
       const veri = new FormData(form), v = (ad: string) => String(veri.get(ad) ?? '').trim();
@@ -155,8 +162,7 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
       const a = Object.assign(document.createElement('a'), { href: `${form.dataset.wa}?text=${encodeURIComponent(mesaj())}`, rel: 'noopener' });
       if (!matchMedia('(pointer: coarse)').matches) a.target = '_blank';
       a.click();
-      msg.dataset.state = 'ok';
-      msg.textContent = form.dataset.ok || '';
+      bildir('ok');
     };
 
     form.addEventListener('submit', async (e) => {
@@ -174,11 +180,9 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         if (!res.ok) throw new Error(data.error || 'Gönderilemedi');
         form.reset();
-        msg.dataset.state = 'ok';
-        msg.textContent = form.dataset.ok || '';
+        bildir('ok');
       } catch {
-        msg.dataset.state = 'err';
-        msg.textContent = form.dataset.err || '';
+        bildir('err');
       } finally {
         delete form.dataset.busy;
         btn.removeAttribute('aria-disabled'); btn.textContent = 'Gönder';
@@ -190,20 +194,20 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
 </script>
 
 <style>
-  .form { display: grid; gap: var(--space-m); max-width: 44rem; }
+  .form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-m); max-width: 44rem; }
   .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-m); align-items: start; }
   @media (max-width: 40rem) { .form__row { grid-template-columns: 1fr; } }
 
   /* Fields are pockets in the surface. */
   .field { display: grid; gap: 0.5em; align-content: start; }
-  .field > span:first-child, .secim legend { font-size: var(--step-n1); font-family: var(--font-mono); letter-spacing: 0.02em; color: var(--fg-2); padding: 0; }
+  .field > label:not(.check), .secim legend { font-size: var(--step-n1); font-family: var(--font-mono); letter-spacing: 0.02em; color: var(--fg-2); padding: 0; }
   .field small { font-size: inherit; }
   .field input:not([type='checkbox']), .field textarea {
     width: 100%; min-height: 3.25rem; padding: 0.8em 0.95em; border: 0; border-radius: var(--radius-tus); color: var(--fg);
     transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
   }
-  @media (hover: hover) { .field .yuva:hover { --kenar: var(--murekkep-2); } }
-  .field input:not([type='checkbox']):focus, .field textarea:focus { outline: 3px solid color-mix(in oklab, var(--focus) 28%, transparent); outline-offset: 0; --kenar: var(--focus); background: var(--yuzey); }
+  @media (hover: hover) { .field .yuva:hover:not(:focus, [aria-invalid='true']) { --kenar: var(--murekkep-2); } }
+  .field input:not([type='checkbox']):focus, .field textarea:focus { outline: 2px solid var(--focus); outline-offset: 2px; --kenar: var(--focus); background: var(--yuzey); }
   .field [aria-invalid='true'] { --kenar: var(--kiremit-koyu); }
   .field textarea { display: block; resize: vertical; min-height: 9rem; }
   .field :global(.field__not) { font-size: var(--step-n1); color: var(--kiremit-koyu); }
@@ -214,10 +218,13 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
   @media (max-width: 40rem) { .secim__tuslar { display: grid; grid-template-columns: repeat(6, 1fr); } .secim__tuslar > * { grid-column: span 2; } .secim__tuslar > :nth-child(n + 4) { grid-column: span 3; } }
   .secim .btn { padding-inline: 0.95em; font-weight: 500; }
   .secim input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-  .secim .tas { width: 0; margin-right: -0.55em; height: 0.8em; transform: translateY(-0.6em) scale(1.2); opacity: 0; transition: width var(--dur) var(--ease), margin var(--dur) var(--ease), transform var(--birak) var(--yay), opacity 90ms linear; }
-  .secim .btn:has(:checked) { --y: 2px; --tus: color-mix(in oklab, var(--yuzey) 62%, var(--gok)); }
-  .secim .btn:has(:checked) .tas { width: 0.8em; margin-right: 0; transform: none; opacity: 1; }
+  .oyuk { position: relative; flex: none; width: 0.95em; height: 0.95em; background: #8F897C; clip-path: var(--sekil-lacivert); }
+  .oyuk::before { content: ''; position: absolute; inset: 1.5px 1px 0.5px; background: var(--mermer-3); clip-path: var(--sekil-lacivert); }
+  .oyuk .tas { position: absolute; inset: 0; width: auto; height: auto; transform: translateY(-0.6em) scale(1.3); opacity: 0; transition: transform var(--birak) var(--yay), opacity 90ms linear; }
+  .secim .btn:has(:checked) { --y: 2px; --tus: var(--secili); }
+  .secim :checked + .oyuk .tas { transform: none; opacity: 1; } /* outside :has, so older browsers show the choice too */
   .secim .btn:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 4px; }
+  @supports not selector(:has(a)) { .secim :focus-visible + .oyuk { background: var(--focus); } }
 
   /* The box is an empty pocket; ticking it sets a stone. */
   .check { display: grid; grid-template-columns: auto 1fr; gap: 0.85em; align-items: center; min-height: 2.75rem; font-size: 0.9375rem; line-height: 1.45; color: var(--fg-2); cursor: pointer; }
@@ -233,7 +240,7 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
   .check input:checked::after { opacity: 1; transition-delay: 120ms; }
   .check input:active { box-shadow: inset 0 3px 5px rgb(20 22 24 / 0.32), inset 0 0 0 1px var(--kenar); }
   /* Shadows vanish in forced colours, so the edges become real borders. */
-  @media (forced-colors: active) { .field input:not([type='checkbox']), .field textarea { border: 1px solid; } .check input { appearance: auto; -webkit-appearance: auto; } .check input::before, .check input::after { display: none; } }
+  @media (forced-colors: active) { .oyuk { forced-color-adjust: none; background: ButtonBorder; } .oyuk::before { background: Canvas; } .field input:not([type='checkbox']), .field textarea { border: 1px solid; } .check input { appearance: auto; -webkit-appearance: auto; } .check input::before, .check input::after { display: none; } }
 
   .form__is { display: flex; align-items: center; gap: 0.7em; justify-self: start; max-width: 100%; padding: 0.35em 0.4em 0.35em 0.9em; border-radius: var(--radius-tus); background: var(--yuzey); box-shadow: 0 1px 0 rgb(20 22 24 / 0.12), 0 3px 7px rgb(20 22 24 / 0.1); }
   .form__is[hidden] { display: none; }
@@ -246,7 +253,7 @@ const enstrumanlar = [['Elektro gitar', 'Elektro'], ['Akustik gitar', 'Akustik']
   .form__foot { display: flex; flex-wrap: wrap; gap: var(--space-m); align-items: center; }
   .form__foot .btn { min-width: 9.5rem; }
   .form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .form__msg { padding: 0.9em 1.1em; border-radius: var(--radius-tus); background: var(--adacayi-acik); color: var(--murekkep); }
+  .form__msg { scroll-margin-block: 6rem 7rem; padding: 0.9em 1.1em; border-radius: var(--radius-tus); background: var(--adacayi-acik); color: var(--murekkep); }
   .form__msg[data-state='err'] { background: #F2DFD2; }
   /* Stays in the accessibility tree while empty, so the first message is announced. */
   .form__msg:empty { position: absolute; padding: 0; }

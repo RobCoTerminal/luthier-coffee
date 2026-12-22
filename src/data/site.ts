@@ -53,7 +53,7 @@ export const site = {
   phone: { e164: '+905326201080', display: '0532 620 10 80' },
   whatsapp: '905326201080',
   email: {
-    // Turn on once the mailboxes exist and a test form arrives (docs/03, steps 4–6).
+    // Turn on once the mailboxes and the Worker's mail binding exist (docs/03, steps 4–6).
     // While false, no @luthier.coffee address is printed and the forms open
     // WhatsApp with the message filled in, so nothing a visitor writes is lost.
     hazir: false as boolean,

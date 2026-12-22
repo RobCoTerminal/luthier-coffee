@@ -4,7 +4,7 @@
 
 ## In one paragraph
 
-This is the website, brand system and launch plan for **Luthier** (café) and **Gitarabak** (guitar workshop), two trades in one room in Bostanlı, İzmir. The site is built, reviewed and pushed. **It is not live**: no domain, no hosting account and no mailboxes exist yet. The next job is a design and interaction pass (below), then closing the gaps that keep it from being published.
+This is the website, brand system and launch plan for **Luthier** (café) and **Gitarabak** (guitar workshop), two trades in one room in Bostanlı, İzmir. The site is built, designed, reviewed and pushed. **It is not live**: no domain, no hosting account and no mailboxes exist yet. On the build side nothing holds it back any more. What's left before going public is six answers from the owners (`npm run yayin`), a Cloudflare account, and an afternoon with the site on real phones.
 
 ## What was asked for
 
@@ -23,12 +23,14 @@ In the words of the person running the project.
 >
 > "I am planning to get the domain from Cloudflare and continue the systems from there"
 
-**The current job (22.12.2026), not started:**
+**The design pass (22.12.2026), done the same day:**
 > "I really liked that colorful stone-like small bits you put in that top bar. It's kind of like reflecting the floor tiles. It's a very nice touch, and the color and aesthetic and design working around that with the color palettes, they are very important, and let's make sure we refine them. Everything is looking nice so far."
 >
 > "Let's refine health and quality check with the menu, UI and UX elements, all done very tasteful, very aesthetic, unique, tactile and physical feeling, and good taste while a user engages with them, both on mobile devices as well as desktop, computer, web."
 >
 > "Let's bring everything fully ready to a state where it can be attached to a domain and published as soon as ready."
+
+They confirmed later that day that "top bar" meant the band of chips **across the top of the footer**: "I love that touch, so build from it."
 
 **Decided by them:** domain and systems on Cloudflare; the repo is public; the first push went straight to `main` with no pull request; the two Google Maps links are the same place.
 
@@ -39,43 +41,24 @@ In the words of the person running the project.
 | Area | State |
 |---|---|
 | Website | 12 pages in Turkish, on `main`. Not deployed |
-| Form Worker | Built. The mail binding in `wrangler.jsonc` is commented out until the sending subdomain exists, so **a form sent today would show the error message** |
+| Design | The floor is the shop's own, the palette follows its stones, and buttons, fields, cards and menu behave like objects ([02](02-brand-system.md#how-things-behave)). Choices behind it: D15, D16 |
+| Forms | Open the visitor's WhatsApp with the message written, because no mailbox exists. One switch turns them into e-mail ([04](04-website.md#forms)). The Worker for that is built and tested |
+| Café hours | Not shown until confirmed. The site says to call first |
 | Domain | `luthier.coffee` was unregistered on 18.12.2026. `gitarabak.com` is registered to 23.11.2028 in a GoDaddy and Cloudflare account nobody has identified |
-| Mail | Nothing set up. The site already prints `merhaba@`, `atolye@`, `isbirligi@` and `kvkk@luthier.coffee`, which don't exist yet |
+| Mail | Nothing set up. No `@luthier.coffee` address is printed on the site for now |
 | Cloud environment | `luthier-coffee`, tied to this repo. Its network is limited to code hosts, package registries and `api.openstreetmap.org`, so scripts can't fetch most other sites. Its setup script runs `npm ci` |
-| Design pass of 22.12 | Asked for, not started. The only changes made on 22.12 are to this page, the README and one line each in [02](02-brand-system.md) and [04](04-website.md) |
+| Repo history | Commit IDs changed on 22.12.2026. A clone from before that needs to be made again |
 | Where files are | The map of the repo is in the [README](../README.md#layout). Facts live in `src/data/site.ts`, page text in `src/pages/` and `src/content/` |
 
 ## Next, in order
 
-### 1. The design and interaction pass
+### 1. Six answers from the owners
 
-Start by looking: run the site, then compare the chips with the real floor in `src/assets/photos/atolye-salon.jpg` and `kahve-tezgah.jpg`.
+`npm run yayin` prints them: is 0532 620 10 80 on WhatsApp, the legal name and tax details, the KVKK contract for data going abroad, consent from the people in the photos, and a yes to the story and to the list of services. Delete each line from `teyit` in `src/data/site.ts` as it's settled. The list is a default (D19).
 
-**Which "top bar".** The stone chips (`Terrazzo.astro`) appear in two places: a 120 px band **across the top of the footer** on every page (`Footer.astro`, `.ftr__floor`), and the picture panels on the `/dukkan` cards. The header has none. The reading here is that they mean the footer band. If they meant the header, that is a request to bring the chips up there.
+### 2. The site on real phones
 
-**What exists today**, as a starting point:
-- **Palette.** Tokens are in `src/styles/tokens.css`, sources and contrast in [02](02-brand-system.md) §2. The chip colours are typed straight into `Terrazzo.astro` instead of using the tokens, and the pale blue `#6C8FB5` has no token.
-- **Menu.** On desktop, a text nav with a sliding underline. Under 56rem, a full-screen sheet that opens and closes with no transition (`Header.astro`).
-- **Touch and press.** Buttons rise 1 px on hover and settle on press. Links and the nav change their underline. The two home cards zoom their photo slowly. The FAQ "+" turns. The tag cards (`Etiket.astro`), form fields and menu button have no press state, and hover styles aren't limited to devices that hover.
-
-**Left open by the 18.12 review**, because they are matters of taste and belong in this pass:
-- Some text is very small: the header descriptor (about 8.5 px) and a few mono captions (10–12 px).
-- The chip panels on `/dukkan` can read as missing photos.
-- The offers on `/isbirligi` sit in the charcoal workshop room, though they speak for both trades.
-- The green "open" dot in `OpenStatus.astro` isn't a palette colour.
-- The two home cards stack on tablets.
-- The consent checkbox in the form is small (about 13.5 px).
-
-Keep what the review fixed: focus stays inside the open menu, no sideways scroll at 320 px, text contrast of at least 4.5, `prefers-reduced-motion` respected, fonts never inlined (the CSP blocks them). If the palette changes, update the contrast table in [02](02-brand-system.md) §2 and re-render the social cards (`npm run og`).
-
-### 2. What still blocks publishing, on the build side
-
-- `/kvkk` prints "(işletme unvanı eklenecek)" to visitors until the legal name is filled in.
-- **The café's hours are a guess** (the workshop's hours), and the live build shows them as fact. Only the dev build marks unconfirmed items.
-- Decide how the forms and the `@luthier.coffee` addresses behave if the site goes live before the mail does: hold them back, or launch both together.
-- Test on a real iPhone and a real Android phone.
-- Measure page weight again; the figures in [04](04-website.md) are from before the review fixes.
+Only headless Chromium was available here. Open the `workers.dev` address (after step 3 of [03](03-domain-dns-email.md)) on an iPhone and an Android phone, in the shop if possible, and hold it against the real floor. Look at: the feel of the keys, the menu opening and closing, swiping the service tags on `/atolye`, a form opening WhatsApp, the strings under a finger. Then Safari and Firefox on a computer.
 
 ### 3. Launch
 
@@ -83,17 +66,13 @@ The runbook is [03](03-domain-dns-email.md): account and domain (steps 1–2), h
 
 ## Checked, and not checked
 
-**Checked on 22.12.2026:** `npm run check` and `npm run build`: no errors, 12 pages.
-
-**Checked on 18.12.2026**, with no code changed since:
-- Four reviews (Turkish, code and security, accessibility and design, docs), each re-checked by a second reviewer. Every confirmed finding was fixed.
-- The form Worker in `wrangler dev`: valid posts, bot traps, missing fields, an oversized body, with and without JavaScript.
-- In headless Chromium with the production headers: all fonts load, no console errors, no sideways scroll at 320 px, the form sends, the mobile menu keeps focus.
-- No secrets, personal names or private e-mail addresses in the files.
+@@CHECKED@@
 
 **Not checked:**
 - Any real phone, and Safari or Firefox at all.
 - Anything on Cloudflare itself: deployment, headers, real mail delivery.
+- Whether the number is on WhatsApp. The tests stop at the address the form opens.
+- The new wording of `/kvkk` with a lawyer.
 - The environment's setup script in a fresh session (it was only run by hand).
 - Instagram content (every request was rate-limited), menu prices, and whether `luthier.coffee` is priced as a premium name.
 - Whether Cloudflare and Google will sign the KVKK standard contract.
@@ -101,7 +80,6 @@ The runbook is [03](03-domain-dns-email.md): account and domain (steps 1–2), h
 ## Waiting on people
 
 **The person running the project:**
-- Confirm which "top bar" was meant, if the reading above is wrong.
 - Keep the repo public, or make it private. The cost tables, legal to-dos and the `gitarabak.com` recovery plan are readable by anyone.
 
 **The owners:**
@@ -118,10 +96,11 @@ The runbook is [03](03-domain-dns-email.md): account and domain (steps 1–2), h
 npm ci
 npm run dev                      # localhost:4321, unconfirmed items outlined
 npm run teyit                    # open items
+npm run yayin                    # what is left before going public
 npm run check && npm run build
 ```
 
-- **`npm run dev` and `preview` don't apply `public/_headers`.** To test with the real security headers and the form, build, then run `npx wrangler dev` with a copy of `wrangler.jsonc` that has the `send_email` line uncommented. Mail is written to a local file, not sent. This is how the font bug was found.
+- **`npm run dev` and `preview` don't apply `public/_headers`.** To test with the real security headers and the form, build, then run `npx wrangler dev` with a copy of `wrangler.jsonc` that has the `send_email` line uncommented. Set `email.hazir: true` in the copy too, or the forms go to WhatsApp. Mail is written to a local file, not sent.
 - Claude's cloud container already has Playwright and Chromium (`require('playwright')`); don't install them again.
 - **The repo is public.** Keep people's names, private addresses and anything the owners told you in confidence out of files and commit messages.
 

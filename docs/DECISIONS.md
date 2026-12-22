@@ -119,3 +119,34 @@ Each entry is a **default** chosen while building, with the reason and the alter
 
 **Condition:** the café's name is on permanent signage.
 **Alternative:** one profile named Luthier, with the workshop as an additional category ([08](08-local-presence.md)).
+
+### D15 · The floor is traced, the layout is ours
+**Default:** the stones on the site have the real outlines, sizes, colours and proportions of the shop's terrazzo, but our own arrangement.
+**Why:**
+- The floor turned out to be printed tile in two patterns. The pattern belongs to the tile maker; stones of a colour and shape don't.
+- The palette follows the floor, so mustard and mint left the stones: they are in the room, not in the floor.
+
+**To change:** colours in `tokens.css`; how many stones of which colour, and which tiles, in `scripts/build-zemin.mjs`.
+
+### D16 · Things to touch behave like objects in the room
+**Default:** buttons are keys, fields are pockets, a stone set in a pocket marks the current or chosen thing, cards are paper tags on a string ([02](02-brand-system.md#how-things-behave)). The main key is navy on paper, mustard in the workshop, dark sage in the café.
+**Why:** the brief asked for tactile and physical. One small set of objects with fixed rules keeps that from turning into effects.
+**Alternative:** flat buttons and borders, quieter and more ordinary.
+**To change:** "How things behave" in `src/styles/global.css`; travel and spring are `--boy`, `--bas`, `--birak` and `--yay`.
+
+### D17 · The forms open WhatsApp until the mail works
+**Default:** with `email.hazir: false` the form writes the visitor's WhatsApp message and no `@luthier.coffee` address is shown.
+**Why:** the site can go live before the mailboxes without a form that fails or an address that bounces. It also keeps what people write off our server.
+**Depends on:** 0532 620 10 80 being on WhatsApp, which nobody has confirmed (`teyit: whatsapp`).
+**Alternative:** launch the site and the mail together, or show only the phone number until then.
+**To change:** `email.hazir` in `src/data/site.ts`.
+
+### D18 · What nobody confirmed is left out, not guessed
+**Default:** the café's hours and the KVKK transfer guarantee stay off the site while their line is in `teyit`. D12 marked such things for us; this keeps them from visitors too.
+**Alternative:** show the workshop's hours for the café as well. It's one room, so they may well be right.
+**To change:** correct the value, then delete the line.
+
+### D19 · What has to be settled before going public
+**Default:** `yayindanOnce` in `site.ts`: the WhatsApp number, the legal name, the transfer clause, consent from the people in the photos, and the owners' yes to the story and the list of services. `npm run yayin` checks them.
+**Why these:** each is either a legal duty or a statement in the owners' name. Prices, menu details and the shop can follow.
+**To change:** edit the list.

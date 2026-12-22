@@ -1,6 +1,6 @@
 ---
 import Base from '~/layouts/Base.astro';
-import Zemin from '~/components/Zemin.astro';
+import eksikTas from '~/assets/zemin/eksik-tas.svg?url';
 ---
 <Base title="Sayfa bulunamadı" description="Aradığın sayfa burada değil." noindex>
   <section class="wrap section nf">
@@ -16,17 +16,15 @@ import Zemin from '~/components/Zemin.astro';
       </ul>
     </div>
     <!-- the floor with one stone missing -->
-    <div class="nf__zemin" aria-hidden="true"><Zemin x={0.2} y={0.1} class="nf__karo" /><span class="nf__bosluk"></span></div>
+    <img class="nf__zemin" src={eksikTas} alt="" width="800" height="800" />
   </section>
 </Base>
 <style>
   .nf { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-2xl); align-items: center; }
-  @media (max-width: 56rem) { .nf { grid-template-columns: 1fr; } }
+  @media (max-width: 56rem) { .nf { grid-template-columns: minmax(0, 1fr); } }
   .nf__metin { display: grid; gap: var(--space-m); }
   .nf h1 { font-size: var(--step-6); }
   .nf__links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-s); }
-  .nf__zemin { position: relative; aspect-ratio: 1; max-height: 26rem; border-radius: var(--radius-l); overflow: hidden; }
-  .nf__karo { position: absolute; inset: 0; }
-  .nf__bosluk { position: absolute; left: 50%; top: 50%; width: 9rem; height: 9rem; margin: -4.5rem 0 0 -4.5rem; background: #8A8476; clip-path: var(--sekil-lacivert); }
-  .nf__bosluk::before { content: ''; position: absolute; inset: 0; clip-path: var(--sekil-lacivert); background: linear-gradient(#CFC7B7, #DDD6C8 45%); transform: translateY(5px) scale(0.965); }
+  .nf__zemin { justify-self: end; width: 100%; max-width: 26rem; height: auto; border-radius: var(--radius-l); background: var(--mermer-2); }
+  @media (max-width: 56rem) { .nf__zemin { justify-self: start; } }
 </style>

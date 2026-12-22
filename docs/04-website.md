@@ -38,9 +38,11 @@ A static Astro site on Cloudflare Workers with Static Assets, plus one small Wor
 | A workshop service | `src/content/hizmetler/NN-name.md` (`taslak: true` hides it) |
 | The café menu, prices | `src/content/menu/menu.yaml`. Add `fiyat:` to an item and prices appear; with none, the page says prices are on the board |
 | Beans | `src/content/cekirdekler/*.md`. `/kahve#cekirdek` shows origin, process, roast, notes and brew methods; pack size, price, registration number and responsible operator appear once `satista`, `gramaj`, `fiyat`, `kayitNo`, `sorumlu` are filled. `taslak: true` hides a file |
-| Products | `src/content/urunler/*.md`. `durum: stokta` + `satinAl:` URL → "Satın al"; without the URL → "Mesajla sipariş". `gorsel` (a photo in `src/assets/`) replaces the terrazzo panel. Coffee bags: fill `gramaj`, `kayitNo`, `sorumlu` before `stokta` (docs/06 B13) |
+| Products | `src/content/urunler/*.md`. `durum: stokta` + `satinAl:` URL → "Satın al"; without the URL → "Mesajla sipariş". `gorsel` (a photo in `src/assets/`) replaces the drawing. Coffee bags: fill `gramaj`, `kayitNo`, `sorumlu` before `stokta` (docs/06 B13) |
 | Photos | `src/assets/photos/` (JPEG, sRGB). The build makes all sizes |
-| Colours, type, spacing | `src/styles/tokens.css` |
+| Colours, type, spacing | `src/styles/tokens.css`. The floor redraws itself in the new colours at the next build; then run `npm run og` and `python3 scripts/build-icons.py && node scripts/build-icons-png.mjs` for the social cards and icons |
+| How keys, pockets, stones and tags behave | "How things behave" in `src/styles/global.css` ([02](02-brand-system.md#how-things-behave)) |
+| Switch the forms from WhatsApp to e-mail | `email.hazir` in `src/data/site.ts` (see [Forms](#forms)) |
 
 Then `npm run build`, or push to `main` and Workers Builds deploys.
 
@@ -49,10 +51,26 @@ Then `npm run build`, or push to `main` and Workers Builds deploys.
 Anything not confirmed by the owners is listed in `site.ts → teyit` with a note in Turkish. Pages mark the spot with `t('key')`.
 
 - **`npm run dev`**: unconfirmed spots get a dashed outline, with the note as a tooltip.
-- **`npm run teyit`**: prints the list, where each key is used, draft content, and empty legal fields. `--strict` exits non-zero while anything is open, so it can gate a launch.
+- **`npm run teyit`**: prints the list, where each key is used, draft content, and empty legal fields. A star marks what has to be settled before going public. `--strict` exits non-zero while anything is open.
+- **`npm run yayin`**: only the starred items, the legal fields, and whether the mail switch and the Worker's mail binding agree. Exits 1 while something is left. `npm run deploy` runs it first; `npx wrangler deploy` skips it, for a trial on `workers.dev`.
 - **Production builds** show none of the outlines.
 
+Two lines also decide what visitors see. While they are in the list:
+
+| Line | The site |
+|---|---|
+| `hours.kahve` | gives no café hours, tells people to call before coming, shows the workshop's status in the header (and says it is the workshop's), and leaves café hours out of the structured data |
+| `kvkk.aktarim` | describes the transfer abroad in `/kvkk` but doesn't claim the standard contract |
+
+Delete the line once it's confirmed and the fact is published. **`site.hours.kahve` currently holds the workshop's hours: correct it before deleting the line.**
+
 ## Forms
+
+One component (`ContactForm.astro`) serves three topics. Customers get *sen* labels; brands get *siz*. The job picked on a workshop card ("Bu iş için yaz") travels along as a tag (`is`). `site.email.hazir` in `site.ts` decides where a form goes.
+
+**`hazir: false`, as now.** The mailboxes don't exist, so no `@luthier.coffee` address is printed anywhere, and the form writes the visitor's WhatsApp message for them: *"Merhaba, ben Ayşe. … İş: Perde işleri · Enstrüman: Bas gitar"*. On a phone it opens the app, on a computer a new tab. Nothing is sent to this site and the visitor presses send themselves. Without JavaScript the form steps aside for a WhatsApp link and the phone number. `/kvkk` describes this version.
+
+**`hazir: true`**, once the inboxes and the mail binding exist ([03](03-domain-dns-email.md) step 6):
 
 ```
 browser ── POST /api/form ──▶ Worker (worker/index.ts)
@@ -62,25 +80,24 @@ browser ── POST /api/form ──▶ Worker (worker/index.ts)
                                └─ env.MAILER.send({ from: form@bildirim…, to, replyTo: visitor's e-mail if given, subject, text })
 ```
 
-- One form component (`ContactForm.astro`) serves three topics. Customers get *sen* labels; brands get *siz*.
-- **With JavaScript**: the form submits inline and shows the result in place.
+- **With JavaScript**: missing fields get a note in the page's own words, the form submits inline, the button stays pressed while it sends, and the result shows in place.
 - **Without JavaScript**: the browser checks the required fields itself, then it posts normally and redirects to `/tesekkurler`, or to `/hata` if a check fails.
 - If the visitor left only a phone number there is no Reply-To. Call or WhatsApp them: replying goes to `form@bildirim…`, which has no inbox.
 - The site stores no form content. The Worker caps the body at 20 KB (also for chunked requests with no length), strips control characters, and limits each field's length.
 - No Turnstile or other third-party script (D3). If spam gets through, add Cloudflare's rate limiting on `/api/form` first, Turnstile second.
 
-**Tested locally** (`wrangler dev` with the mail binding, 18.12.2026):
+**Tested locally** in `wrangler dev` with the production headers:
 
-| Case | Result |
-|---|---|
-| Valid intake | 200, mail to `atolye@` with Reply-To set, Turkish intact |
-| Honeypot / too fast | 200 / 303, no mail |
-| Missing "okudum" / missing brand on İş birliği | 400 with a Turkish message |
-| GET, unknown `/api/x` | 405, 404 |
-| No-JS post | 303 → `/tesekkurler` |
-| Unknown page | 404 page |
-| `/menu` | 302 → `/kahve#menu` |
-| Security headers | present |
+| Case | Result | Tested |
+|---|---|---|
+| WhatsApp mode: desktop, phone, without JavaScript | the right text, new tab / same tab / links instead of the form | 22.12 |
+| Valid intake, with a job picked | 200, mail to `atolye@` with the job, Reply-To and Turkish intact | 22.12 |
+| No-JS post | 303 → `/tesekkurler` | 22.12 |
+| Honeypot / too fast | 200 / 303, no mail | 18.12 |
+| Missing "okudum" / missing brand on İş birliği | 400 with a Turkish message | 18.12 |
+| GET, unknown `/api/x` | 405, 404 | 18.12 |
+| Unknown page, `/menu`, `/shop` | 404 page, 302 → `/kahve#menu`, 301 → `/dukkan` | 22.12 |
+| Security headers | present, nothing blocked on any page | 22.12 |
 
 ## Security and privacy
 
@@ -101,19 +118,24 @@ Other privacy measures:
 - **Instagram** is linked, never embedded.
 - **Cloudflare features that set cookies** (Bot Fight Mode challenges, for example) would change the "no cookies" statement. If one is turned on, update `/cerezler` first.
 
-## Performance (measured 18.12.2026, local preview, before the review fixes)
+## Performance (measured 22.12.2026, local preview)
 
-Measure again before launch: the review removed one script and stopped three fonts being inlined.
+What a first visit downloads, scrolled to the bottom, text files compressed the way Cloudflare does (Brotli):
 
-| Page | Requests | Transfer (decoded) | HTML gzip | Notes |
-|---|---|---|---|---|
-| `/` desktop | 12 | ~700 KB | 34 KB | inline map is 22 KB gzipped |
-| `/atolye` mobile | 10 | ~310 KB | 14 KB | |
-| `/kahve` mobile | 9 | ~320 KB | 10 KB | |
+| Page | Phone (390 px, 3×) | Desktop (1440 px) |
+|---|---|---|
+| `/` | 798 KB | 607 KB |
+| `/atolye` | 416 KB | 494 KB |
+| `/kahve` | 531 KB | 447 KB |
+| `/hikaye` | 573 KB | 433 KB |
+| `/dukkan` | 248 KB | 248 KB |
+| `/isbirligi` | 245 KB | 245 KB |
+| `/iletisim` | 254 KB | 301 KB |
 
-Fonts are about 200 KB of that and are cached across pages. Photos are AVIF. The two biggest wins already taken:
-- the map, from 138 KB to 52 KB raw by using integer relative paths and one path per layer;
-- the footer terrazzo, from 27 KB to about 7 KB per page with one path per colour.
+- 200–260 KB of that is fonts and 16 KB is the floor, both downloaded once and cached for every page. The rest is mostly photos (AVIF).
+- Scripts are inlined in the page and small; there is no framework in the browser.
+- Layout shift stays under 0.03 on every page measured (0.1 is the limit for "good").
+- The map is an inline SVG of about 22 KB compressed, on `/` and `/iletisim`.
 
 ## Accessibility
 
@@ -121,16 +143,19 @@ Fonts are about 200 KB of that and are cached across pages. Photos are AVIF. The
 - Skip link; visible focus ring (`--focus`, navy, 10:1 on paper); every colour pair used for text passes AA ([02](02-brand-system.md#2-colour)).
 - The mobile menu is a native `popover`, the FAQ uses `<details>`, and the open/closed status is plain text.
 - Decorative SVGs are `aria-hidden`. The map has a `<title>` and `<desc>`.
-- `prefers-reduced-motion` respected.
+- `prefers-reduced-motion`: nothing travels, swings or slides. Forced colours: the edges that shadows draw become borders.
+- Every stop on every page was tabbed through on 22.12.2026 at 390 and 1440 px: each shows a focus ring and none hides under the header.
 
 ## Build scripts
 
 | Command | Does |
 |---|---|
 | `npm run dev` / `build` / `preview` | Astro |
-| `npm run check` | Type-check (`astro check`); clean on 18.12.2026 |
+| `npm run check` | Type-check (`astro check`); clean on 22.12.2026 |
 | `npm run teyit` | Unconfirmed-facts report |
-| `npm run deploy` | build + `wrangler deploy` (Workers Builds does this on push) |
+| `npm run yayin` | What is left before going public; exits 1 while something is |
+| `npm run deploy` | `yayin`, build, `wrangler deploy` (Workers Builds builds and deploys on push, without the `yayin` check) |
+| `npm run zemin` | Draw the floor from the traced stones and the palette. Runs by itself before `dev` and `build` |
 | `npm run fonts` | Re-subset fonts from `@fontsource` (needs Python `fonttools` + `brotli`) |
 | `npm run map` | Redraw the map: fetches the bounding box once from the OSM API, or pass a saved `.osm` file after `--` |
 | `npm run og` | Re-render the three social cards (`public/og/*.jpg`) with Playwright, which is not in `package.json`: run `npm i --no-save playwright && npx playwright install chromium` first |
@@ -140,6 +165,6 @@ Fonts are about 200 KB of that and are cached across pages. Photos are AVIF. The
 See [03 § Step 3](03-domain-dns-email.md#step-3--put-the-site-on-it-builder-15-min). In short:
 1. Connect the repo in Workers Builds: build `npm run build`, deploy `npx wrangler deploy`.
 2. Then uncomment `routes` in `wrangler.jsonc` for the custom domain.
-3. Then uncomment `send_email` once the sending subdomain is onboarded.
+3. Then uncomment `send_email` once the sending subdomain is onboarded, set `email.hazir: true`, send a test form of each kind, and delete the `email` line from `teyit`.
 
 Branch previews come free: Workers Builds gives each non-production branch a preview URL, `noindex` by default.

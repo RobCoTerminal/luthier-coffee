@@ -11,8 +11,8 @@ document.querySelectorAll<HTMLElement>('.etiket').forEach((el) => {
   const it = (yon: number, guc: number) => {
     if (durgun.matches || performance.now() - son < 700) return;
     son = performance.now();
-    // The same push turns a wide card less than a narrow one.
-    const aci = yon * guc * Math.min(1.5, 420 / el.offsetWidth);
+    // The same push turns a wide or tall tag less than a small one: its foot moves 4–5 px at most.
+    const aci = yon * guc * Math.min(1.5, 420 / el.offsetWidth, 330 / el.offsetHeight);
     el.animate(SALINIM.map((k) => ({ rotate: `${(k * aci).toFixed(3)}deg` })), { duration: 1700, easing: 'ease-in-out' });
   };
   // A rail the tags hang from can swing them too (pages/atolye.astro).
@@ -21,6 +21,7 @@ document.querySelectorAll<HTMLElement>('.etiket').forEach((el) => {
   el.addEventListener('pointerenter', (e) => {
     if (e.pointerType !== 'mouse') return;
     const r = el.getBoundingClientRect();
+    if (e.clientY > r.bottom - 110) return; // reaching for the key at the foot: hold still
     const yandan = e.clientX < r.left + 24 || e.clientX > r.right - 24;
     it(e.clientX < r.left + r.width / 2 ? -1 : 1, yandan ? 0.9 : 0.45);
   });

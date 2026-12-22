@@ -106,6 +106,7 @@ a:hover { text-decoration-color: currentColor; }
 .btn {
   --tus: var(--action);
   --tus-fg: var(--action-fg);
+  --y: 0px;   /* for browsers without @property */
   --boy: 4px; /* height of the side wall, and how far the key can travel */
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
@@ -118,7 +119,7 @@ a:hover { text-decoration-color: currentColor; }
   transform: translateY(var(--y));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 calc(var(--boy) - var(--y)) 0 color-mix(in oklab, var(--tus) 66%, black),
+    0 calc(var(--boy) - var(--y)) 0 var(--action-duvar),
     0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.32);
   transition: --y var(--birak) var(--yay), background-color var(--dur) var(--ease);
 }
@@ -131,7 +132,7 @@ a:hover { text-decoration-color: currentColor; }
 .btn--ikinci {
   --tus: var(--yuzey); --tus-fg: var(--fg);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px color-mix(in oklab, var(--fg) 13%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(28 30 31 / 0.13),
     0 calc(var(--boy) - var(--y)) 0 var(--duvar),
     0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.22);
 }
@@ -143,7 +144,7 @@ a:hover { text-decoration-color: currentColor; }
 }
 .lane-atolye .etiket .btn--ikinci {
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 1px color-mix(in oklab, var(--fg) 13%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(28 30 31 / 0.13),
     0 calc(var(--boy) - var(--y)) 0 var(--duvar),
     0 calc(var(--boy) + 2px - var(--y)) calc(5px - var(--y)) rgb(20 22 24 / 0.22);
 }
@@ -167,7 +168,8 @@ a:hover { text-decoration-color: currentColor; }
 .tas--arduvaz { --renk: var(--arduvaz); --sekil: var(--sekil-arduvaz); }
 .tas--komur { --renk: var(--komur); --sekil: var(--sekil-komur); }
 .tas--kum { --renk: var(--kum); --sekil: var(--sekil-kum); }
-@media (forced-colors: active) { .tas { forced-color-adjust: none; } .btn, .yuva { border: 1px solid; } }
+/* Forced colours drop shadows, gradients and backgrounds: edges become borders, and stones take the system's highlight. */
+@media (forced-colors: active) { .tas { forced-color-adjust: none; background: Highlight; } .btn, .yuva { border: 1px solid; } }
 
 /* The floor. scripts/build-zemin.mjs draws it; one file, cached for every page. */
 .zemin { --karo: clamp(19rem, 26vw, 25rem); background: var(--mermer-2) url('../assets/zemin/zemin.svg') var(--zx, 0) var(--zy, 0) / calc(var(--karo) * 6) auto; }

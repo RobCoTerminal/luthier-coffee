@@ -161,10 +161,17 @@ const faqLd = {
         hiz = 0;
       }, 70);
     }, { passive: true });
+    const git = (n: number, behavior: ScrollBehavior) => ray.scrollTo({ left: kartlar[n].offsetLeft - kartlar[0].offsetLeft, behavior });
     taslar.forEach((a, n) => a.addEventListener('click', (e) => {
       e.preventDefault();
-      ray.scrollTo({ left: kartlar[n].offsetLeft - kartlar[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      git(n, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+      kartlar[n].querySelector<HTMLElement>('.sor')?.focus({ preventScroll: true });
     }));
+    // Tabbing to a key on the next tag: snapping would pull the rail back, so bring the whole tag in.
+    ray.addEventListener('focusin', (e) => {
+      const el = e.target as HTMLElement, n = kartlar.findIndex((k) => k.contains(el));
+      if (n >= 0 && el.matches(':focus-visible') && ray.scrollWidth > ray.clientWidth) git(n, 'auto');
+    });
   }
 </script>
 
@@ -172,7 +179,7 @@ const faqLd = {
   .a-hero { padding-top: var(--space-l); }
   .a-hero__rule { margin-bottom: var(--space-2xl); }
   .a-hero__grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-xl); align-items: end; }
-  @media (max-width: 56rem) { .a-hero__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 56rem) { .a-hero__grid { grid-template-columns: minmax(0, 1fr); } }
   .a-hero h1 { font-size: min(var(--step-7), 17vw); line-height: 0.95; margin-top: var(--space-s); }
   .a-hero__side { display: grid; gap: var(--space-m); }
   .a-hero__photo { margin-top: var(--space-2xl); }
@@ -184,11 +191,10 @@ const faqLd = {
     .hizmetler { grid-template-columns: repeat(3, 1fr); }
     .hizmetler > :global(li:last-child:nth-child(2n+1)) { grid-column: auto; }
     .hizmetler > :global(li:last-child:nth-child(3n+1)) { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; column-gap: var(--space-xl); }
-    .hizmetler > :global(li:last-child:nth-child(3n+1) > *) { grid-column: 1; }
-    .hizmetler > :global(li:last-child:nth-child(3n+1) > .kapsam),
-    .hizmetler > :global(li:last-child:nth-child(3n+1) > .aciklama),
-    .hizmetler > :global(li:last-child:nth-child(3n+1) > .alt) { grid-column: 2; }
-    .hizmetler > :global(li:last-child:nth-child(3n+1) > .kapsam) { grid-row: 1 / span 2; align-self: start; padding-top: 0.4em; }
+    .hizmetler > :global(li:last-child:nth-child(3n+1) > :not(.etiket__ip, .etiket__no)) { grid-column: 1; }
+    .hizmetler > :global(li:last-child:nth-child(3n+1) > .aciklama) { grid-column: 2; grid-row: 3; }
+    .hizmetler > :global(li:last-child:nth-child(3n+1) > .alt) { grid-column: 1; grid-row: 3; align-self: end; }
+    .hizmetler > :global(li:last-child:nth-child(3n+1) > .kapsam) { grid-column: 2; grid-row: 1 / span 2; align-self: start; padding-top: 0.4em; }
   }
   /* the wide last tag is a grid; the others are columns, so their keys line up */
   .hizmetler > :global(li:not(:last-child)) { display: flex; flex-direction: column; }
@@ -206,12 +212,14 @@ const faqLd = {
     .hizmetler > :global(li) { display: flex !important; flex-direction: column; flex: 0 0 min(86%, 22rem); scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: 7rem; }
     .ray-taslar { display: flex; justify-content: center; margin-top: 0.2rem; }
     .ray-taslar a { display: grid; place-items: center; flex: 0 1 2.9rem; height: 2.9rem; }
-    .oyuk { position: relative; width: 1.15rem; height: 1.15rem; background: #11151A; clip-path: var(--sekil); }
-    .oyuk::before { content: ''; position: absolute; inset: 1.5px 1px 0.5px; background: var(--pano-3); clip-path: var(--sekil); }
+    .oyuk { position: relative; width: 1.15rem; height: 1.15rem; background: #8B9299; clip-path: var(--sekil); }
+    /* a hole in a dark wall is darker than the wall; the light catches its lower lip */
+    .oyuk::before { content: ''; position: absolute; inset: 0.5px 1px 1.5px; background: #15191C; clip-path: var(--sekil); }
     .oyuk .tas { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; transform: translateY(-0.5rem) scale(1.3); transition: transform var(--birak) var(--yay), opacity 90ms linear; }
     .ray-taslar a[aria-current] .tas { opacity: 1; transform: none; }
     .ray-taslar .tas--lacivert { --renk: #4C6BA6; } /* navy is too close to the wall at this size */
   }
+  @media (forced-colors: active) { .oyuk { forced-color-adjust: none; background: ButtonBorder; } .oyuk::before { background: Canvas; } }
   .hizmetler h3 { font-size: var(--step-2); }
   .ozet { font-size: var(--step-0); }
   .kapsam { padding-left: 1.1em; display: grid; gap: 0.25em; font-size: 0.95em; }
@@ -254,5 +262,5 @@ const faqLd = {
   details p { padding: 0 0 var(--space-s); max-width: 60ch; color: var(--fg-2); }
 
   .form-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--space-2xl); align-items: start; }
-  @media (max-width: 56rem) { .form-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 56rem) { .form-grid { grid-template-columns: 1fr; gap: var(--space-l); } }
 </style>

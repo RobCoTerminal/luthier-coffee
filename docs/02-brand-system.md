@@ -16,53 +16,71 @@ In running Turkish text the person is the ***usta***, not "luthier". *Luthier* i
 
 ## 2. Colour
 
-Every swatch is named after the thing it was sampled from.
+**The floor sets the palette.** The terrazzo is the one surface both counters stand on, so its stones come first and everything else was tuned to sit beside them (22.12.2026). They were measured on the shop's own photos, with the perspective taken out and the room's warm light evened out. Every swatch is named after the thing it came from.
+
+**The stones**
+
+| Token | Hex | On the floor | Role |
+|---|---|---|---|
+| `--arduvaz` / `-koyu` | `#71818D` / `#4C5B67` | slate, the most common | stones; text-safe slate |
+| `--somon` | `#DDA47A` | salmon | stones, tag rings |
+| `--komur` | `#2E3840` | near-black | stones, dust |
+| `--kiremit` / `-koyu` | `#A25E38` / `#86472A` | brick | map pin, "closed" stone; text accents, form errors |
+| `--zeytin` / `-koyu` | `#B9B276` / `#66622B` | olive | stones; "open" stone |
+| `--kum` | `#C9BEAD` | stone grey | stones |
+| `--gok` | `#A3BBC3` | duck-egg blue | stones, the tint of a chosen key (`--secili`) |
+| `--saman` | `#EEDFAE` | butter, rare | stones |
+| `--lacivert` | `#223A66` | navy, the rarest and largest | **the main key on paper**, focus ring, pier marker |
+
+Mustard and mint are in the room (the stools, the chairs) but not in the floor, so they left the stones. Mint left the palette.
+
+**The room**
 
 | Token | Hex | From | Role |
 |---|---|---|---|
-| `--mermer` | `#F4F0E8` | marble tabletops | page paper |
-| `--mermer-2` | `#EAE3D6` | | cards |
-| `--mermer-3` | `#DED5C4` | | hairlines on paper |
-| `--pano` | `#2F3337` | charcoal pegboard | workshop surfaces |
-| `--pano-2` / `-3` | `#3B4045` / `#4A5056` | | raised charcoal, hairlines on charcoal |
-| `--murekkep` | `#1D1E1B` | | text |
-| `--murekkep-2` | `#55544C` | | secondary text on paper |
-| `--tas` | `#B9B2A3` | | secondary text on charcoal |
-| `--adacayi` | `#8FA79D` | sage fluted bar front | café room, favicon |
-| `--adacayi-koyu` | `#3F5B52` | | sage text and buttons on paper |
-| `--adacayi-acik` | `#DCE5DF` | | café lane wash |
-| `--mese` / `-koyu` | `#C38A47` / `#7E5226` | oak butcher block | warm accents, text-safe oak |
-| `--hardal` | `#D8A83C` | mustard stool, the yellow box | primary button on charcoal |
-| `--kiremit` / `-koyu` | `#B9522B` / `#9C4220` | terracotta terrazzo chip | the map pin, the closed-status dot; text accents (prices, FAQ markers, current page in the mobile menu, the e-mail signature link) |
-| `--lacivert` | `#25395B` | navy terrazzo chip | focus ring, the pier marker |
-| `--nane` | `#C3E2D5` | mint chairs | terrazzo chips, small highlights |
+| `--mermer` | `#F5F2EB` | marble tabletops | page paper |
+| `--mermer-2` | `#EBE6DB` | the floor between the stones | cards, footer, form sections |
+| `--mermer-3` | `#D9D2C4` | | hairlines on paper |
+| `--derz` | `#D3CBBB` | the joints between the tiles | floor joints |
+| `--pano` / `-2` / `-3` | `#2C3238` / `#394047` / `#4D555D` | charcoal pegboard, nudged towards the black stone | workshop surfaces, raised, hairlines |
+| `--murekkep` / `-2` | `#1C1E1F` / `#53534D` | | text, secondary text on paper |
+| `--tas` | `#BDB6A8` | | secondary text on charcoal |
+| `--adacayi` / `-koyu` / `-acik` | `#8FA79D` / `#37544B` / `#DBE4DF` | sage fluted bar front | favicon; the main key and text in the café; café wash |
+| `--mese` / `-koyu` | `#C38A47` / `#7A4F26` | oak butcher block | warm accents, text-safe oak |
+| `--hardal` | `#D9A93B` | mustard stool, the yellow box | the main key in the workshop |
 
-**Contrast** (WCAG 2.2, computed 18.12.2026). AA needs 4.5 for body text and 3 for large text.
+**Contrast** (WCAG 2.2, computed 22.12.2026). Text needs 4.5, large text and control edges 3.
 
-| Pair | Ratio | OK for |
-|---|---|---|
-| `murekkep` on `mermer` | 14.74 | everything |
-| `murekkep-2` on `mermer` / `mermer-2` | 6.70 / 5.97 | body text |
-| `adacayi-koyu` on `mermer` | 6.53 | body text, buttons |
-| `adacayi-koyu` on `adacayi-acik` | 5.77 | body text |
-| `mese-koyu` on `mermer` | 5.92 | body text |
-| `kiremit-koyu` on `mermer` | 5.75 | text accents, body text |
-| `kiremit` on `mermer` | 4.29 | **large text only**, graphics |
-| `lacivert` on `mermer` | 10.18 | everything |
-| `mermer` on `pano` | 11.20 | everything |
-| `tas` on `pano` | 6.04 | secondary text |
-| `hardal` on `pano` | 5.81 | text, buttons |
-| `murekkep` on `hardal` | 7.65 | button labels |
-| `murekkep` on `adacayi` | 6.53 | text on the sage swatch |
-| `murekkep` on `nane` | 12.09 | everything |
+| Text | on `mermer` | on `mermer-2` | on `adacayi-acik` |
+|---|---|---|---|
+| `murekkep` | 14.97 | 13.45 | 12.89 |
+| `murekkep-2` | 6.93 | 6.22 | 5.96 |
+| `adacayi-koyu` | 7.42 | 6.66 | 6.39 |
+| `lacivert` | 10.07 | 9.05 | 8.67 |
+| `kiremit-koyu` | 6.37 | 5.72 | |
+| `mese-koyu` | 6.32 | 5.67 | |
+| `arduvaz-koyu` | 6.26 | 5.63 | |
+| `zeytin-koyu` | 5.61 | 5.04 | 4.83 |
+| `kiremit` | 4.48, **large text and graphics only** | 4.02 | |
+
+| Pair | Ratio |
+|---|---|
+| `mermer` on `pano` | 11.59 |
+| `tas` on `pano` / `pano-2` | 6.43 / 5.21 |
+| `hardal` on `pano` | 5.98 |
+| `murekkep` on `hardal` (workshop keys) | 7.72 |
+| `mermer` on `lacivert` / `adacayi-koyu` (keys) | 10.07 / 7.42 |
+| `--kenar`, the edge of a field: on `mermer` / `mermer-2` / `pano` / `adacayi-acik` | 3.62 / 3.25 / 4.12 / 3.16 |
 
 **Lane rooms.** Pages and sections switch rooms with one class:
 
 | Class | Room | Used for |
 |---|---|---|
-| `.lane-atolye` | charcoal paper, `hardal` actions | the workshop |
-| `.lane-kahve` | pale sage, `adacayi-koyu` actions | the café |
-| `.lane-kagit` | marble paper | neutral pages |
+| `.lane-atolye` | charcoal, `hardal` keys | the workshop |
+| `.lane-kahve` | pale sage, `adacayi-koyu` keys | the café |
+| `.lane-kagit` | the floor's ground colour, `lacivert` keys | forms and neutral sections |
+
+A room sets the colour of its main key (`--action`), its raised surface (`--yuzey`), the side wall under it (`--duvar`) and the edge of its pockets (`--kenar`), so one component works in all of them.
 
 ## 3. Type
 
@@ -87,12 +105,27 @@ Each motif is a component. None is decoration for its own sake: each one is a re
 
 | Motif | Component | Real reference |
 |---|---|---|
-| **Etiket**: the paper tag a luthier ties to a headstock | `Etiket.astro` | The card shape used for services, offers and products, with a punched hole and clipped corners. The same object becomes the bag label and the hang tag (§7). |
-| **Six strings** | `Strings.astro` | A section divider whose line weights follow a real 10–46 set (.010 .013 .017 .026 .036 .046). The three wound strings carry a winding texture. |
+| **The floor** | `Zemin.astro`, `scripts/build-zemin.mjs` | 93 stones traced from the shop's terrazzo, with their real outline, size and colour, laid into three tiles (taken as 60 cm) in the proportions counted on the photos. The tiles are laid turned, the way a tiler would. Only the stones are the floor's; the layout is ours, because the printed pattern belongs to the tile maker. It runs across the top of the footer, under the phone menu, under the offers on `/isbirligi` and under the products on `/dukkan`, drawn true to size: a strap end, spilled beans, a folded shirt. On `/404` one stone is missing. |
+| **Etiket**: the paper tag a luthier ties to a headstock | `Etiket.astro` | The card shape for services, offers and products: clipped corners, a real hole, a ring in a stone's colour, a string. It hangs from the hole and swings; `yerde` lays it on the floor instead. The same object becomes the bag label and the hang tag (§7). |
+| **Six strings** | `Strings.astro` | A section divider whose line weights follow a real 10–46 set (.010 .013 .017 .026 .036 .046). The three wound strings carry a winding texture. Draw a finger or the mouse across and they ring; a thick string swings slower and longer than a thin one. |
 | **Fret rule** | `FretRule.astro` | Fret positions for a 648 mm (25.5″) scale, *L × (1 − 2^(−n/12))*, like a slotting template. |
-| **Terrazzo** | `Terrazzo.astro` | Seeded chips in terracotta, mustard, navy, sage, oak, mint, ink and a pale blue (#6C8FB5), as on the floor; `tone="quiet"` uses four muted greys for placeholders. The same seed always gives the same pattern. Used in the band across the top of the footer and on the `/dukkan` cards. The brief of 22.12.2026 singles this motif out as the one to refine the palette around ([HANDOFF](HANDOFF.md)). |
 | **Fluting** | CSS on the café hero | The sage fluted bar front. |
 | **Spec line** | `.mono` / `.eyebrow` | Workshop measurements and café recipes written the same way. |
+
+### How things behave
+
+Everything you can touch acts like a thing in the room, lit from above. The rules live at the top of the "How things behave" part of `src/styles/global.css`; new parts should reuse them.
+
+| Class | It is | It does |
+|---|---|---|
+| `.btn` | a **key** with a side wall | goes down the moment it's pressed (60 ms), stays down while it works, springs back (420 ms). `.btn--ikinci` is cut from the room's own surface, `.btn--kucuk` is small |
+| `.yuva` | a **pocket** cut into the surface | holds things: text fields, the tick box |
+| `.tas` | a **stone** from the floor | set in a pocket it means "this one": the current page, a ticked box, a chosen answer, open or closed. It is never the only sign: the current page is also bold, open and closed are written out |
+| `.etiket` | a **paper tag** on a string | swings when it's touched and when the rail stops; its foot moves 5 px at most, and it holds still when you reach for the key on it |
+
+- A press answers a finger at once. Hover effects only exist where there is a mouse.
+- Under `prefers-reduced-motion` nothing travels, swings or slides. In forced-colours mode the edges become real borders.
+- Going to another page, the stone under the current item slides to its new place and a shared photo grows into the next one (`@view-transition`, no script).
 
 ## 5. Voice
 

@@ -61,15 +61,17 @@ const waSiparis = (ad: string) => `https://wa.me/${site.whatsapp}?text=${encodeU
 </Base>
 
 <style>
-  .d-head { padding-block: var(--space-2xl) var(--space-l); display: grid; gap: var(--space-m); }
+  .d-head { padding-block: var(--space-2xl) var(--space-l); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-m); }
   .d-head h1 { font-size: min(var(--step-6), 15vw); }
-  .urunler { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-xl) var(--space-m); padding-top: 1rem; }
+  .urunler { list-style: none; padding: 0; display: grid; gap: var(--space-xl) var(--space-m); padding-top: 1rem; }
+  @media (min-width: 45rem) { .urunler { grid-template-columns: repeat(auto-fit, minmax(max(13rem, 30%), 1fr)); } } /* three across, also on a tablet */
+  .urunler > :global(li) { display: flex; flex-direction: column; }
   .urun__gorsel { aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--mermer-2); margin-bottom: var(--space-xs); }
   .urun__gorsel img { width: 100%; height: 100%; object-fit: cover; }
   .urun__ad { font-size: var(--step-2); }
   .urun__etiket { display: grid; grid-template-columns: auto 1fr; gap: 0.2em 1em; font-size: var(--step-n1); color: var(--fg-2); }
   .urun__etiket dd { margin: 0; overflow-wrap: anywhere; }
-  .urun__alt { display: flex; align-items: center; gap: var(--space-s); margin-top: var(--space-xs); flex-wrap: wrap; }
+  .urun__alt { display: flex; align-items: center; gap: var(--space-s); margin-top: auto; padding-top: var(--space-xs); flex-wrap: wrap; }
   .durum { font-size: var(--step-n2); letter-spacing: 0.1em; text-transform: uppercase; padding: 0.35em 0.7em; border-radius: 999px; border: 1px solid currentColor; }
   .durum--yakında { color: var(--mese-koyu); }
   .durum--stokta { color: var(--adacayi-koyu); }

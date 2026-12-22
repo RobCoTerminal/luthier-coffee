@@ -32,7 +32,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
       <span class="teller" aria-hidden="true"></span>
     </button>
   </div>
-  <div id="mobil-menu" popover class="sheet">
+  <div id="mobil-menu" popover class="sheet" role="dialog" aria-label="Menü" tabindex="-1" autofocus>
     <div class="wrap sheet__top">
       <a href="/" class="hdr__home"><Wordmark size="sm" /><span class="visually-hidden">, ana sayfa</span></a>
       <button popovertarget="mobil-menu" popovertargetaction="hide" class="btn btn--ikinci btn--kucuk hdr__menu" aria-label="Menüyü kapat">
@@ -88,6 +88,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   .hdr__nav a > span { display: block; transition: transform var(--birak) var(--yay); }
   /* The stone waits just above its place, and drops into it. */
   .hdr__nav .tas { position: absolute; left: 50%; bottom: 0.34rem; width: 0.82rem; height: 0.82rem; margin-left: -0.41rem; opacity: 0; transform: translateY(-0.45rem) rotate(-28deg) scale(0.7); transition: transform var(--birak) var(--yay), opacity 120ms linear; }
+  .hdr__nav a[aria-current='page'] { font-weight: 700; } /* some stones are pale on paper, so the word carries it too */
   .hdr__nav a[aria-current='page'] .tas { opacity: 1; transform: none; view-transition-name: isaret; }
   @media (hover: hover) { .hdr__nav a:hover .tas { opacity: 1; transform: none; } }
   .hdr__nav a:focus-visible .tas { opacity: 1; transform: none; }
@@ -100,6 +101,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   /* three strings, thin to thick */
   .teller { width: 1.25rem; height: 0.95rem; background: linear-gradient(currentColor, currentColor) 0 0 / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) 0 46% / 100% 1.75px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 100% 2.75px no-repeat; }
   @media (max-width: 74rem) { .hdr__status { display: none; } }
+  .hdr__in { container-type: inline-size; }
+  @container (max-width: 66rem) { .hdr__status { display: none; } } /* the same limit, counting enlarged text */
   @media (max-width: 56rem) { .hdr__nav { display: none; } .hdr__menu { display: inline-flex; } }
 
   .sheet {
@@ -110,12 +113,14 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   }
   .sheet:popover-open { display: flex; flex-direction: column; clip-path: inset(0); transition-duration: 380ms; }
   @starting-style { .sheet:popover-open { clip-path: inset(0 0 100% 0); } }
+  .sheet:focus { outline: none; }
   .sheet::backdrop { background: none; }
   .sheet__top { display: flex; align-items: center; min-height: 4.5rem; flex: none; }
   .sheet ul { list-style: none; padding: 0; border-top: 1px solid var(--mermer-3); }
   .sheet li { border-bottom: 1px solid var(--mermer-3); }
   .sheet nav a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.9rem; min-height: clamp(3.1rem, 8.2dvh, 4.4rem); text-decoration: none; }
   .sheet__ad { font-family: var(--font-display); font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.3rem); font-variation-settings: 'SOFT' 100; line-height: 1.1; transition: transform var(--birak) var(--yay); }
+  .sheet a[aria-current='page'] .sheet__ad { font-weight: 600; }
   .sheet__not { font-size: var(--step-n2); color: var(--murekkep-2); }
   /* A pocket cut to the shape of its stone: a dark rim, a lit floor. */
   .oyuk { position: relative; width: 1.65rem; height: 1.65rem; background: #8F897C; clip-path: var(--sekil); }
@@ -131,6 +136,13 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   @media (prefers-reduced-motion: no-preference) {
     .sheet:popover-open li, .sheet:popover-open .sheet__alt { animation: yerlesir 420ms var(--ease) backwards; animation-delay: calc(60ms + var(--i, 6) * 28ms); }
     @keyframes yerlesir { from { opacity: 0; transform: translateY(-0.7rem); } }
+  }
+
+  @media (forced-colors: active) {
+    .teller { background: none; border-block: 2px solid; }
+    .teller::before { content: ''; display: block; border-top: 2px solid; margin-top: calc(0.475rem - 3px); }
+    .oyuk { forced-color-adjust: none; background: ButtonBorder; }
+    .oyuk::before { background: Canvas; }
   }
 
   /* Browsers without popover (Safari ≤ 16.3) would show the sheet in the page

@@ -72,7 +72,7 @@ Cloudflare Registrar requires Cloudflare DNS, and it can't register `.tr` / `.co
    - Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
    - Node comes from `.nvmrc`.
 2. The first deploy lands on `luthier.<account>.workers.dev`. Check it there.
-3. In `wrangler.jsonc`, uncomment the `routes` line (`luthier.coffee`, `custom_domain: true`) and push. Cloudflare creates the DNS record and certificate itself.
+3. Run `npm run yayin`: it lists what still has to be settled before strangers see the site. Then, in `wrangler.jsonc`, uncomment the `routes` line (`luthier.coffee`, `custom_domain: true`) and push. Cloudflare creates the DNS record and certificate itself.
 4. **www**:
    - Add `A www 192.0.2.1`, **proxied** (a placeholder; it never gets reached).
    - Add **Rules → Redirect Rules → Single Redirect**: when hostname equals `www.luthier.coffee`, redirect dynamically to `concat("https://luthier.coffee", http.request.uri.path)`, status 301, preserve query string.
@@ -129,8 +129,8 @@ The form Worker sends through Cloudflare's **Email Service** `send_email` bindin
 1. **Compute → Email Service → Email Sending → Onboard domain**: onboard the subdomain **`bildirim.luthier.coffee`**, not the apex.
    - Onboarding adds `p=reject` DMARC on whatever domain you onboard, if that domain has none. On a subdomain it can't touch the apex, where Workspace sends real mail ([docs](https://developers.cloudflare.com/email-service/configuration/domains/)).
 2. **Email Routing → Destination addresses**: add `merhaba@`, `atolye@`, `isbirligi@` and click the verification links that arrive in Workspace.
-3. In `wrangler.jsonc`, uncomment the `send_email` block. It already restricts the sender to `form@bildirim.luthier.coffee` and the recipients to those three. Push.
-4. Send one form of each kind from the live site and check that each lands in the right inbox, with *Reply* going to the visitor (when they entered an e-mail address).
+3. In `wrangler.jsonc`, uncomment the `send_email` block. It already restricts the sender to `form@bildirim.luthier.coffee` and the recipients to those three. In `src/data/site.ts`, set `email.hazir: true`: until then the forms open WhatsApp and no address is printed. Push.
+4. Send one form of each kind from the live site and check that each lands in the right inbox, with *Reply* going to the visitor (when they entered an e-mail address). Then delete the `email` line from `teyit`.
 
 Don't turn on **Email Routing** (inbound) for the apex: it requires Cloudflare MX and would take mail away from Workspace.
 

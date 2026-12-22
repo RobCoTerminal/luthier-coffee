@@ -7,7 +7,7 @@ import MapBlock from '~/components/MapBlock.astro';
 import Hours from '~/components/Hours.astro';
 import OpenStatus from '~/components/OpenStatus.astro';
 import { site } from '~/data/site';
-import atolyePano from '~/assets/photos/atolye-pano.jpg';
+import atolyeGitarlar from '~/assets/photos/atolye-gitarlar.jpg';
 import kahveTezgah from '~/assets/photos/kahve-tezgah.jpg';
 import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
 ---
@@ -29,7 +29,7 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
 
   <section class="lanes wrap" aria-label="İki tezgâh">
     <a class="lane lane--atolye" href="/atolye">
-      <Photo src={atolyePano} alt="Atölye duvarı: perde eğeleri, pensler ve kumpaslarla dolu pano, stüdyo hoparlörleri ve tezgâh." sizes="(min-width: 56rem) 50vw, 100vw" ratio="4 / 5" position="30% 50%" eager />
+      <Photo src={atolyeGitarlar} alt="Atölye: pencerenin önünde asılı dört gitar, altında tezgâhında çalışan usta." sizes="(min-width: 56rem) 50vw, 100vw" ratio="4 / 5" position="50% 0%" eager />
       <div class="lane__tag lane-atolye">
         <p class="eyebrow">Atölye</p>
         <h2 class="lane__name">{site.lanes.atolye.name}</h2>
@@ -41,7 +41,7 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
       <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu kahve tezgâhı; meşe tezgâh üstü, espresso makinesi ve kahve rafı." sizes="(min-width: 56rem) 50vw, 100vw" ratio="4 / 5" position="40% 60%" eager />
       <div class="lane__tag lane-kahve">
         <p class="eyebrow">Kahve</p>
-        <h2 class="lane__name">{site.lanes.kahve.name}</h2>
+        <h2 class="lane__name" lang="en">{site.lanes.kahve.name}</h2>
         <p>Espresso, filtre kahve, Türk kahvesi ve çay.</p>
         <span class="btn btn--kucuk lane__go">Menüye geç <span aria-hidden="true">→</span></span>
       </div>
@@ -96,29 +96,24 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
     <div class="visit__hours">
       <Hours lane="kahve" title="Kahve barı" />
       <Hours lane="atolye" title="Atölye" />
+      <div class="ig">
+        <p class="eyebrow">Instagram</p>
+        <p>Tezgâhta bugün ne var, orada:<br /><a href={site.social.instagramAtolye} rel="noopener">@{site.lanes.atolye.instagram}</a> ve <a href={site.social.instagramKahve} rel="noopener">@{site.lanes.kahve.instagram}</a></p>
+      </div>
     </div>
-  </section>
-
-  <section class="section--tight wrap ig">
-    <p class="eyebrow">Instagram</p>
-    <p class="ig__links">
-      <a href={site.social.instagramAtolye} rel="noopener">@{site.lanes.atolye.instagram}</a>
-      <a href={site.social.instagramKahve} rel="noopener">@{site.lanes.kahve.instagram}</a>
-    </p>
-    <p class="muted">Tezgâhta bugün ne var, orada.</p>
   </section>
 </Base>
 
 <style>
   .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-xl); align-items: end; padding-block: var(--space-2xl) var(--space-xl); }
-  @media (max-width: 56rem) { .hero { grid-template-columns: 1fr; gap: var(--space-m); } }
+  @media (max-width: 56rem) { .hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-m); } }
   .hero h1 { font-size: var(--step-7); line-height: 0.95; margin-top: var(--space-s); }
   .hero__side { display: grid; gap: var(--space-m); padding-bottom: 0.6em; }
   @media (min-width: 74.01rem) { .hero__side :global(.open-status) { display: none; } } /* the header already says it */
 
   .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s); }
   @media (max-width: 40rem) { .lanes { grid-template-columns: 1fr; } }
-  .lane { position: relative; display: block; text-decoration: none; }
+  .lane { position: relative; display: block; text-decoration: none; border-radius: var(--radius-l); overflow: clip; } /* the plate's shadow stays on the photo */
   .lane :global(.photo) { border-radius: var(--radius-l); overflow: hidden; }
   .lane--atolye :global(.photo) { view-transition-name: foto-atolye; }
   .lane--kahve :global(.photo) { view-transition-name: foto-kahve; }
@@ -128,7 +123,6 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
   @media (hover: hover) { .lane:hover .lane__tag { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 0 rgb(20 22 24 / 0.5), 0 14px 26px rgb(12 14 16 / 0.42); } }
   .lane:active .lane__tag { transform: translateY(1px); transition-duration: var(--bas); }
   .lane:active .lane__go { --y: 2px; transition-duration: var(--bas); }
-  .lane:focus-visible { border-radius: var(--radius-l); }
   .lane__name { font-size: var(--step-3); font-variation-settings: 'SOFT' 100, 'WONK' 0; }
   .lane__go { justify-self: start; margin-top: 0.7em; }
   @media (min-width: 40.01rem) and (max-width: 56rem) { .lane__tag { left: 0.6rem; right: 0.6rem; bottom: 0.6rem; padding: var(--space-s); } .lane__name { font-size: var(--step-2); } }
@@ -137,18 +131,15 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
 
   .ayar__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l) var(--space-m); padding-top: 1rem; }
   @media (max-width: 48rem) { .ayar__grid { grid-template-columns: 1fr; } }
+  .ayar__grid > :global(*) { display: flex; flex-direction: column; } /* both spec lines sit at the foot */
   .ayar h3 { font-size: var(--step-2); }
-  .spec { font-size: var(--step-n1); letter-spacing: 0.12em; color: var(--fg-2); border-top: 1px dashed var(--rule); padding-top: 0.8em; margin-top: 0.4em; }
+  .spec { font-size: var(--step-n1); letter-spacing: 0.12em; color: var(--fg-2); border-top: 1px dashed var(--rule); padding-top: 0.8em; margin-top: auto; }
 
   .salon__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-2xl); align-items: center; }
   @media (max-width: 56rem) { .salon__grid { grid-template-columns: 1fr; } }
   .salon__text { display: grid; gap: var(--space-m); }
 
-  .visit__hours { display: grid; grid-template-columns: repeat(2, minmax(0, 20rem)); gap: var(--space-xl); margin-top: var(--space-xl); }
-  @media (max-width: 40rem) { .visit__hours { grid-template-columns: 1fr; } }
+  .visit__hours { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-l) var(--space-xl); margin-top: var(--space-xl); }
 
-  .ig { display: grid; gap: var(--space-s); border-top: 1px solid var(--rule); padding-top: var(--space-xl); }
-  .ig__links { display: flex; flex-wrap: wrap; gap: 0.2em var(--space-l); font-family: var(--font-display); font-size: var(--step-4); font-variation-settings: 'SOFT' 100; }
-  .ig__links a { text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
-  .ig__links a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .ig > p + p { margin-top: 0.6em; color: var(--fg-2); overflow-wrap: anywhere; }
 </style>

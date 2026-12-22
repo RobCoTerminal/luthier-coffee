@@ -97,7 +97,7 @@ const h = top * 2 + gap * (set.length - 1);
   .strings--labels { grid-template-columns: auto 1fr; }
   .strings svg { display: block; width: 100%; overflow: visible; fill: none; }
   .strings__line { pointer-events: none; }
-  .strings--ink .strings__line { stroke: color-mix(in oklab, var(--fg) 72%, transparent); }
+  .strings--ink .strings__line { stroke: var(--fg); opacity: 0.72; }
   .strings--nickel .strings__line { stroke: #A9ADAF; }
   .strings__wind { stroke: var(--bg); opacity: 0.55; pointer-events: none; }
   .strings__labels {

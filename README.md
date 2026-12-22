@@ -8,6 +8,7 @@ The site is in Turkish. The docs are in English, with the Turkish terms kept.
 npm ci
 npm run dev        # http://localhost:4321, unconfirmed facts outlined
 npm run teyit      # what still needs the owners' word
+npm run yayin      # what is left before going public
 npm run build      # → dist/
 npm run check      # type-check
 ```
@@ -36,14 +37,15 @@ src/
   data/site.ts         hours, contact, legal identity, the teyit list. Start here
   content/             services (hizmetler), menu, beans (cekirdekler), products (urunler)
   pages/               one file per page
-  components/          Etiket, Strings, FretRule, Terrazzo, MapBlock, ContactForm, …
-  styles/tokens.css    colour, type and spacing tokens
+  components/          Etiket, Strings, FretRule, Zemin, MapBlock, ContactForm, …
+  styles/              tokens.css: colour, type, spacing · global.css: how keys, pockets and stones behave
+  data/taslar.json     the stones traced from the floor
   lib/tr.ts            Turkish time suffixes (17.00’ye), prices
   assets/              photos, subset fonts, the map
 worker/index.ts        /api/form → Cloudflare Email Service
 ops/mta-sts/           MTA-STS policy Worker for the mail domain
 public/                _headers, _redirects, icons, social cards
-scripts/               fonts, map, icons, social cards, teyit report
+scripts/               the floor, fonts, map, icons, social cards, teyit report
 brand/                 email signature
 ```
 

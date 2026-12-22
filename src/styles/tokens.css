@@ -53,9 +53,11 @@
   --focus: var(--lacivert);
   --action: var(--lacivert);      /* the main key in this room */
   --action-fg: var(--mermer);
+  --action-duvar: #0F1D37;        /* its side wall: the same colour in shade */
   --yuzey: #FBF9F4;               /* a raised surface in this room: secondary keys */
   --duvar: #A79F8F;               /* and its side wall */
   --kenar: #837E72;               /* edge of a field or an empty pocket (3:1) */
+  --secili: #D9E1E1;              /* a key that stays down: the surface, tinted duck-egg */
 
   /* — stone shapes: eight of the large stones in the floor, one per colour — */
   --sekil-kiremit: polygon(91% 8%, 100% 73%, 72% 92%, 34% 95%, 0% 63%, 60% 5%);
@@ -125,6 +127,7 @@
   --focus: var(--hardal);
   --action: var(--hardal);
   --action-fg: var(--murekkep);
+  --action-duvar: #7B5F1D;
   --yuzey: var(--pano-2);
   --duvar: #15191C;
   --kenar: #8B9299;
@@ -138,6 +141,7 @@
   --rule: #C1CEC7;
   --accent: var(--adacayi-koyu);
   --action: var(--adacayi-koyu);
+  --action-duvar: #1B2C27;
   --yuzey: #F3F6F3;
   --duvar: #8FA097;
   --kenar: #75807A;

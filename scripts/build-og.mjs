@@ -39,7 +39,7 @@ h1{font-weight:420;font-variation-settings:'SOFT' 60,'WONK' 0;font-optical-sizin
 // Each photo stands on the floor, the way the counter and the bench do.
 const cards = {
   'og-luthier': { bg: renk('mermer'), fg: renk('murekkep'), derz: renk('mermer-2'), eyebrow: 'Bostanlı · Karşıyaka · İzmir', title: 'Aynı oda,<br>iki tezgâh.', photo: 'src/assets/photos/kahve-tezgah.jpg', pos: '40% 60%', radius: '14px 14px 0 0', kay: '-100px -60px' },
-  'og-atolye': { bg: renk('pano'), fg: renk('mermer'), derz: renk('mermer-2'), eyebrow: 'Atölye · Gitarabak', title: 'Gitara<br>bakıyoruz.', photo: 'src/assets/photos/atolye-pano.jpg', pos: '30% 50%', radius: '14px 14px 0 0', accent: renk('hardal'), kay: '-900px -330px' },
+  'og-atolye': { bg: renk('pano'), fg: renk('mermer'), derz: renk('mermer-2'), eyebrow: 'Atölye · Gitarabak', title: 'Gitara<br>bakıyoruz.', photo: 'src/assets/photos/atolye-gitarlar.jpg', pos: '50% 0%', radius: '14px 14px 0 0', accent: renk('hardal'), kay: '-900px -330px' },
   'og-kahve': { bg: renk('adacayi-acik'), fg: renk('murekkep'), derz: renk('mermer-2'), eyebrow: 'Kahve · <span lang="en">Luthier Coffee</span>', title: 'Kahve,<br>gitarların<br>yanında.', photo: 'src/assets/photos/kahve-tezgah.jpg', pos: '45% 55%', radius: '999px 999px 0 0', flutes: true, punto: 74, kay: '-520px -20px' },
 };
 const browser = await chromium.launch();

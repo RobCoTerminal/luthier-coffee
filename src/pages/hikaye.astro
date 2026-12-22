@@ -19,14 +19,14 @@ import kahveBar from '~/assets/photos/kahve-bar.jpg';
         <p>Bostanlı’da bir köşe dükkânda teller değişti, perdeler düzeltildi, sesi kısılmış gitarlar yeniden çalınır oldu. Tezgâhın başında gitarı yalnızca onaran değil, çalan biri vardı. İyi bir gitarın elde nasıl durması gerektiğini çalarak bilen biri.</p>
         <p>Sonra odanın bir yanına bir kahve tezgâhı kuruldu. Gitarını getiren beklerken kahvesini içsin, kahveye gelen de tezgâhta ne yapıldığını görsün diye.</p>
         <h2>Neden Luthier?</h2>
-        <p><em>Luthier</em>, Fransızcada telli çalgı yapan ve onaran usta demek; sözcük, lavta anlamına gelen <em>luth</em>’ten geliyor. Kahve barına da bu adı verdik, çünkü bu oda hâlâ her şeyden önce bir ustanın odası.</p>
+        <p><em lang="fr">Luthier</em>, Fransızcada telli çalgı yapan ve onaran usta demek; sözcük, lavta anlamına gelen <em lang="fr">luth</em>’ten geliyor. Kahve barına da bu adı verdik, çünkü bu oda hâlâ her şeyden önce bir ustanın odası.</p>
         <p>Bugün aynı odada iki tezgâh var. Biri meşe, öbürü adaçayı yeşili. İkisi de ayar işi.</p>
       </div>
       <div class="story__photos">
         <Photo src={atolyeSalon} alt="Kahve masaları ve metal sandalyeler; arkada atölye tezgâhı, duvarda asılı gitarlar." ratio="4 / 5" sizes="(min-width: 56rem) 40vw, 100vw" radius="l" />
-        <Photo src={kahveBar} alt="Kahve barı: mozaik lamba, espresso makinesi ve kahve rafı." ratio="4 / 3" sizes="(min-width: 56rem) 40vw, 100vw" radius="l" />
       </div>
     </div>
+    <div class="wrap story__bar"><Photo src={kahveBar} alt="Kahve barı: mozaik lamba, espresso makinesi ve kahve rafı." ratio="4 / 3" position="50% 62%" sizes="(min-width: 82rem) 78rem, 100vw" radius="l" /></div>
     <div class="wrap"><Strings labels /></div>
   </article>
 </Base>
@@ -35,8 +35,9 @@ import kahveBar from '~/assets/photos/kahve-bar.jpg';
   .story__head { padding-block: var(--space-2xl) var(--space-xl); }
   .story__head h1 { font-size: min(var(--step-7), 17vw); line-height: 0.95; margin-top: var(--space-s); }
   .story__body { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-2xl); padding-bottom: var(--space-2xl); }
-  @media (max-width: 56rem) { .story__body { grid-template-columns: 1fr; } }
+  @media (max-width: 56rem) { .story__body { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--space-l); } }
   .story__text .lead { max-width: 30ch; }
-  .story__photos { display: grid; gap: var(--space-m); align-content: start; }
+  .story__bar { padding-bottom: var(--space-2xl); }
+  @media (min-width: 56rem) { .story__bar :global(.photo) { --ratio: 21 / 9 !important; } }
   .story :global(.strings) { margin-bottom: var(--space-2xl); }
 </style>
