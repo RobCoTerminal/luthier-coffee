@@ -94,4 +94,4 @@ The structured data on the site mirrors the two-profile setup: a `CafeOrCoffeeSh
 
 ## Link previews
 
-The social cards (`public/og/*.jpg`, 1200×630, 82–102 KB) stay under WhatsApp's limit. If a card changes, **give it a new file name**: Meta and WhatsApp cache previews by URL. Test with Meta's Sharing Debugger and one real WhatsApp message after launch.
+The social cards (`public/og/*.jpg`, 1200×630, 127–132 KB) stay under WhatsApp's limit. If a card changes, **give it a new file name**: Meta and WhatsApp cache previews by URL. Test with Meta's Sharing Debugger and one real WhatsApp message after launch.

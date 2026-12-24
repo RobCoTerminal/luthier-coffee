@@ -47,7 +47,7 @@ Site built and tested; domain registered; Workspace mail; the form mailing the r
 Beans and straps first, through a hosted Turkish shop linked from `/dukkan`, with the legal pieces in place first. See [05-commerce-roadmap.md](05-commerce-roadmap.md) and [06-legal-checklist.md](06-legal-checklist.md).
 
 **3 · Ideas, not plans**
-- **A setup card with every repaired guitar**, printed in the same mono spec-line style as the site: string gauge, neck relief, action at the 12th fret, the date. A coffee recipe card in the same format (dose, yield, time) goes in every bean bag. It's one object across both lanes, and people keep it.
+- **A setup card with every repaired guitar**, lettered like the labels on the site: string gauge, neck relief, action at the 12th fret, the date. A coffee recipe card in the same format (dose, yield, time) goes in every bean bag. It's one object across both lanes, and people keep it.
 - **Evenings in the room.** Small listening or playing nights when the workshop is closed, announced on Instagram and listed on the site.
 - **A collaboration roast** with an İzmir roaster, labelled like a string pack.
 

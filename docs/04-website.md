@@ -118,42 +118,47 @@ Other privacy measures:
 - **Instagram** is linked, never embedded.
 - **Cloudflare features that set cookies** (Bot Fight Mode challenges, for example) would change the "no cookies" statement. If one is turned on, update `/cerezler` first.
 
-## Performance (measured 22.12.2026, local preview)
+## Performance (measured 24.12.2026, local preview)
 
 What a first visit downloads, scrolled to the bottom, text files compressed the way Cloudflare does (Brotli):
 
 | Page | Phone (390 px, 3×) | Desktop (1440 px) |
 |---|---|---|
-| `/` | 835 KB | 578 KB |
-| `/atolye` | 369 KB | 447 KB |
-| `/kahve` | 514 KB | 430 KB |
-| `/hikaye` | 556 KB | 525 KB |
-| `/dukkan` | 229 KB | 229 KB |
-| `/isbirligi` | 227 KB | 227 KB |
-| `/iletisim` | 238 KB | 241 KB |
+| `/` | 741 KB | 500 KB |
+| `/atolye` | 297 KB | 375 KB |
+| `/kahve` | 451 KB | 367 KB |
+| `/hikaye` | 461 KB | 429 KB |
+| `/dukkan` | 156 KB | 156 KB |
+| `/isbirligi` | 154 KB | 154 KB |
+| `/iletisim` | 169 KB | 170 KB |
 
-- 185–215 KB of that is fonts and 16 KB is the floor, both downloaded once and cached for every page. The rest is mostly photos (AVIF).
+- 106–126 KB of that is fonts and about 16 KB is the floor, both downloaded once and cached for every page. The rest is mostly photos (AVIF).
 - Scripts are inlined in the page and small; there is no framework in the browser.
-- Layout shift stays under 0.1 (the limit for "good") on every page, on a slowed connection and processor. Until our fonts arrive the page uses fonts the device already has, stretched to the same width (`src/styles/fonts-yedek.css`), so text barely moves when they do.
+- Layout shift stays under 0.05 on every page at 390 and 1440 px with the fonts held back 1.5 seconds (0.1 is the limit for "good"). Until our fonts arrive the page uses fonts the device already has, stretched to the same width (`src/styles/fonts-yedek.css`), so text barely moves when they do.
 - On the home page only the first photo loads at once; the second waits, which brought the first one in about 0.6 s sooner on a slow phone connection.
 - The map is an inline SVG of about 22 KB compressed, on `/` and `/iletisim`.
 
 ## Accessibility
 
 - `lang="tr"` on the page; foreign brand words carry their own `lang`.
-- Skip link; visible focus ring (`--focus`, navy, 10:1 on paper); every colour pair used for text passes AA ([02](02-brand-system.md#2-colour)).
+- Skip link; visible focus ring (`--focus`, the deep teal, 11.5:1 on paper; pale on charcoal); every colour pair used for text passes AA ([02](02-brand-system.md#2-colour)).
 - The mobile menu is a native `popover`. In browsers without it a script opens the same sheet, and without the script the links wrap under the name. The FAQ uses `<details>`, and the open/closed status is plain text.
 - Decorative SVGs are `aria-hidden`. The map has a `<title>` and `<desc>`.
 - `prefers-reduced-motion`: nothing travels, swings or slides. Forced colours: the edges that shadows draw become borders.
-- Every stop on every page was tabbed through on 22.12.2026 at 390 and 1440 px: each shows a focus ring and none hides under the header.
+- Every stop on the 8 test pages was tabbed through on 22.12.2026 at 390 and 1280 px: each shows a focus ring and none hides under the header.
 
 ## Older browsers
 
-The build aims at Chrome 90, Safari 15 and Firefox 102 (`cssTarget` in `astro.config.mjs`). Three things look harmless and aren't:
+The build aims at Chrome 90, Safari 15 and Firefox 102 (`cssTarget` in `astro.config.mjs`). These look harmless and aren't:
 
 - No `@starting-style` in any stylesheet. With it in the shared one, Chrome 117 to 121 crash on the second page. Use a keyframe.
-- Don't put a transition on a custom property such as `--y`. Safari 16.4 to 18.4 miscalculate the font size while it runs, and the key shrinks away from the finger. Move `transform` and `box-shadow`.
+- Don't put a transition on a custom property such as `--y`. Safari 16.4 to 18.4 miscalculate the font size while it runs, and the button shrinks away from the finger. Move `transform` and `box-shadow`.
 - Don't size a grid column by text (`auto`) where the text can break. Safari 18 and later keep the width from before the font arrived. Use flex, as the coffee menu does.
+- No `color-mix()` in a declaration that also has a `var()`. Browsers without it (Chrome before 111, Safari before 16.2, Firefox before 113) accept the line and then drop the whole property, and a plain line above it doesn't help. Write the mixed colour out.
+- `:has()` only as an extra (missing in Chrome before 105 and Firefox before 121). What it shows needs a second sign, like the stone in the chosen instrument.
+- An absolutely placed `<input>` needs its own `width` and `height`; `inset: 0` doesn't stretch it, and its focus ring collapses to a bar.
+
+**Testing in the old browsers.** They come from hosts the cloud environment allows, into a temporary folder: Safari's engine as `webkit2gtk-driver` from the Ubuntu archives, one `debootstrap` per release (22.04 has 2.36, 24.04 has 2.44, 25.04 has 2.48); Firefox as conda-forge packages with `geckodriver`; old Chrome from Google's Chromium snapshots and Chrome for Testing. On Linux, WebKit 2.36 ignores the weight of variable fonts; Safari doesn't.
 
 ## Build scripts
 
@@ -161,11 +166,12 @@ The build aims at Chrome 90, Safari 15 and Firefox 102 (`cssTarget` in `astro.co
 |---|---|
 | `npm run dev` / `build` / `preview` | Astro |
 | `npm run check` | Type-check (`astro check`); clean on 22.12.2026 |
+| `npm audit` | On 24.12.2026: 5 warnings (2 high), all one chain, the SVG tool Astro uses while building. Nothing of it reaches visitors, and it only reads our own drawings. npm's only offer is going back to Astro 5: don't; update Astro when it moves |
 | `npm run teyit` | Unconfirmed-facts report |
 | `npm run yayin` | What is left before going public; exits 1 while something is |
 | `npm run onizleme` | Build the test site into `dist-onizleme`; with `-- --gonder` also put it online ([below](#the-test-site)) |
 | `npm run deploy` | `yayin`, build, `wrangler deploy` (Workers Builds builds and deploys on push, without the `yayin` check) |
-| `npm run zemin` | Draw the floor from the traced stones and the palette. Runs by itself before `dev` and `build` |
+| `npm run zemin` | Draw the floor from the traced stones and the palette, and the tiled wall for `/kahve`. Runs by itself before `dev` and `build` |
 | `npm run fonts` | Re-subset fonts from `@fontsource` (needs Python `fonttools` + `brotli`) |
 | `npm run map` | Redraw the map: fetches the bounding box once from the OSM API, or pass a saved `.osm` file after `--` |
 | `npm run og` | Re-render the three social cards (`public/og/*.jpg`) with Playwright, which is not in `package.json`: run `npm i --no-save playwright && npx playwright install chromium` first |
