@@ -18,7 +18,8 @@
     "og": "node scripts/build-og.mjs",
     "zemin": "node scripts/build-zemin.mjs",
     "onizleme": "node scripts/onizleme.mjs",
-    "deploy": "npm run yayin && npm run build && wrangler deploy"
+    "deploy": "npm run yayin && npm run build && wrangler deploy",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -32,7 +33,12 @@
     "@fontsource-variable/libre-caslon-condensed": "^5.3.2",
     "@fontsource-variable/vollkorn": "^5.3.1",
     "@fontsource/libre-caslon-text": "^5.3.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",
     "wrangler": "^4.176.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   }
 }

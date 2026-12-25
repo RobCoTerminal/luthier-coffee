@@ -1,0 +1,8 @@
+dist*/
+.astro/
+.wrangler/
+package-lock.json
+*.md
+src/assets/
+src/data/taslar.json
+src/styles/fonts.css

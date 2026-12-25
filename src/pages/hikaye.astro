@@ -6,39 +6,109 @@ import { t } from '~/data/site';
 import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
 import kahveBar from '~/assets/photos/kahve-bar.jpg';
 ---
-<Base title="Hikâye" description="Gitarabak bir müzisyenin gitar atölyesi olarak başladı; bugün aynı odada bir kahve barıyla birlikte: Luthier.">
+
+<Base
+  title="Hikâye"
+  description="Gitarabak bir müzisyenin gitar atölyesi olarak başladı; bugün aynı odada bir kahve barıyla birlikte: Luthier."
+>
   <article class="story">
     <header class="wrap story__head">
-      <h1>Bir müzisyenin <br />atölyesi.</h1>
+      <h1>
+        Bir müzisyenin <br />
+        atölyesi.
+      </h1>
     </header>
 
     <div class="wrap story__body" {...t('hikaye')}>
       <div class="prose story__text">
-        <p class="lead">Gitarabak, bir müzisyenin atölyesi olarak başladı. Adı da işini anlatıyordu: gitara bakmak.</p>
-        <p>Bostanlı’da bir köşe dükkânda teller değişti, perdeler düzeltildi, sesi kısılmış gitarlar yeniden çalınır oldu. Tezgâhın başında gitarı yalnızca onaran değil, çalan biri vardı. İyi bir gitarın elde nasıl durması gerektiğini çalarak bilen biri.</p>
-        <p>Sonra odanın bir yanına bir kahve tezgâhı kuruldu. Gitarını getiren beklerken kahvesini içsin, kahveye gelen de tezgâhta ne yapıldığını görsün diye.</p>
+        <p class="lead">
+          Gitarabak, bir müzisyenin atölyesi olarak başladı. Adı da işini anlatıyordu: gitara
+          bakmak.
+        </p>
+        <p>
+          Bostanlı’da bir köşe dükkânda teller değişti, perdeler düzeltildi, sesi kısılmış gitarlar
+          yeniden çalınır oldu. Tezgâhın başında gitarı yalnızca onaran değil, çalan biri vardı. İyi
+          bir gitarın elde nasıl durması gerektiğini çalarak bilen biri.
+        </p>
+        <p>
+          Sonra odanın bir yanına bir kahve tezgâhı kuruldu. Gitarını getiren beklerken kahvesini
+          içsin, kahveye gelen de tezgâhta ne yapıldığını görsün diye.
+        </p>
         <h2>Neden Luthier?</h2>
-        <p><em lang="fr">Luthier</em>, Fransızcada telli çalgı yapan ve onaran usta demek; sözcük, lavta anlamına gelen <em lang="fr">luth</em>’ten geliyor. Kahve barına da bu adı verdik, çünkü bu oda hâlâ her şeyden önce bir ustanın odası.</p>
+        <p>
+          <em lang="fr">Luthier</em>, Fransızcada telli çalgı yapan ve onaran usta demek; sözcük,
+          lavta anlamına gelen <em lang="fr">luth</em>’ten geliyor. Kahve barına da bu adı verdik,
+          çünkü bu oda hâlâ her şeyden önce bir ustanın odası.
+        </p>
         <p>Bugün aynı odada iki tezgâh var. Biri meşe, öbürü adaçayı yeşili. İkisi de ayar işi.</p>
-        <p class="btns"><a class="btn" href="/atolye">Atölyeye geç</a><a class="btn btn--ikinci" href="/kahve">Kahveye geç</a></p>
+        <p class="btns">
+          <a class="btn" href="/atolye">
+            Atölyeye geç
+          </a>
+          <a class="btn btn--ikinci" href="/kahve">
+            Kahveye geç
+          </a>
+        </p>
       </div>
       <div class="story__photos">
-        <Photo src={atolyeSalon} alt="Kahve masaları ve metal sandalyeler; arkada atölye tezgâhı, duvarda asılı gitarlar." ratio="4 / 5" sizes="(min-width: 56rem) 40vw, 100vw" />
+        <Photo
+          src={atolyeSalon}
+          alt="Kahve masaları ve metal sandalyeler; arkada atölye tezgâhı, duvarda asılı gitarlar."
+          ratio="4 / 5"
+          sizes="(min-width: 56rem) 40vw, 100vw"
+        />
       </div>
     </div>
-    <div class="wrap story__bar"><Photo src={kahveBar} alt="Kahve barı: mozaik lamba, espresso makinesi ve kahve rafı." ratio="4 / 3" position="50% 62%" sizes="(min-width: 82rem) 78rem, 100vw" /></div>
-    <div class="wrap"><Strings labels /></div>
+    <div class="wrap story__bar">
+      <Photo
+        src={kahveBar}
+        alt="Kahve barı: mozaik lamba, espresso makinesi ve kahve rafı."
+        ratio="4 / 3"
+        position="50% 62%"
+        sizes="(min-width: 82rem) 78rem, 100vw"
+      />
+    </div>
+    <div class="wrap">
+      <Strings labels />
+    </div>
   </article>
 </Base>
 
 <style>
-  .story__head { padding-block: var(--space-2xl) var(--space-xl); }
-  .story__head h1 { font-size: min(var(--step-7), 18vw); }
-  .story__body { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-2xl); padding-bottom: var(--space-2xl); }
-  @media (max-width: 56rem) { .story__body { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--space-l); } }
-  .story__text .lead { max-width: 30ch; }
-  .story__text .btns { margin-top: var(--space-m); }
-  .story__bar { padding-bottom: var(--space-2xl); }
-  @media (min-width: 56rem) { .story__bar :global(.photo) { --ratio: 21 / 9 !important; --pos: 50% 86% !important; } }
-  .story :global(.strings) { margin-bottom: var(--space-2xl); }
+  .story__head {
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+  .story__head h1 {
+    font-size: min(var(--step-7), 18vw);
+  }
+  .story__body {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--space-2xl);
+    padding-bottom: var(--space-2xl);
+  }
+  @media (max-width: 56rem) {
+    .story__body {
+      grid-template-columns: minmax(0, 1fr);
+      padding-bottom: var(--space-l);
+    }
+  }
+  .story__text .lead {
+    max-width: 30ch;
+  }
+  .story__text .btns {
+    margin-top: var(--space-m);
+  }
+  .story__bar {
+    padding-bottom: var(--space-2xl);
+  }
+  @media (min-width: 56rem) {
+    .story__bar :global(.photo) {
+      --ratio: 21 / 9 !important;
+      --pos: 50% 86% !important;
+    }
+  }
+  .story :global(.strings) {
+    margin-bottom: var(--space-2xl);
+  }
 </style>

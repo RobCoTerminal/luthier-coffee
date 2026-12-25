@@ -17,26 +17,69 @@ const nav = [
 const path = pagePath(Astro.url);
 const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
 ---
+
 <header class="hdr">
   <div class="wrap hdr__in">
-    <a href="/" class="hdr__home"><Wordmark size="sm" /><span class="visually-hidden">, ana sayfa</span></a>
+    <a href="/" class="hdr__home">
+      <Wordmark size="sm" />
+      <span class="visually-hidden">, ana sayfa</span>
+    </a>
     <nav class="hdr__nav" aria-label="Ana menü">
       <ul>
         {nav.map((n) => (
-          <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}><span>{n.label}</span><i class:list={['tas', `tas--${n.tas}`]} aria-hidden="true"></i></a></li>
+          <li>
+            <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
+              <span>{n.label}</span>
+              <i class:list={['tas', `tas--${n.tas}`]} aria-hidden="true"></i>
+            </a>
+          </li>
         ))}
       </ul>
     </nav>
-    <div class="hdr__status"><OpenStatus /></div>
-    <button class="btn btn--ikinci btn--kucuk hdr__menu" popovertarget="mobil-menu" aria-label="Menüyü aç">
-      <svg class="teller" viewBox="0 0 20 15.2" stroke="currentColor" aria-hidden="true"><path d="M0 .5h20" /><path d="M0 7.06h20" stroke-width="1.75" /><path d="M0 13.83h20" stroke-width="2.75" /></svg><span class="hdr__yazi" aria-hidden="true">Menü</span>
+    <div class="hdr__status">
+      <OpenStatus />
+    </div>
+    <button
+      class="btn btn--ikinci btn--kucuk hdr__menu"
+      popovertarget="mobil-menu"
+      aria-label="Menüyü aç"
+    >
+      <svg class="teller" viewBox="0 0 20 15.2" stroke="currentColor" aria-hidden="true">
+        <path d="M0 .5h20" />
+        <path d="M0 7.06h20" stroke-width="1.75" />
+        <path d="M0 13.83h20" stroke-width="2.75" />
+      </svg>
+      <span class="hdr__yazi" aria-hidden="true">
+        Menü
+      </span>
     </button>
   </div>
-  <div id="mobil-menu" popover class="sheet" role="dialog" aria-label="Menü" tabindex="-1" autofocus>
+  <div
+    id="mobil-menu"
+    popover
+    class="sheet"
+    role="dialog"
+    aria-label="Menü"
+    tabindex="-1"
+    autofocus
+  >
     <div class="wrap sheet__top">
-      <a href="/" class="hdr__home"><Wordmark size="sm" /><span class="visually-hidden">, ana sayfa</span></a>
-      <button popovertarget="mobil-menu" popovertargetaction="hide" class="btn btn--ikinci btn--kucuk hdr__menu" aria-label="Menüyü kapat">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" /></svg><span class="hdr__yazi" aria-hidden="true">Kapat</span>
+      <a href="/" class="hdr__home">
+        <Wordmark size="sm" />
+        <span class="visually-hidden">, ana sayfa</span>
+      </a>
+      <button
+        popovertarget="mobil-menu"
+        popovertargetaction="hide"
+        class="btn btn--ikinci btn--kucuk hdr__menu"
+        aria-label="Menüyü kapat"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" />
+        </svg>
+        <span class="hdr__yazi" aria-hidden="true">
+          Kapat
+        </span>
       </button>
     </div>
     <nav class="wrap" aria-label="Mobil menü">
@@ -44,7 +87,9 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
         {nav.map((n, i) => (
           <li style={`--i:${i}`}>
             <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
-              <span class:list={['oyuk', `tas--${n.tas}`]} aria-hidden="true"><i class:list={['tas', `tas--${n.tas}`]}></i></span>
+              <span class:list={['oyuk', `tas--${n.tas}`]} aria-hidden="true">
+                <i class:list={['tas', `tas--${n.tas}`]}></i>
+              </span>
               <span class="sheet__ad">{n.label}</span>
               <span class="sheet__nokta" aria-hidden="true"></span>
               <span class="sheet__not sessiz">{n.not}</span>
@@ -56,8 +101,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     <div class="wrap sheet__alt">
       <OpenStatus />
       <div class="btns sheet__tuslar">
-        <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener" {...t('whatsapp')}>WhatsApp</a>
-        <a class="btn btn--ikinci" href={`tel:${site.phone.e164}`}>Telefon et</a>
+        <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener" {...t('whatsapp')}>
+          WhatsApp
+        </a>
+        <a class="btn btn--ikinci" href={`tel:${site.phone.e164}`}>
+          Telefon et
+        </a>
       </div>
     </div>
     <Zemin x={1} y={0.42} class="sheet__zemin" />
@@ -70,118 +119,421 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   // The sheet covers the whole screen: Tab stays inside it, and the page behind stays where it was.
   const ortu = (open: boolean) => {
     kok.classList.toggle('menu-acik', open);
-    document.querySelectorAll('.skip, .hdr__in, main, footer').forEach((el) => el.toggleAttribute('inert', open));
+    document
+      .querySelectorAll('.skip, .hdr__in, main, footer')
+      .forEach((el) => el.toggleAttribute('inert', open));
   };
   let kapat = () => {};
   if (sheet && 'popover' in HTMLElement.prototype) {
     // beforetoggle (not toggle): the menu button must stop being inert before
     // the popover hands focus back to it.
     sheet.addEventListener('beforetoggle', (e) => ortu((e as ToggleEvent).newState === 'open'));
-    kapat = () => { if (sheet.matches(':popover-open')) sheet.hidePopover(); };
+    kapat = () => {
+      if (sheet.matches(':popover-open')) sheet.hidePopover();
+    };
   } else if (sheet) {
     // Safari before 17, Chrome before 114, Firefox before 125: the same sheet, opened with a class.
     const dugme = document.querySelector<HTMLElement>('.hdr__in [popovertarget=mobil-menu]');
-    const ac = (open: boolean) => { sheet.classList.toggle('acik', open); ortu(open); (open ? sheet : dugme)?.focus({ preventScroll: true }); };
+    const ac = (open: boolean) => {
+      sheet.classList.toggle('acik', open);
+      ortu(open);
+      (open ? sheet : dugme)?.focus({ preventScroll: true });
+    };
     kok.classList.add('popoversiz');
-    document.querySelectorAll('[popovertarget=mobil-menu]').forEach((b) => b.addEventListener('click', () => ac(!sheet.classList.contains('acik'))));
-    kapat = () => { if (sheet.classList.contains('acik')) ac(false); };
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') kapat(); });
+    document
+      .querySelectorAll('[popovertarget=mobil-menu]')
+      .forEach((b) => b.addEventListener('click', () => ac(!sheet.classList.contains('acik'))));
+    kapat = () => {
+      if (sheet.classList.contains('acik')) ac(false);
+    };
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') kapat();
+    });
   }
   // The browser keeps the page as it was for Back: leave it with the menu closed.
   addEventListener('pagehide', () => kapat());
   // Turning the phone or widening the window past the desktop nav: close it.
-  matchMedia('(min-width: 56.01rem)').addEventListener('change', (e) => { if (e.matches) kapat(); });
+  matchMedia('(min-width: 56.01rem)').addEventListener('change', (e) => {
+    if (e.matches) kapat();
+  });
   // iOS only shows :active on a touched element if something listens for touches.
   document.addEventListener('touchstart', () => {}, { passive: true });
 </script>
 
 <style>
-  .hdr { view-transition-name: ust; /* above the photos while a page changes */ position: sticky; top: 0; z-index: 50; background: var(--mermer); border-bottom: 2px solid var(--murekkep); color: var(--murekkep); }
-  .hdr__in { display: flex; align-items: center; gap: min(var(--space-l), 4vw); min-height: 4.75rem; }
-  .hdr__home { display: block; text-decoration: none; border-radius: 50%; }
-  .hdr__home :global(.wordmark) { transition: background-color var(--birak) var(--ease); }
-  @media (hover: hover) { .hdr__home:hover :global(.wordmark) { background: #B9D1C2; } }
-  .hdr__home:active :global(.wordmark) { background: #A3C1AF; transition-duration: var(--bas); }
-  .hdr__nav { margin-left: auto; align-self: stretch; }
-  .hdr__nav ul { list-style: none; display: flex; height: 100%; padding: 0; margin-right: -0.7rem; }
-  .hdr__nav a { position: relative; display: flex; align-items: center; height: 100%; text-decoration: none; font-family: var(--font-etiket); font-weight: 500; font-size: 1rem; line-height: 1.2; padding: 0 clamp(0.55rem, 0.9vw, 0.85rem); }
+  .hdr {
+    view-transition-name: ust; /* above the photos while a page changes */
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--mermer);
+    border-bottom: 2px solid var(--murekkep);
+    color: var(--murekkep);
+  }
+  .hdr__in {
+    display: flex;
+    align-items: center;
+    gap: min(var(--space-l), 4vw);
+    min-height: 4.75rem;
+  }
+  .hdr__home {
+    display: block;
+    text-decoration: none;
+    border-radius: 50%;
+  }
+  .hdr__home :global(.wordmark) {
+    transition: background-color var(--birak) var(--ease);
+  }
+  @media (hover: hover) {
+    .hdr__home:hover :global(.wordmark) {
+      background: #b9d1c2;
+    }
+  }
+  .hdr__home:active :global(.wordmark) {
+    background: #a3c1af;
+    transition-duration: var(--bas);
+  }
+  .hdr__nav {
+    margin-left: auto;
+    align-self: stretch;
+  }
+  .hdr__nav ul {
+    list-style: none;
+    display: flex;
+    height: 100%;
+    padding: 0;
+    margin-right: -0.7rem;
+  }
+  .hdr__nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    text-decoration: none;
+    font-family: var(--font-etiket);
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1.2;
+    padding: 0 clamp(0.55rem, 0.9vw, 0.85rem);
+  }
   /* The stone sits on the line under its page's name. */
-  .hdr__nav .tas { position: absolute; left: 50%; bottom: -1px; width: 1rem; height: 1rem; margin-left: -0.5rem; opacity: 0; transform: scale(0.6); transition: transform var(--dur) var(--ease), opacity 120ms linear; }
-  .hdr__nav a[aria-current='page'] { font-weight: 700; } /* some stones are pale on paper, so the word carries it too */
-  .hdr__nav a[aria-current='page'] .tas { opacity: 1; transform: none; view-transition-name: isaret; }
-  @media (hover: hover) { .hdr__nav a:hover .tas { opacity: 1; transform: none; } }
-  .hdr__nav a:focus-visible .tas { opacity: 1; transform: none; }
-  .hdr__nav a:active > span { color: var(--terakota-2); }
-  .hdr__nav a:focus-visible { outline-offset: -6px; }
+  .hdr__nav .tas {
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    width: 1rem;
+    height: 1rem;
+    margin-left: -0.5rem;
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      transform var(--dur) var(--ease),
+      opacity 120ms linear;
+  }
+  .hdr__nav a[aria-current='page'] {
+    font-weight: 700;
+  } /* some stones are pale on paper, so the word carries it too */
+  .hdr__nav a[aria-current='page'] .tas {
+    opacity: 1;
+    transform: none;
+    view-transition-name: isaret;
+  }
+  @media (hover: hover) {
+    .hdr__nav a:hover .tas {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .hdr__nav a:focus-visible .tas {
+    opacity: 1;
+    transform: none;
+  }
+  .hdr__nav a:active > span {
+    color: var(--terakota-2);
+  }
+  .hdr__nav a:focus-visible {
+    outline-offset: -6px;
+  }
   /* One line, and only once the clock is read: the whole week's hours don't fit here. */
-  .hdr__status { padding-top: 3px; } /* on the line of the page names */
-  .hdr__status :global(.open-status__text) { text-wrap: nowrap; }
-  .hdr__status :global(.open-status:not(.is-live)) { display: none; }
-  .hdr__menu { display: none; flex: none; margin-left: auto; padding-inline: min(1em, 4.5vw); gap: 0.65em; }
+  .hdr__status {
+    padding-top: 3px;
+  } /* on the line of the page names */
+  .hdr__status :global(.open-status__text) {
+    text-wrap: nowrap;
+  }
+  .hdr__status :global(.open-status:not(.is-live)) {
+    display: none;
+  }
+  .hdr__menu {
+    display: none;
+    flex: none;
+    margin-left: auto;
+    padding-inline: min(1em, 4.5vw);
+    gap: 0.65em;
+  }
   /* Containers, so enlarged text counts too: the drawing gives way first, the word last. */
-  @container (max-width: 19rem) { .hdr__menu svg { display: none; } }
-  @container (max-width: 13rem) { .hdr__menu svg { display: block; } .hdr__yazi { display: none; } }
+  @container (max-width: 19rem) {
+    .hdr__menu svg {
+      display: none;
+    }
+  }
+  @container (max-width: 13rem) {
+    .hdr__menu svg {
+      display: block;
+    }
+    .hdr__yazi {
+      display: none;
+    }
+  }
   /* three strings, thin to thick */
-  .btn .teller { width: 1.25rem; height: 0.95rem; }
-  @media (max-width: 74rem) { .hdr__status { display: none; } }
-  .hdr__in { container-type: inline-size; }
-  @container (max-width: 66rem) { .hdr__status { display: none; } } /* the same limit, counting enlarged text */
-  @media (max-width: 56rem) { .hdr__nav { display: none; } .hdr__menu { display: inline-flex; } }
+  .btn .teller {
+    width: 1.25rem;
+    height: 0.95rem;
+  }
+  @media (max-width: 74rem) {
+    .hdr__status {
+      display: none;
+    }
+  }
+  .hdr__in {
+    container-type: inline-size;
+  }
+  @container (max-width: 66rem) {
+    .hdr__status {
+      display: none;
+    }
+  } /* the same limit, counting enlarged text */
+  @media (max-width: 56rem) {
+    .hdr__nav {
+      display: none;
+    }
+    .hdr__menu {
+      display: inline-flex;
+    }
+  }
 
   .sheet {
-    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0;
-    background: var(--mermer); color: var(--murekkep); overflow-y: auto; overscroll-behavior: contain;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 0;
+    background: var(--mermer);
+    color: var(--murekkep);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     clip-path: inset(0 0 100% 0);
-    transition: clip-path 240ms var(--ease), overlay 240ms allow-discrete, display 240ms allow-discrete;
+    transition:
+      clip-path 240ms var(--ease),
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
   }
-  .sheet:popover-open { display: flex; flex-direction: column; clip-path: inset(0); transition-duration: 380ms; animation: perde 380ms var(--ease); }
+  .sheet:popover-open {
+    display: flex;
+    flex-direction: column;
+    clip-path: inset(0);
+    transition-duration: 380ms;
+    animation: perde 380ms var(--ease);
+  }
   /* A keyframe, not @starting-style: with that rule in the shared stylesheet, Chrome 117 to 121 crash on the second page. */
-  @keyframes perde { from { clip-path: inset(0 0 100% 0); } }
-  :global(.menu-acik) { overflow: hidden; }
-  .sheet:focus { outline: none; }
-  .sheet::backdrop { background: none; }
+  @keyframes perde {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+  :global(.menu-acik) {
+    overflow: hidden;
+  }
+  .sheet:focus {
+    outline: none;
+  }
+  .sheet::backdrop {
+    background: none;
+  }
   /* The header stays where it was, with the way out in it, however long the list gets. */
-  .sheet__top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; width: 100%; min-height: calc(4.75rem + 2px); padding-inline: var(--gutter); flex: none; container-type: inline-size; background: var(--mermer); border-bottom: 2px solid var(--murekkep); }
-  .sheet nav { container-type: inline-size; }
+  .sheet__top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: calc(4.75rem + 2px);
+    padding-inline: var(--gutter);
+    flex: none;
+    container-type: inline-size;
+    background: var(--mermer);
+    border-bottom: 2px solid var(--murekkep);
+  }
+  .sheet nav {
+    container-type: inline-size;
+  }
   /* A list you read down: stone, name, leader, what is there. */
-  .sheet ul { list-style: none; padding: 0; border-bottom: 1px solid var(--mermer-3); }
-  .sheet li + li { border-top: 1px solid var(--mermer-3); }
-  .sheet nav a { display: flex; align-items: center; gap: 0.7rem; min-height: 3.6rem; min-height: clamp(3.1rem, 8dvh, 4.3rem); text-decoration: none; }
-  .sheet__ad { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.9rem, 1.3rem + 2.6vw, 2.6rem); line-height: 1.05; letter-spacing: -0.006em; padding-bottom: 0.12em; }
-  .sheet__nokta { flex: 1; min-width: 0.5rem; border-bottom: 2px dotted var(--murekkep-2); opacity: 0.55; transform: translateY(0.35rem); }
-  .sheet__not { font-size: 1rem; white-space: nowrap; }
-  @container (max-width: 19rem) { .sheet nav a { gap: 0.4rem; } .sheet__nokta { min-width: 0; } .sheet__not { font-size: 0.9375rem; } }
-  @container (max-width: 17rem) { .sheet__nokta { display: none; } .sheet nav a { flex-wrap: wrap; row-gap: 0; padding-block: 0.5rem; } .sheet__ad { flex: 1; } .sheet__not { flex: 0 0 100%; padding-left: 2rem; font-size: 1rem; white-space: normal; } }
+  .sheet ul {
+    list-style: none;
+    padding: 0;
+    border-bottom: 1px solid var(--mermer-3);
+  }
+  .sheet li + li {
+    border-top: 1px solid var(--mermer-3);
+  }
+  .sheet nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 3.6rem;
+    min-height: clamp(3.1rem, 8dvh, 4.3rem);
+    text-decoration: none;
+  }
+  .sheet__ad {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.9rem, 1.3rem + 2.6vw, 2.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.006em;
+    padding-bottom: 0.12em;
+  }
+  .sheet__nokta {
+    flex: 1;
+    min-width: 0.5rem;
+    border-bottom: 2px dotted var(--murekkep-2);
+    opacity: 0.55;
+    transform: translateY(0.35rem);
+  }
+  .sheet__not {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  @container (max-width: 19rem) {
+    .sheet nav a {
+      gap: 0.4rem;
+    }
+    .sheet__nokta {
+      min-width: 0;
+    }
+    .sheet__not {
+      font-size: 0.9375rem;
+    }
+  }
+  @container (max-width: 17rem) {
+    .sheet__nokta {
+      display: none;
+    }
+    .sheet nav a {
+      flex-wrap: wrap;
+      row-gap: 0;
+      padding-block: 0.5rem;
+    }
+    .sheet__ad {
+      flex: 1;
+    }
+    .sheet__not {
+      flex: 0 0 100%;
+      padding-left: 2rem;
+      font-size: 1rem;
+      white-space: normal;
+    }
+  }
   /* The stone of each page. Where you are, it is larger and the name bolder, as in the wide header. */
-  .oyuk { flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; }
-  .oyuk .tas { width: 1.15rem; height: 1.15rem; transition: transform var(--birak) var(--ease); }
-  .sheet a[aria-current='page'] .sheet__ad { font-weight: 700; }
-  .sheet a[aria-current='page'] .tas { transform: scale(1.4); }
-  @media (hover: hover) { .sheet nav a:hover .tas { transform: scale(1.35); transition-duration: var(--dur); } }
-  .sheet nav a:active { color: var(--terakota-2); }
-  .sheet nav a:active .tas { transform: scale(1.35); transition-duration: var(--bas); }
-  .sheet nav a:focus-visible { outline-offset: -3px; }
-  .sheet__alt { display: grid; gap: var(--space-s); padding-block: var(--space-m); }
-  .sheet__tuslar { width: 100%; }
-  .sheet__tuslar .btn:first-child { flex-grow: 1.6; }
-  .sheet__zemin { flex: 1 0 4rem; box-shadow: inset 0 14px 16px -14px rgb(20 22 24 / 0.38); }
+  .oyuk {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .oyuk .tas {
+    width: 1.15rem;
+    height: 1.15rem;
+    transition: transform var(--birak) var(--ease);
+  }
+  .sheet a[aria-current='page'] .sheet__ad {
+    font-weight: 700;
+  }
+  .sheet a[aria-current='page'] .tas {
+    transform: scale(1.4);
+  }
+  @media (hover: hover) {
+    .sheet nav a:hover .tas {
+      transform: scale(1.35);
+      transition-duration: var(--dur);
+    }
+  }
+  .sheet nav a:active {
+    color: var(--terakota-2);
+  }
+  .sheet nav a:active .tas {
+    transform: scale(1.35);
+    transition-duration: var(--bas);
+  }
+  .sheet nav a:focus-visible {
+    outline-offset: -3px;
+  }
+  .sheet__alt {
+    display: grid;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+  }
+  .sheet__tuslar {
+    width: 100%;
+  }
+  .sheet__tuslar .btn:first-child {
+    flex-grow: 1.6;
+  }
+  .sheet__zemin {
+    flex: 1 0 4rem;
+    box-shadow: inset 0 14px 16px -14px rgb(20 22 24 / 0.38);
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .sheet:popover-open li, .sheet:popover-open .sheet__alt { animation: yerlesir 420ms var(--ease) backwards; animation-delay: calc(60ms + var(--i, 6) * 28ms); }
-    @keyframes yerlesir { from { opacity: 0; } }
+    .sheet:popover-open li,
+    .sheet:popover-open .sheet__alt {
+      animation: yerlesir 420ms var(--ease) backwards;
+      animation-delay: calc(60ms + var(--i, 6) * 28ms);
+    }
+    @keyframes yerlesir {
+      from {
+        opacity: 0;
+      }
+    }
   }
 
-  @media (forced-colors: active) { .sheet a[aria-current='page'] .sheet__ad { text-decoration: underline; } }
+  @media (forced-colors: active) {
+    .sheet a[aria-current='page'] .sheet__ad {
+      text-decoration: underline;
+    }
+  }
 
   /* Browsers without popover would show the sheet in the page flow. There the
      script above opens it; without the script the links wrap under the name. */
   @supports not selector(:popover-open) {
-    .sheet { display: none; clip-path: none; }
-    .sheet.acik { display: flex; flex-direction: column; animation: perde 380ms var(--ease); }
-    :global(html:not(.popoversiz)) .hdr__menu { display: none; }
+    .sheet {
+      display: none;
+      clip-path: none;
+    }
+    .sheet.acik {
+      display: flex;
+      flex-direction: column;
+      animation: perde 380ms var(--ease);
+    }
+    :global(html:not(.popoversiz)) .hdr__menu {
+      display: none;
+    }
     @media (max-width: 56rem) {
-      :global(html:not(.popoversiz)) .hdr__in { flex-wrap: wrap; row-gap: 0; padding-top: 0.8rem; }
-      :global(html:not(.popoversiz)) .hdr__nav { display: block; margin-left: -0.7rem; }
-      :global(html:not(.popoversiz)) .hdr__nav ul { flex-wrap: wrap; }
+      :global(html:not(.popoversiz)) .hdr__in {
+        flex-wrap: wrap;
+        row-gap: 0;
+        padding-top: 0.8rem;
+      }
+      :global(html:not(.popoversiz)) .hdr__nav {
+        display: block;
+        margin-left: -0.7rem;
+      }
+      :global(html:not(.popoversiz)) .hdr__nav ul {
+        flex-wrap: wrap;
+      }
     }
   }
 </style>

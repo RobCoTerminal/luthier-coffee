@@ -23,39 +23,72 @@ const siteTs = readFileSync(join(root, 'src/data/site.ts'), 'utf8');
 
 // teyit block: 'key': 'text',   or   key: 'text',
 const block = siteTs.match(/export const teyit[^{]*\{([\s\S]*?)\n\};/)?.[1] ?? '';
-const items = [...block.matchAll(/^\s*'?([\w.]+)'?\s*:\s*'((?:[^'\\]|\\.)*)'/gm)].map((m) => ({ key: m[1], text: m[2] }));
+const items = [...block.matchAll(/^\s*'?([\w.]+)'?\s*:\s*'((?:[^'\\]|\\.)*)'/gm)].map((m) => ({
+  key: m[1],
+  text: m[2],
+}));
 
-const walk = (dir) => readdirSync(dir).flatMap((f) => {
-  const p = join(dir, f);
-  return statSync(p).isDirectory() ? walk(p) : [p];
-});
+const walk = (dir) =>
+  readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
 const files = walk(join(root, 'src')).filter((f) => /\.(astro|ts|md|ya?ml)$/.test(f));
 const texts = Object.fromEntries(files.map((f) => [f, readFileSync(f, 'utf8')]));
 
-const usedIn = (key) => files.filter((f) => {
-  const s = texts[f];
-  return s.includes(`t('${key}')`) || s.includes(`data-teyit="${key}"`) || s.includes(`teyit['${key}']`);
-}).map((f) => relative(root, f));
+const usedIn = (key) =>
+  files
+    .filter((f) => {
+      const s = texts[f];
+      return (
+        s.includes(`t('${key}')`) ||
+        s.includes(`data-teyit="${key}"`) ||
+        s.includes(`teyit['${key}']`)
+      );
+    })
+    .map((f) => relative(root, f));
 
 const drafts = files.filter((f) => /^taslak:\s*true/m.test(texts[f])).map((f) => relative(root, f));
 const legal = siteTs.match(/legal:\s*\{([\s\S]*?)\}/)?.[1] ?? '';
 const val = (k) => legal.match(new RegExp(`\\b${k}:\\s*'([^']*)'`))?.[1] ?? '';
-const required = ['unvan', 'tur', 'vergiDairesi', 'vergiNo', ...(val('tur') === 'tacir' ? ['mersis'] : [])];
+const required = [
+  'unvan',
+  'tur',
+  'vergiDairesi',
+  'vergiNo',
+  ...(val('tur') === 'tacir' ? ['mersis'] : []),
+];
 const emptyLegal = required.filter((k) => !val(k));
 
-const liste = [...(siteTs.match(/export const yayindanOnce = \[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+const liste = [
+  ...(siteTs.match(/export const yayindanOnce = \[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g),
+].map((m) => m[1]);
 const posta = /^\s*hazir:\s*true/m.test(siteTs);
 const wrangler = readFileSync(join(root, 'wrangler.jsonc'), 'utf8');
 const mailer = /^\s*"send_email"/m.test(wrangler);
 
 if (process.argv.includes('--yayin')) {
-  const kalan = items.filter((x) => liste.includes(x.key)).map((x) => `${x.key}: ${x.text.replace(/\\'/g, "'")}`);
-  if (emptyLegal.length && !items.some((x) => x.key === 'legal.unvan')) kalan.push(`site.ts → legal içinde boş: ${emptyLegal.join(', ')}`);
-  if (posta && !mailer) kalan.push('email.hazir açık ama wrangler.jsonc içindeki send_email satırı kapalı: formlar hata verir.');
-  if (posta && items.some((x) => x.key === 'email')) kalan.push('email.hazir açık ama teyit listesinde “email” duruyor: adreslere birer deneme iletisi gönderin, sonra satırı silin.');
-  if (!posta && mailer) kalan.push('send_email bağlı ama email.hazir hâlâ false: formlar WhatsApp’a gitmeyi sürdürüyor.');
+  const kalan = items
+    .filter((x) => liste.includes(x.key))
+    .map((x) => `${x.key}: ${x.text.replace(/\\'/g, "'")}`);
+  if (emptyLegal.length && !items.some((x) => x.key === 'legal.unvan'))
+    kalan.push(`site.ts → legal içinde boş: ${emptyLegal.join(', ')}`);
+  if (posta && !mailer)
+    kalan.push(
+      'email.hazir açık ama wrangler.jsonc içindeki send_email satırı kapalı: formlar hata verir.',
+    );
+  if (posta && items.some((x) => x.key === 'email'))
+    kalan.push(
+      'email.hazir açık ama teyit listesinde “email” duruyor: adreslere birer deneme iletisi gönderin, sonra satırı silin.',
+    );
+  if (!posta && mailer)
+    kalan.push(
+      'send_email bağlı ama email.hazir hâlâ false: formlar WhatsApp’a gitmeyi sürdürüyor.',
+    );
   if (kalan.length) {
-    console.log(`YAYINDAN ÖNCE · ${kalan.length} iş kaldı\n\n• ${kalan.join('\n• ')}\n\nTamamlanan maddeyi src/data/site.ts içinden silin. Listeyi atlayıp yayınlamak için: npx wrangler deploy`);
+    console.log(
+      `YAYINDAN ÖNCE · ${kalan.length} iş kaldı\n\n• ${kalan.join('\n• ')}\n\nTamamlanan maddeyi src/data/site.ts içinden silin. Listeyi atlayıp yayınlamak için: npx wrangler deploy`,
+    );
     process.exit(1);
   }
   console.log(`Yayına hazır. Formlar ${posta ? 'e-postayla geliyor' : 'WhatsApp’ta açılıyor'}.`);
@@ -66,7 +99,9 @@ const out = [];
 out.push(`TEYİT · ${items.length} açık madde (★ yayından önce şart)\n`);
 for (const { key, text } of items) {
   const where = usedIn(key);
-  out.push(`${liste.includes(key) ? '★' : '•'} ${key}\n  ${text.replace(/\\'/g, "'")}${where.length ? `\n  → ${where.join(', ')}` : ''}`);
+  out.push(
+    `${liste.includes(key) ? '★' : '•'} ${key}\n  ${text.replace(/\\'/g, "'")}${where.length ? `\n  → ${where.join(', ')}` : ''}`,
+  );
 }
 if (drafts.length) out.push(`\nTASLAK içerik (sitede görünmez): \n  ${drafts.join('\n  ')}`);
 if (emptyLegal.length) out.push(`\nBoş yasal alanlar (site.ts → legal): ${emptyLegal.join(', ')}`);

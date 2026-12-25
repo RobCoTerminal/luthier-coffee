@@ -1,13 +1,30 @@
 ---
 import Base from '~/layouts/Base.astro';
 ---
+
 <Base title="Teşekkürler" description="Mesaj bize ulaştı." noindex>
   <section class="wrap section ok">
     <i class="tas ok__tas" aria-hidden="true"></i>
     <p class="eyebrow">Gönderildi</p>
     <h1>Mesaj bize ulaştı.</h1>
     <p class="lead">Teşekkürler. En kısa zamanda dönüyoruz.</p>
-    <p><a class="btn" href="/">Ana sayfaya dön</a></p>
+    <p>
+      <a class="btn" href="/">
+        Ana sayfaya dön
+      </a>
+    </p>
   </section>
 </Base>
-<style>.ok { display: grid; gap: var(--space-m); } .ok > :global(*) { max-width: 46rem; } .ok__tas { width: 3.5rem; height: 3.5rem; }</style>
+<style>
+  .ok {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .ok > :global(*) {
+    max-width: 46rem;
+  }
+  .ok__tas {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+</style>

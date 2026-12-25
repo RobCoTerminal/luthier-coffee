@@ -13,12 +13,20 @@ const MODE = 'testing' as Mode;
 const MX = ['smtp.google.com'];
 const MAX_AGE = MODE === 'enforce' ? 604800 : 86400;
 
-const policy = ['version: STSv1', `mode: ${MODE}`, ...MX.map((m) => `mx: ${m}`), `max_age: ${MAX_AGE}`, ''].join('\r\n');
+const policy = [
+  'version: STSv1',
+  `mode: ${MODE}`,
+  ...MX.map((m) => `mx: ${m}`),
+  `max_age: ${MAX_AGE}`,
+  '',
+].join('\r\n');
 
 export default {
   fetch(req: Request): Response {
     const { pathname } = new URL(req.url);
     if (pathname !== '/.well-known/mta-sts.txt') return new Response('Not found', { status: 404 });
-    return new Response(policy, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'max-age=3600' } });
+    return new Response(policy, {
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'max-age=3600' },
+    });
   },
 } satisfies ExportedHandler;

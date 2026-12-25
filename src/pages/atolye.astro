@@ -11,29 +11,73 @@ import { site, t } from '~/data/site';
 import { fiyatTL } from '~/lib/tr';
 import atolyePano from '~/assets/photos/atolye-pano.jpg';
 
-const hizmetler = (await getCollection('hizmetler', ({ data }) => !data.taslak)).sort((a, b) => a.data.sira - b.data.sira);
-const rendered = await Promise.all(hizmetler.map(async (h) => ({ h, Content: (await render(h)).Content })));
+const hizmetler = (await getCollection('hizmetler', ({ data }) => !data.taslak)).sort(
+  (a, b) => a.data.sira - b.data.sira,
+);
+const rendered = await Promise.all(
+  hizmetler.map(async (h) => ({ h, Content: (await render(h)).Content })),
+);
 
 const adimlar = [
-  { n: '1', baslik: 'Yaz ya da getir', metin: 'Sorunu WhatsApp’tan anlat; bir fotoğraf ya da kısa bir video çok işe yarar. İstersen doğrudan gitarla gel.' },
-  { n: '2', baslik: 'Birlikte bakalım', metin: 'Gitarı senin yanında inceleriz. Ne gerektiğini, ne kadar süreceğini ve fiyatını işe başlamadan söyleriz.' },
-  { n: '3', baslik: 'Tezgâha alırız', metin: 'İş bitince haber veririz. Kısa işlerde beklerken kahveni içebilirsin.' },
-  { n: '4', baslik: 'Çalarak teslim', metin: 'Teslimden önce gitarı birlikte çalıp deneriz; içine sinmeyen bir şey varsa orada konuşuruz.' },
+  {
+    n: '1',
+    baslik: 'Yaz ya da getir',
+    metin:
+      'Sorunu WhatsApp’tan anlat; bir fotoğraf ya da kısa bir video çok işe yarar. İstersen doğrudan gitarla gel.',
+  },
+  {
+    n: '2',
+    baslik: 'Birlikte bakalım',
+    metin:
+      'Gitarı senin yanında inceleriz. Ne gerektiğini, ne kadar süreceğini ve fiyatını işe başlamadan söyleriz.',
+  },
+  {
+    n: '3',
+    baslik: 'Tezgâha alırız',
+    metin: 'İş bitince haber veririz. Kısa işlerde beklerken kahveni içebilirsin.',
+  },
+  {
+    n: '4',
+    baslik: 'Çalarak teslim',
+    metin:
+      'Teslimden önce gitarı birlikte çalıp deneriz; içine sinmeyen bir şey varsa orada konuşuruz.',
+  },
 ];
 // one stone per job, for the ring round the tag's hole
 const halka = ['kiremit', 'arduvaz', 'zeytin', 'lacivert', 'somon', 'gok', 'kum'];
 const sorular = [
-  { s: 'Ne kadar sürer?', c: 'İşe göre değişir. Bir bakım ve ayar çoğu zaman kısa sürer; perde değişimi ya da onarım birkaç gün alabilir. Gitarı görünce net bir süre söyleriz.' },
-  { s: 'Fiyatlar ne kadar?', c: 'Fiyat, gitarın durumuna ve yapılacak işe göre belirlenir. Gitarı gördükten sonra ve işe başlamadan önce söyleriz; sürpriz olmaz.' },
-  { s: 'Kendi tellerimi getirebilir miyim?', c: 'Getirebilirsin. Tel kalınlığı değişecekse söylemen yeterli; sap ve köprü ayarını yeni sete göre yaparız.' },
-  { s: 'Randevu gerekiyor mu?', c: 'Atölye saatlerinde uğrayabilirsin. Önceden yazarsan tezgâhı sana göre ayarlarız.' },
-  { s: 'Hangi enstrümanlara bakıyorsunuz?', c: 'Elektro, akustik, klasik ve bas gitarlar. Başka bir telli çalgın varsa önce yaz, birlikte bakalım.' },
+  {
+    s: 'Ne kadar sürer?',
+    c: 'İşe göre değişir. Bir bakım ve ayar çoğu zaman kısa sürer; perde değişimi ya da onarım birkaç gün alabilir. Gitarı görünce net bir süre söyleriz.',
+  },
+  {
+    s: 'Fiyatlar ne kadar?',
+    c: 'Fiyat, gitarın durumuna ve yapılacak işe göre belirlenir. Gitarı gördükten sonra ve işe başlamadan önce söyleriz; sürpriz olmaz.',
+  },
+  {
+    s: 'Kendi tellerimi getirebilir miyim?',
+    c: 'Getirebilirsin. Tel kalınlığı değişecekse söylemen yeterli; sap ve köprü ayarını yeni sete göre yaparız.',
+  },
+  {
+    s: 'Randevu gerekiyor mu?',
+    c: 'Atölye saatlerinde uğrayabilirsin. Önceden yazarsan tezgâhı sana göre ayarlarız.',
+  },
+  {
+    s: 'Hangi enstrümanlara bakıyorsunuz?',
+    c: 'Elektro, akustik, klasik ve bas gitarlar. Başka bir telli çalgın varsa önce yaz, birlikte bakalım.',
+  },
 ];
 const faqLd = {
-  '@context': 'https://schema.org', '@type': 'FAQPage',
-  mainEntity: sorular.map((q) => ({ '@type': 'Question', name: q.s, acceptedAnswer: { '@type': 'Answer', text: q.c } })),
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: sorular.map((q) => ({
+    '@type': 'Question',
+    name: q.s,
+    acceptedAnswer: { '@type': 'Answer', text: q.c },
+  })),
 };
 ---
+
 <Base
   title="Atölye"
   description="Gitarabak: Bostanlı’da gitar bakım, ayar ve onarım atölyesi. Perde, eşik ve elektronik işleri; elektro, akustik, klasik ve bas gitarlar."
@@ -42,23 +86,47 @@ const faqLd = {
 >
   <section class="lane-atolye a-hero">
     <div class="wrap">
-      <div class="a-hero__rule"><FretRule frets={12} /></div>
+      <div class="a-hero__rule">
+        <FretRule frets={12} />
+      </div>
       <div class="a-hero__grid">
         <div>
           <p class="eyebrow">{site.lanes.atolye.name}</p>
-          <h1>Gitara <br />bakıyoruz.</h1>
+          <h1>
+            Gitara <br />
+            bakıyoruz.
+          </h1>
         </div>
         <div class="a-hero__side">
-          <p class="lead">Bakım ve ayar, perde ve eşik işleri, elektronik, onarım. Elektro, akustik, klasik ve bas gitarlar Bostanlı’daki tezgâhta elden geçiyor.</p>
+          <p class="lead">
+            Bakım ve ayar, perde ve eşik işleri, elektronik, onarım. Elektro, akustik, klasik ve bas
+            gitarlar Bostanlı’daki tezgâhta elden geçiyor.
+          </p>
           <div class="btns">
-            <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener" {...t('whatsapp')}>WhatsApp’tan yaz</a>
-            <a class="btn btn--ikinci" href="#on-kayit">Ön kayıt</a>
+            <a
+              class="btn"
+              href={`https://wa.me/${site.whatsapp}`}
+              rel="noopener"
+              {...t('whatsapp')}
+            >
+              WhatsApp’tan yaz
+            </a>
+            <a class="btn btn--ikinci" href="#on-kayit">
+              Ön kayıt
+            </a>
           </div>
         </div>
       </div>
     </div>
     <div class="wrap a-hero__photo">
-      <Photo src={atolyePano} alt="Atölye duvarı: perde eğeleri, pensler, kumpaslar, stüdyo hoparlörleri ve asılı gitarlar." sizes="(min-width: 82rem) 82rem, 100vw" ratio="16 / 9" position="40% 45%" eager />
+      <Photo
+        src={atolyePano}
+        alt="Atölye duvarı: perde eğeleri, pensler, kumpaslar, stüdyo hoparlörleri ve asılı gitarlar."
+        sizes="(min-width: 82rem) 82rem, 100vw"
+        ratio="16 / 9"
+        position="40% 45%"
+        eager
+      />
     </div>
   </section>
 
@@ -69,7 +137,15 @@ const faqLd = {
       </div>
       <nav class="ray-taslar" data-ray-taslar aria-label="İşler">
         {rendered.map(({ h }, i) => (
-          <a href={`#is-${i + 1}`} aria-label={h.data.baslik} aria-current={i === 0 ? 'true' : undefined}><span class:list={['oyuk', `tas--${halka[i % halka.length]}`]}><i class:list={['tas', `tas--${halka[i % halka.length]}`]}></i></span></a>
+          <a
+            href={`#is-${i + 1}`}
+            aria-label={h.data.baslik}
+            aria-current={i === 0 ? 'true' : undefined}
+          >
+            <span class:list={['oyuk', `tas--${halka[i % halka.length]}`]}>
+              <i class:list={['tas', `tas--${halka[i % halka.length]}`]}></i>
+            </span>
+          </a>
         ))}
       </nav>
       <ol class="hizmetler" data-ray {...t('atolye.hizmetler')}>
@@ -77,13 +153,29 @@ const faqLd = {
           <Etiket as="li" renk={halka[i % halka.length]} id={`is-${i + 1}`}>
             <h3>{h.data.baslik}</h3>
             <p class="ozet">{h.data.ozet}</p>
-            <ul class="kapsam">{h.data.kapsam.map((k) => <li>{k}</li>)}</ul>
-            <div class="aciklama muted"><Content /></div>
+            <ul class="kapsam">
+              {h.data.kapsam.map((k) => (
+                <li>{k}</li>
+              ))}
+            </ul>
+            <div class="aciklama muted">
+              <Content />
+            </div>
             <div class="alt">
-              {h.data.olcu && <p class="olcu sessiz">{h.data.olcu.replaceAll(' · ', '\u00a0· ')}</p>}
-              {h.data.baslangicFiyati && <p class="fiyat mono">{fiyatTL(h.data.baslangicFiyati)}’den başlar</p>}
+              {h.data.olcu && (
+                <p class="olcu sessiz">{h.data.olcu.replaceAll(' · ', '\u00a0· ')}</p>
+              )}
+              {h.data.baslangicFiyati && (
+                <p class="fiyat mono">{fiyatTL(h.data.baslangicFiyati)}’den başlar</p>
+              )}
               {h.data.sure && <p class="sure mono">{h.data.sure}</p>}
-              <a class="btn btn--ikinci btn--kucuk sor" href="#atolye-form" data-is-sec={h.data.baslik}>Bu iş için yaz<span class="visually-hidden">: {h.data.baslik}</span></a>
+              <a
+                class="btn btn--ikinci btn--kucuk sor"
+                href="#atolye-form"
+                data-is-sec={h.data.baslik}
+              >
+                Bu iş için yaz<span class="visually-hidden">: {h.data.baslik}</span>
+              </a>
             </div>
           </Etiket>
         ))}
@@ -91,7 +183,11 @@ const faqLd = {
     </div>
   </section>
 
-  <div class="lane-atolye"><div class="wrap"><Strings tone="nickel" /></div></div>
+  <div class="lane-atolye">
+    <div class="wrap">
+      <Strings tone="nickel" />
+    </div>
+  </div>
 
   <section class="lane-atolye section">
     <div class="wrap surec">
@@ -101,7 +197,9 @@ const faqLd = {
       <ol class="adimlar">
         {adimlar.map((a) => (
           <li>
-            <h3>{a.n}. {a.baslik}</h3>
+            <h3>
+              {a.n}. {a.baslik}
+            </h3>
             <p>{a.metin}</p>
           </li>
         ))}
@@ -118,7 +216,12 @@ const faqLd = {
       <div class="sss__list">
         {sorular.map((q) => (
           <details>
-            <summary class="yatak"><span class="soru">{q.s}</span><i class="btn btn--ikinci arti" aria-hidden="true"><b></b></i></summary>
+            <summary class="yatak">
+              <span class="soru">{q.s}</span>
+              <i class="btn btn--ikinci arti" aria-hidden="true">
+                <b></b>
+              </i>
+            </summary>
             <p>{q.c}</p>
           </details>
         ))}
@@ -130,7 +233,9 @@ const faqLd = {
     <div class="wrap form-grid">
       <div class="section-head">
         <h2>Gitarı getirmeden önce yaz.</h2>
-        <p class="lead">Ön kayıt için sorunu ve gitarı kısaca anlat; ne zaman gelebileceğini birlikte ayarlayalım.</p>
+        <p class="lead">
+          Ön kayıt için sorunu ve gitarı kısaca anlat; ne zaman gelebileceğini birlikte ayarlayalım.
+        </p>
       </div>
       <ContactForm konu="atolye" id="atolye-form" />
     </div>
@@ -144,128 +249,435 @@ const faqLd = {
   const taslar = [...document.querySelectorAll<HTMLAnchorElement>('[data-ray-taslar] a')];
   if (ray && taslar.length) {
     const kartlar = [...ray.children] as HTMLElement[];
-    let onceki = 0, hiz = 0, dur = 0;
-    ray.addEventListener('scroll', () => {
-      hiz = ray.scrollLeft - onceki || hiz; onceki = ray.scrollLeft;
-      const son = ray.scrollLeft + ray.clientWidth >= ray.scrollWidth - 4;
-      const i = son ? kartlar.length - 1 : kartlar.reduce((a, k, n) => (Math.abs(k.offsetLeft - kartlar[0].offsetLeft - ray.scrollLeft) < Math.abs(kartlar[a].offsetLeft - kartlar[0].offsetLeft - ray.scrollLeft) ? n : a), 0);
-      taslar.forEach((a, n) => { if (n === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-      clearTimeout(dur);
-      dur = window.setTimeout(() => {
-        for (const k of [kartlar[i], kartlar[i + 1]]) k?.dispatchEvent(new CustomEvent('salla', { detail: { yon: hiz > 0 ? -1 : 1, guc: 0.9 } }));
-        hiz = 0;
-      }, 70);
-    }, { passive: true });
-    const git = (n: number, behavior: ScrollBehavior) => ray.scrollTo({ left: kartlar[n].offsetLeft - kartlar[0].offsetLeft, behavior });
-    taslar.forEach((a, n) => a.addEventListener('click', (e) => {
-      e.preventDefault();
-      git(n, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-      kartlar[n].tabIndex = -1; kartlar[n].focus({ preventScroll: true }); // a screen reader starts at the job's name
-    }));
+    let onceki = 0,
+      hiz = 0,
+      dur = 0;
+    ray.addEventListener(
+      'scroll',
+      () => {
+        hiz = ray.scrollLeft - onceki || hiz;
+        onceki = ray.scrollLeft;
+        const son = ray.scrollLeft + ray.clientWidth >= ray.scrollWidth - 4;
+        const i = son
+          ? kartlar.length - 1
+          : kartlar.reduce(
+              (a, k, n) =>
+                Math.abs(k.offsetLeft - kartlar[0].offsetLeft - ray.scrollLeft) <
+                Math.abs(kartlar[a].offsetLeft - kartlar[0].offsetLeft - ray.scrollLeft)
+                  ? n
+                  : a,
+              0,
+            );
+        taslar.forEach((a, n) => {
+          if (n === i) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+        clearTimeout(dur);
+        dur = window.setTimeout(() => {
+          for (const k of [kartlar[i], kartlar[i + 1]])
+            k?.dispatchEvent(
+              new CustomEvent('salla', { detail: { yon: hiz > 0 ? -1 : 1, guc: 0.9 } }),
+            );
+          hiz = 0;
+        }, 70);
+      },
+      { passive: true },
+    );
+    const git = (n: number, behavior: ScrollBehavior) =>
+      ray.scrollTo({ left: kartlar[n].offsetLeft - kartlar[0].offsetLeft, behavior });
+    taslar.forEach((a, n) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        git(n, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+        kartlar[n].tabIndex = -1;
+        kartlar[n].focus({ preventScroll: true }); // a screen reader starts at the job's name
+      }),
+    );
     // Tabbing to a key on the next tag: snapping would pull the rail back, so bring the whole tag in.
     ray.addEventListener('focusin', (e) => {
-      const el = e.target as HTMLElement, n = kartlar.findIndex((k) => k.contains(el));
-      if (n >= 0 && el.matches(':focus-visible') && ray.scrollWidth > ray.clientWidth) git(n, 'auto');
+      const el = e.target as HTMLElement,
+        n = kartlar.findIndex((k) => k.contains(el));
+      if (n >= 0 && el.matches(':focus-visible') && ray.scrollWidth > ray.clientWidth)
+        git(n, 'auto');
     });
   }
 </script>
 
 <style>
-  .a-hero { padding-top: var(--space-l); }
-  .a-hero__rule { margin-bottom: var(--space-2xl); }
-  .a-hero__grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-xl); align-items: end; }
-  @media (max-width: 56rem) { .a-hero__grid { grid-template-columns: minmax(0, 1fr); } }
-  .a-hero h1 { font-size: min(var(--step-7), (100vw - 2 * var(--gutter)) / 4.05); margin-top: var(--space-s); }
-  .a-hero__side { display: grid; gap: var(--space-m); }
-  .a-hero__photo { margin-top: var(--space-2xl); }
-  .a-hero__photo :global(.photo) { view-transition-name: foto-atolye; }
+  .a-hero {
+    padding-top: var(--space-l);
+  }
+  .a-hero__rule {
+    margin-bottom: var(--space-2xl);
+  }
+  .a-hero__grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-xl);
+    align-items: end;
+  }
+  @media (max-width: 56rem) {
+    .a-hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .a-hero h1 {
+    font-size: min(var(--step-7), (100vw - 2 * var(--gutter)) / 4.05);
+    margin-top: var(--space-s);
+  }
+  .a-hero__side {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .a-hero__photo {
+    margin-top: var(--space-2xl);
+  }
+  .a-hero__photo :global(.photo) {
+    view-transition-name: foto-atolye;
+  }
 
-  .hizmetler { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl) var(--space-m); padding-top: 1rem; }
-  @media (min-width: 40rem) { .hizmetler { grid-template-columns: repeat(2, 1fr); } .hizmetler > :global(li:last-child:nth-child(2n+1)) { grid-column: 1 / -1; } }
+  .hizmetler {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl) var(--space-m);
+    padding-top: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .hizmetler {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .hizmetler > :global(li:last-child:nth-child(2n + 1)) {
+      grid-column: 1 / -1;
+    }
+  }
   @media (min-width: 64rem) {
-    .hizmetler { grid-template-columns: repeat(3, 1fr); }
-    .hizmetler > :global(li:last-child:nth-child(2n+1)) { grid-column: auto; }
-    .hizmetler > :global(li:last-child:nth-child(3n+1)) { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; column-gap: var(--space-xl); }
-    .hizmetler > :global(li:last-child:nth-child(3n+1) > :not(.etiket__ip)) { grid-column: 1; }
-    .hizmetler > :global(li:last-child:nth-child(3n+1) > .aciklama) { grid-column: 2; grid-row: 3; }
-    .hizmetler > :global(li:last-child:nth-child(3n+1) > .alt) { grid-column: 1; grid-row: 3; align-self: end; }
-    .hizmetler > :global(li:last-child:nth-child(3n+1) > .kapsam) { grid-column: 2; grid-row: 1 / span 2; align-self: start; padding-top: 0.4em; }
+    .hizmetler {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .hizmetler > :global(li:last-child:nth-child(2n + 1)) {
+      grid-column: auto;
+    }
+    .hizmetler > :global(li:last-child:nth-child(3n + 1)) {
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-xl);
+    }
+    .hizmetler > :global(li:last-child:nth-child(3n + 1) > :not(.etiket__ip)) {
+      grid-column: 1;
+    }
+    .hizmetler > :global(li:last-child:nth-child(3n + 1) > .aciklama) {
+      grid-column: 2;
+      grid-row: 3;
+    }
+    .hizmetler > :global(li:last-child:nth-child(3n + 1) > .alt) {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: end;
+    }
+    .hizmetler > :global(li:last-child:nth-child(3n + 1) > .kapsam) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: start;
+      padding-top: 0.4em;
+    }
   }
   /* the wide last tag is a grid; the others are columns, so their keys line up */
-  .hizmetler > :global(li:not(:last-child)) { display: flex; flex-direction: column; }
+  .hizmetler > :global(li:not(:last-child)) {
+    display: flex;
+    flex-direction: column;
+  }
 
   /* Phones: the tags hang on a rail you flick through. */
-  .ray-taslar { display: none; }
+  .ray-taslar {
+    display: none;
+  }
   @media (max-width: 39.99rem) {
     .hizmetler {
       --ray: 1.15rem;
-      display: flex; align-items: flex-start; gap: 0.9rem; margin-inline: calc(var(--gutter) * -1); padding: calc(var(--ray) + 13px) var(--gutter) 1.8rem;
-      overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
-      background: linear-gradient(#11151A, #0B0E11) 0 calc(var(--ray) + 2px) / 100% 3px no-repeat, linear-gradient(#8C949B, #5A636B) 0 calc(var(--ray) - 3px) / 100% 5px no-repeat;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      margin-inline: calc(var(--gutter) * -1);
+      padding: calc(var(--ray) + 13px) var(--gutter) 1.8rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+      background:
+        linear-gradient(#11151a, #0b0e11) 0 calc(var(--ray) + 2px) / 100% 3px no-repeat,
+        linear-gradient(#8c949b, #5a636b) 0 calc(var(--ray) - 3px) / 100% 5px no-repeat;
     }
-    .hizmetler::-webkit-scrollbar { display: none; }
-    .hizmetler > :global(li) { display: flex !important; flex-direction: column; flex: 0 0 min(86%, 22rem); scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: 7rem; }
-    .ray-taslar { display: flex; margin: calc(var(--space-m) * -1) 0 0 -0.85rem; }
-    .ray-taslar a { display: grid; place-items: center; flex: 0 1 2.9rem; height: 2.9rem; }
-    .oyuk { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; }
-    .oyuk .tas { width: 1.4rem; height: 1.4rem; transform: scale(0.72); transition: transform var(--dur) var(--ease); }
-    .ray-taslar a[aria-current] .tas { transform: none; }
-    .ray-taslar a:active .tas { transform: translateY(2px) scale(0.9); transition-duration: var(--bas); }
-    .ray-taslar .tas--lacivert { --renk: #5C7BB6; } /* navy is too close to the wall at this size */
-    .ray-taslar .tas--kiremit { --renk: #BC6E44; }
+    .hizmetler::-webkit-scrollbar {
+      display: none;
+    }
+    .hizmetler > :global(li) {
+      display: flex !important;
+      flex-direction: column;
+      flex: 0 0 min(86%, 22rem);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      scroll-margin-top: 7rem;
+    }
+    .ray-taslar {
+      display: flex;
+      margin: calc(var(--space-m) * -1) 0 0 -0.85rem;
+    }
+    .ray-taslar a {
+      display: grid;
+      place-items: center;
+      flex: 0 1 2.9rem;
+      height: 2.9rem;
+    }
+    .oyuk {
+      display: grid;
+      place-items: center;
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+    .oyuk .tas {
+      width: 1.4rem;
+      height: 1.4rem;
+      transform: scale(0.72);
+      transition: transform var(--dur) var(--ease);
+    }
+    .ray-taslar a[aria-current] .tas {
+      transform: none;
+    }
+    .ray-taslar a:active .tas {
+      transform: translateY(2px) scale(0.9);
+      transition-duration: var(--bas);
+    }
+    .ray-taslar .tas--lacivert {
+      --renk: #5c7bb6;
+    } /* navy is too close to the wall at this size */
+    .ray-taslar .tas--kiremit {
+      --renk: #bc6e44;
+    }
   }
-  .hizmetler h3 { font-size: var(--step-2); }
-  .ozet { font-size: var(--step-0); }
-  .kapsam { list-style: none; padding: 0; display: grid; gap: 0.3em; }
-  .kapsam li { position: relative; padding-left: 1.1em; }
-  .kapsam li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 0.42em; height: 0.42em; background: var(--halka); clip-path: var(--sekil-kiremit); }
-  .alt { margin-top: auto; display: grid; gap: 0.3em; }
-  .alt > p:first-child { border-top: 1px solid var(--cizgi); padding-top: 0.8em; }
-  .sor { justify-self: start; margin-top: 0.8em; }
-  .olcu { font-size: 1rem; }
-  .fiyat, .sure { font-size: var(--step-n1); color: var(--fg-2); }
-  .fiyat { color: var(--terakota-2); }
+  .hizmetler h3 {
+    font-size: var(--step-2);
+  }
+  .ozet {
+    font-size: var(--step-0);
+  }
+  .kapsam {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.3em;
+  }
+  .kapsam li {
+    position: relative;
+    padding-left: 1.1em;
+  }
+  .kapsam li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.42em;
+    height: 0.42em;
+    background: var(--halka);
+    clip-path: var(--sekil-kiremit);
+  }
+  .alt {
+    margin-top: auto;
+    display: grid;
+    gap: 0.3em;
+  }
+  .alt > p:first-child {
+    border-top: 1px solid var(--cizgi);
+    padding-top: 0.8em;
+  }
+  .sor {
+    justify-self: start;
+    margin-top: 0.8em;
+  }
+  .olcu {
+    font-size: 1rem;
+  }
+  .fiyat,
+  .sure {
+    font-size: var(--step-n1);
+    color: var(--fg-2);
+  }
+  .fiyat {
+    color: var(--terakota-2);
+  }
 
   /* Read down like a notice on the wall: the heading on one side, the four steps on the other. */
-  .surec { display: grid; grid-template-columns: 1fr 1.4fr; column-gap: var(--space-2xl); }
-  .adimlar { list-style: none; padding: 0; display: grid; gap: var(--space-l); }
-  @media (min-width: 40rem) and (max-width: 56rem), (min-width: 72rem) { .adimlar li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: var(--space-l); align-items: baseline; } }
-  @media (max-width: 56rem) { .surec { grid-template-columns: minmax(0, 1fr); } }
-  .adimlar h3 { font-size: var(--step-2); }
-  .adimlar p { color: var(--fg-2); }
-  @media (max-width: 39.99rem), (min-width: 56.01rem) and (max-width: 71.99rem) { .adimlar p { margin-top: 0.6rem; } }
+  .surec {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    column-gap: var(--space-2xl);
+  }
+  .adimlar {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-l);
+  }
+  @media (min-width: 40rem) and (max-width: 56rem), (min-width: 72rem) {
+    .adimlar li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      column-gap: var(--space-l);
+      align-items: baseline;
+    }
+  }
+  @media (max-width: 56rem) {
+    .surec {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .adimlar h3 {
+    font-size: var(--step-2);
+  }
+  .adimlar p {
+    color: var(--fg-2);
+  }
+  @media (max-width: 39.99rem), (min-width: 56.01rem) and (max-width: 71.99rem) {
+    .adimlar p {
+      margin-top: 0.6rem;
+    }
+  }
 
-  .sss__grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--space-2xl); }
-  @media (max-width: 56rem) { .sss__grid { grid-template-columns: minmax(0, 1fr); } }
-  .sss__grid :global(.hours) { margin-top: var(--space-l); max-width: 22rem; }
+  .sss__grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: var(--space-2xl);
+  }
+  @media (max-width: 56rem) {
+    .sss__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .sss__grid :global(.hours) {
+    margin-top: var(--space-l);
+    max-width: 22rem;
+  }
   /* A question is a long white tile with a pistachio one beside it: the whole row is the key. */
-  details + details { margin-top: calc(-1 * var(--ek)); } /* closed, they share the joint between them */
-  summary { list-style: none; cursor: pointer; display: flex; font-family: var(--font-etiket); font-weight: 600; font-size: var(--step-0); line-height: 1.3; }
-  summary:focus-visible { position: relative; z-index: 1; } /* or the plus tiles next to it cut the ring */
-  summary::-webkit-details-marker { display: none; }
+  details + details {
+    margin-top: calc(-1 * var(--ek));
+  } /* closed, they share the joint between them */
+  summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    font-family: var(--font-etiket);
+    font-weight: 600;
+    font-size: var(--step-0);
+    line-height: 1.3;
+  }
+  summary:focus-visible {
+    position: relative;
+    z-index: 1;
+  } /* or the plus tiles next to it cut the ring */
+  summary::-webkit-details-marker {
+    display: none;
+  }
   .soru {
-    flex: 1; min-width: 0; display: flex; align-items: center; min-height: 3.5rem; padding: 0.7em min(1.15rem, 5vw) 0.8em; overflow-wrap: anywhere; border-radius: var(--radius); background: var(--beyaz);
-    box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgb(10 24 21 / 0.09);
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: 0.7em min(1.15rem, 5vw) 0.8em;
+    overflow-wrap: anywhere;
+    border-radius: var(--radius);
+    background: var(--beyaz);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -2px 0 rgb(10 24 21 / 0.09);
     transition: background-color var(--birak) var(--ease);
   }
-  .arti { flex: none; align-self: stretch; width: min(3.5rem, 16vw); min-height: 3.5rem; padding: 0; }
-  .arti b, .arti b::before { display: block; width: 1.05rem; height: 2.5px; background: currentColor; }
-  .arti b::before { content: ''; width: 2.5px; height: 1.05rem; margin: calc(1.25px - 0.525rem) auto 0; transition: transform var(--dur) var(--ease); }
-  @media (forced-colors: active) { .arti b, .arti b::before { background: ButtonText; } .soru { border: 1px solid; } }
-  @media (hover: hover) { summary:hover .arti { background-color: var(--tus-2); } summary:hover .soru { background: #F1F4E6; transition-duration: var(--dur); } }
-  details[open] .arti b::before { transform: scaleY(0); }
-  details[open] .arti, summary:active .arti {
+  .arti {
+    flex: none;
+    align-self: stretch;
+    width: min(3.5rem, 16vw);
+    min-height: 3.5rem;
+    padding: 0;
+  }
+  .arti b,
+  .arti b::before {
+    display: block;
+    width: 1.05rem;
+    height: 2.5px;
+    background: currentColor;
+  }
+  .arti b::before {
+    content: '';
+    width: 2.5px;
+    height: 1.05rem;
+    margin: calc(1.25px - 0.525rem) auto 0;
+    transition: transform var(--dur) var(--ease);
+  }
+  @media (forced-colors: active) {
+    .arti b,
+    .arti b::before {
+      background: ButtonText;
+    }
+    .soru {
+      border: 1px solid;
+    }
+  }
+  @media (hover: hover) {
+    summary:hover .arti {
+      background-color: var(--tus-2);
+    }
+    summary:hover .soru {
+      background: #f1f4e6;
+      transition-duration: var(--dur);
+    }
+  }
+  details[open] .arti b::before {
+    transform: scaleY(0);
+  }
+  details[open] .arti,
+  summary:active .arti {
     transform: translateY(2px);
-    box-shadow: inset 0 3px 3px -1px rgb(10 24 21 / 0.42), inset 0 0 0 1px rgb(10 24 21 / 0.16);
+    box-shadow:
+      inset 0 3px 3px -1px rgb(10 24 21 / 0.42),
+      inset 0 0 0 1px rgb(10 24 21 / 0.16);
   }
-  summary:active .arti { background-color: var(--tus-3); transition-duration: var(--bas); }
+  summary:active .arti {
+    background-color: var(--tus-3);
+    transition-duration: var(--bas);
+  }
   @media (prefers-reduced-motion: no-preference) {
-    details { interpolate-size: allow-keywords; }
-    details::details-content { height: 0; overflow: clip; transition: height 300ms var(--ease), content-visibility 300ms allow-discrete; }
-    details[open]::details-content { height: auto; }
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 300ms var(--ease),
+        content-visibility 300ms allow-discrete;
+    }
+    details[open]::details-content {
+      height: auto;
+    }
   }
-  details p { padding: 1em min(1.15rem, 5vw) 1.5em calc(min(1.15rem, 5vw) + var(--ek)); max-width: 60ch; color: var(--fg-2); }
+  details p {
+    padding: 1em min(1.15rem, 5vw) 1.5em calc(min(1.15rem, 5vw) + var(--ek));
+    max-width: 60ch;
+    color: var(--fg-2);
+  }
 
-  .form-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--space-2xl); align-items: start; }
-  @media (max-width: 56rem) { .form-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-l); } }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  @media (max-width: 56rem) {
+    .form-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-l);
+    }
+  }
 </style>

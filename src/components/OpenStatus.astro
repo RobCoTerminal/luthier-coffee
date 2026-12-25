@@ -5,14 +5,26 @@
  * correct Turkish suffixes (see src/lib/tr.ts).
  */
 import { site, hoursRows, barSaatleriBelli, type DayHours } from '~/data/site';
-interface Props { lane?: 'atolye' | 'kahve'; class?: string }
+interface Props {
+  lane?: 'atolye' | 'kahve';
+  class?: string;
+}
 // Until the café's hours are confirmed the status is the workshop's, and says so.
 const { lane = barSaatleriBelli ? 'kahve' : 'atolye', class: cls } = Astro.props;
 const ad = lane === 'atolye' ? site.lanes.atolye.label : '';
 const rows = site.hours[lane] as readonly DayHours[];
-const summary = [ad, ...hoursRows(rows).map((r) => `${r.label} ${r.value}`)].filter(Boolean).join(' · ');
+const summary = [ad, ...hoursRows(rows).map((r) => `${r.label} ${r.value}`)]
+  .filter(Boolean)
+  .join(' · ');
 ---
-<p class:list={['open-status', cls]} data-open-status data-hours={JSON.stringify(rows)} data-ad={ad} data-tz={site.timeZone}>
+
+<p
+  class:list={['open-status', cls]}
+  data-open-status
+  data-hours={JSON.stringify(rows)}
+  data-ad={ad}
+  data-tz={site.timeZone}
+>
   <i class="tas open-status__tas" aria-hidden="true"></i>
   <span class="open-status__text">{summary}</span>
 </p>
@@ -21,11 +33,22 @@ const summary = [ad, ...hoursRows(rows).map((r) => `${r.label} ${r.value}`)].fil
   import { timeWith } from '~/lib/tr';
   const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   type Row = { days: number[]; open: string; close: string };
-  const mins = (s: string) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  const mins = (s: string) => {
+    const [h, m] = s.split(':').map(Number);
+    return h * 60 + m;
+  };
 
   function nowIn(tz: string) {
-    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
-    const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.find((p) => p.type === 'weekday')!.value);
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: tz,
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(new Date());
+    const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(
+      parts.find((p) => p.type === 'weekday')!.value,
+    );
     const h = Number(parts.find((p) => p.type === 'hour')!.value) % 24;
     const m = Number(parts.find((p) => p.type === 'minute')!.value);
     return { day: wd, min: h * 60 + m };
@@ -38,11 +61,19 @@ const summary = [ad, ...hoursRows(rows).map((r) => `${r.label} ${r.value}`)].fil
     if (today && min >= mins(today.open) && min < mins(today.close)) {
       return { open: true, text: `${suan} açık · ${timeWith(today.close, 'dat')} kadar` };
     }
-    if (today && min < mins(today.open)) return { open: false, text: `${ad ? `${ad} bugün` : 'Bugün'} ${timeWith(today.open, 'loc')} açılıyor` };
+    if (today && min < mins(today.open))
+      return {
+        open: false,
+        text: `${ad ? `${ad} bugün` : 'Bugün'} ${timeWith(today.open, 'loc')} açılıyor`,
+      };
     for (let k = 1; k <= 7; k++) {
       const d = (day + k) % 7;
       const r = rows.find((x) => x.days.includes(d));
-      if (r) return { open: false, text: `${suan} kapalı · ${k === 1 ? 'Yarın' : days[d]} ${timeWith(r.open, 'loc')} açılıyor` };
+      if (r)
+        return {
+          open: false,
+          text: `${suan} kapalı · ${k === 1 ? 'Yarın' : days[d]} ${timeWith(r.open, 'loc')} açılıyor`,
+        };
     }
     return { open: false, text: `${suan} kapalı` };
   }
@@ -50,11 +81,17 @@ const summary = [ad, ...hoursRows(rows).map((r) => `${r.label} ${r.value}`)].fil
   function paint() {
     document.querySelectorAll<HTMLElement>('[data-open-status]').forEach((el) => {
       try {
-        const s = status(JSON.parse(el.dataset.hours || '[]'), el.dataset.tz || 'Europe/Istanbul', el.dataset.ad || '');
+        const s = status(
+          JSON.parse(el.dataset.hours || '[]'),
+          el.dataset.tz || 'Europe/Istanbul',
+          el.dataset.ad || '',
+        );
         el.classList.toggle('is-open', s.open);
         el.classList.add('is-live');
         el.querySelector('.open-status__text')!.textContent = s.text;
-      } catch { /* keep the static hours */ }
+      } catch {
+        /* keep the static hours */
+      }
     });
   }
   paint();
@@ -62,9 +99,29 @@ const summary = [ad, ...hoursRows(rows).map((r) => `${r.label} ${r.value}`)].fil
 </script>
 
 <style>
-  .open-status { display: inline-flex; align-items: center; gap: 0.55em; font-family: var(--font-etiket); font-weight: 500; font-size: var(--step-n1); line-height: 1.3; color: var(--fg-2); }
+  .open-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    font-family: var(--font-etiket);
+    font-weight: 500;
+    font-size: var(--step-n1);
+    line-height: 1.3;
+    color: var(--fg-2);
+  }
   /* A stone: pistachio when open, brick when closed, grey until the clock is read. The words say it too. */
-  .open-status__tas { --renk: var(--kum); --sekil: var(--sekil-zeytin); width: 0.85em; height: 0.85em; transition: background-color var(--dur) linear; }
-  .open-status.is-open .open-status__tas { --renk: var(--fistik-orta); }
-  .open-status.is-live:not(.is-open) .open-status__tas { --renk: var(--kiremit); --sekil: var(--sekil-kiremit); }
+  .open-status__tas {
+    --renk: var(--kum);
+    --sekil: var(--sekil-zeytin);
+    width: 0.85em;
+    height: 0.85em;
+    transition: background-color var(--dur) linear;
+  }
+  .open-status.is-open .open-status__tas {
+    --renk: var(--fistik-orta);
+  }
+  .open-status.is-live:not(.is-open) .open-status__tas {
+    --renk: var(--kiremit);
+    --sekil: var(--sekil-kiremit);
+  }
 </style>

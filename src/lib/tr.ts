@@ -11,27 +11,28 @@ type Forms = { dat: string; loc: string; abl: string };
 
 // Last spoken word -> dative / locative / ablative endings.
 const WORD: Record<string, Forms> = {
-  bir:   { dat: 'e',  loc: 'de', abl: 'den' },
-  iki:   { dat: 'ye', loc: 'de', abl: 'den' },
-  üç:    { dat: 'e',  loc: 'te', abl: 'ten' },
-  dört:  { dat: 'e',  loc: 'te', abl: 'ten' },
-  beş:   { dat: 'e',  loc: 'te', abl: 'ten' },
-  altı:  { dat: 'ya', loc: 'da', abl: 'dan' },
-  yedi:  { dat: 'ye', loc: 'de', abl: 'den' },
-  sekiz: { dat: 'e',  loc: 'de', abl: 'den' },
-  dokuz: { dat: 'a',  loc: 'da', abl: 'dan' },
-  on:    { dat: 'a',  loc: 'da', abl: 'dan' },
+  bir: { dat: 'e', loc: 'de', abl: 'den' },
+  iki: { dat: 'ye', loc: 'de', abl: 'den' },
+  üç: { dat: 'e', loc: 'te', abl: 'ten' },
+  dört: { dat: 'e', loc: 'te', abl: 'ten' },
+  beş: { dat: 'e', loc: 'te', abl: 'ten' },
+  altı: { dat: 'ya', loc: 'da', abl: 'dan' },
+  yedi: { dat: 'ye', loc: 'de', abl: 'den' },
+  sekiz: { dat: 'e', loc: 'de', abl: 'den' },
+  dokuz: { dat: 'a', loc: 'da', abl: 'dan' },
+  on: { dat: 'a', loc: 'da', abl: 'dan' },
   yirmi: { dat: 'ye', loc: 'de', abl: 'den' },
-  otuz:  { dat: 'a',  loc: 'da', abl: 'dan' },
-  kırk:  { dat: 'a',  loc: 'ta', abl: 'tan' },
-  elli:  { dat: 'ye', loc: 'de', abl: 'den' },
+  otuz: { dat: 'a', loc: 'da', abl: 'dan' },
+  kırk: { dat: 'a', loc: 'ta', abl: 'tan' },
+  elli: { dat: 'ye', loc: 'de', abl: 'den' },
 };
 const UNITS = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
 const TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli'];
 
 /** The last word you say when reading n (1–59) aloud. */
 function lastWord(n: number): string {
-  const u = n % 10, t = Math.floor(n / 10) % 10;
+  const u = n % 10,
+    t = Math.floor(n / 10) % 10;
   return u ? UNITS[u] : TENS[t];
 }
 

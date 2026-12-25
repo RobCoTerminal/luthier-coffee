@@ -17,15 +17,19 @@
 
 export interface Env {
   ASSETS: Fetcher;
-  MAILER?: SendEmail;            // Email Service binding (configure in wrangler.jsonc)
-  MAIL_FROM: string;             // e.g. form@bildirim.luthier.coffee (onboarded sending subdomain)
-  MAIL_TO_GENEL: string;         // verified destination addresses
+  MAILER?: SendEmail; // Email Service binding (configure in wrangler.jsonc)
+  MAIL_FROM: string; // e.g. form@bildirim.luthier.coffee (onboarded sending subdomain)
+  MAIL_TO_GENEL: string; // verified destination addresses
   MAIL_TO_ATOLYE: string;
   MAIL_TO_ISBIRLIGI: string;
 }
 
 type Konu = 'genel' | 'atolye' | 'isbirligi';
-const KONU_AD: Record<Konu, string> = { genel: 'Genel mesaj', atolye: 'Atölye ön kaydı', isbirligi: 'İş birliği' };
+const KONU_AD: Record<Konu, string> = {
+  genel: 'Genel mesaj',
+  atolye: 'Atölye ön kaydı',
+  isbirligi: 'İş birliği',
+};
 const FIELDS: Record<string, { label: string; max: number; required?: boolean }> = {
   ad: { label: 'Ad', max: 80, required: true },
   iletisim: { label: 'İletişim', max: 120, required: true },
@@ -49,7 +53,8 @@ export default {
 
 async function handleForm(req: Request, env: Env): Promise<Response> {
   const wantsJson = (req.headers.get('accept') || '').includes('application/json');
-  const fail = (msg: string, status = 400) => (wantsJson ? json({ error: msg }, status) : redirect('/hata'));
+  const fail = (msg: string, status = 400) =>
+    wantsJson ? json({ error: msg }, status) : redirect('/hata');
   if (req.method !== 'POST') return json({ error: 'Yalnızca POST' }, 405, { allow: 'POST' });
 
   // Cap the body whether or not the client sends a length (chunked requests don't).
@@ -59,8 +64,12 @@ async function handleForm(req: Request, env: Env): Promise<Response> {
 
   let form: FormData;
   try {
-    form = await new Response(raw, { headers: { 'content-type': req.headers.get('content-type') ?? '' } }).formData();
-  } catch { return fail('Form okunamadı'); }
+    form = await new Response(raw, {
+      headers: { 'content-type': req.headers.get('content-type') ?? '' },
+    }).formData();
+  } catch {
+    return fail('Form okunamadı');
+  }
 
   // Bots: honeypot filled, or the form sent faster than a person could type.
   // `t` is the time spent on the form in ms, measured in the browser (so no
@@ -71,7 +80,9 @@ async function handleForm(req: Request, env: Env): Promise<Response> {
   }
   if (form.get('kvkk') !== 'evet') return fail('Aydınlatma metnini okuduğunu işaretlemelisin'); // an acknowledgement, not consent (KVKK Kurul 2026/347)
 
-  const konu = (['genel', 'atolye', 'isbirligi'].includes(String(form.get('konu'))) ? form.get('konu') : 'genel') as Konu;
+  const konu = (
+    ['genel', 'atolye', 'isbirligi'].includes(String(form.get('konu'))) ? form.get('konu') : 'genel'
+  ) as Konu;
   const data: Record<string, string> = {};
   for (const [key, f] of Object.entries(FIELDS)) {
     const v = clean(String(form.get(key) ?? ''), f.max);
@@ -80,19 +91,41 @@ async function handleForm(req: Request, env: Env): Promise<Response> {
   }
   if (konu === 'isbirligi' && !data.marka) return fail('Marka / kurum gerekli');
 
-  const to = konu === 'atolye' ? env.MAIL_TO_ATOLYE : konu === 'isbirligi' ? env.MAIL_TO_ISBIRLIGI : env.MAIL_TO_GENEL;
+  const to =
+    konu === 'atolye'
+      ? env.MAIL_TO_ATOLYE
+      : konu === 'isbirligi'
+        ? env.MAIL_TO_ISBIRLIGI
+        : env.MAIL_TO_GENEL;
   if (!env.MAILER || !env.MAIL_FROM || !to) {
     console.error('form: mail binding or addresses not configured');
     return fail('Form şu an çalışmıyor', 503);
   }
 
   // Reply-To only when the contact field holds a plain address (no quotes, brackets or commas).
-  const replyTo = /^[^\s@"<>,;()[\]\\]+@[^\s@"<>,;()[\]\\]+\.[^\s@"<>,;()[\]\\]+$/.test(data.iletisim) ? data.iletisim : undefined;
-  const lines = Object.entries(FIELDS).filter(([k]) => data[k]).map(([k, f]) => `${f.label}: ${data[k]}`);
-  const body = [`${KONU_AD[konu]} · luthier.coffee`, '', ...lines, '', `Gönderim: ${istanbulNow()}`].join('\n');
+  const replyTo = /^[^\s@"<>,;()[\]\\]+@[^\s@"<>,;()[\]\\]+\.[^\s@"<>,;()[\]\\]+$/.test(
+    data.iletisim,
+  )
+    ? data.iletisim
+    : undefined;
+  const lines = Object.entries(FIELDS)
+    .filter(([k]) => data[k])
+    .map(([k, f]) => `${f.label}: ${data[k]}`);
+  const body = [
+    `${KONU_AD[konu]} · luthier.coffee`,
+    '',
+    ...lines,
+    '',
+    `Gönderim: ${istanbulNow()}`,
+  ].join('\n');
   const subject = `${KONU_AD[konu]}: ${data.ad}${data.marka ? ` (${data.marka})` : ''}`;
 
-  const msg = { from: { name: 'Luthier web', email: env.MAIL_FROM }, to, subject: subject.replace(/[\r\n]/g, ' '), text: body };
+  const msg = {
+    from: { name: 'Luthier web', email: env.MAIL_FROM },
+    to,
+    subject: subject.replace(/[\r\n]/g, ' '),
+    text: body,
+  };
   try {
     await env.MAILER.send(replyTo ? { ...msg, replyTo } : msg);
   } catch (err) {
@@ -111,15 +144,28 @@ async function handleForm(req: Request, env: Env): Promise<Response> {
 /** 18.12.2026 17.20, Istanbul time, TDK style (dot between hour and minute). */
 function istanbulNow() {
   const p = Object.fromEntries(
-    new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-      .formatToParts(new Date()).map((x) => [x.type, x.value]),
+    new Intl.DateTimeFormat('tr-TR', {
+      timeZone: 'Europe/Istanbul',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(new Date())
+      .map((x) => [x.type, x.value]),
   );
   return `${p.day}.${p.month}.${p.year} ${p.hour}.${p.minute}`;
 }
 
 /** Strip control characters (header-injection safe), trim, cap length. */
 function clean(s: string, max: number) {
-  return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/\r\n?/g, '\n').trim().slice(0, max);
+  return s
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replace(/\r\n?/g, '\n')
+    .trim()
+    .slice(0, max);
 }
 
 /** Read at most `max` bytes of the body; null if it is longer. */
@@ -132,15 +178,28 @@ async function readCapped(req: Request, max: number): Promise<Uint8Array<ArrayBu
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > max) { await reader.cancel(); return null; }
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
     chunks.push(value);
   }
   const out = new Uint8Array(size);
   let o = 0;
-  for (const c of chunks) { out.set(c, o); o += c.byteLength; }
+  for (const c of chunks) {
+    out.set(c, o);
+    o += c.byteLength;
+  }
   return out;
 }
 
 const json = (obj: unknown, status = 200, extra: Record<string, string> = {}) =>
-  new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } });
+  new Response(JSON.stringify(obj), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      ...extra,
+    },
+  });
 const redirect = (to: string) => new Response(null, { status: 303, headers: { location: to } });

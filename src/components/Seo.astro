@@ -2,16 +2,38 @@
 import { site, barSaatleriBelli } from '~/data/site';
 import { pagePath } from '~/lib/path';
 import { onizleme } from '~/lib/onizleme';
-interface Props { title: string; description: string; image?: string; imageAlt?: string; noindex?: boolean; jsonld?: Record<string, unknown>[] }
-const { title, description, image = '/og/og-luthier.jpg', imageAlt = 'Luthier: Bostanlı’da kahve barı ve gitar atölyesi', noindex: gizli = false, jsonld = [] } = Astro.props;
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  jsonld?: Record<string, unknown>[];
+}
+const {
+  title,
+  description,
+  image = '/og/og-luthier.jpg',
+  imageAlt = 'Luthier: Bostanlı’da kahve barı ve gitar atölyesi',
+  noindex: gizli = false,
+  jsonld = [],
+} = Astro.props;
 const noindex = gizli || !!onizleme;
 const canonical = new URL(pagePath(Astro.url), site.url).href;
-const fullTitle = title === site.house.name ? `${site.house.name} · ${site.house.descriptorTr}, Bostanlı` : `${title} · ${site.house.name}`;
+const fullTitle =
+  title === site.house.name
+    ? `${site.house.name} · ${site.house.descriptorTr}, Bostanlı`
+    : `${title} · ${site.house.name}`;
 const ogImage = onizleme ? onizleme + image : new URL(image, site.url).href;
 
 const dayMap = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const hoursSpec = (rows: readonly { days: readonly number[]; open: string; close: string }[]) =>
-  rows.map((r) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: r.days.map((d) => dayMap[d]), opens: r.open, closes: r.close }));
+  rows.map((r) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: r.days.map((d) => dayMap[d]),
+    opens: r.open,
+    closes: r.close,
+  }));
 
 // Two businesses, one room: the café (house brand) and the workshop as its
 // department, each with its real-world name, its own page and Instagram.
@@ -45,21 +67,24 @@ const place = {
   hasMenu: `${site.url}/kahve#menu`,
   priceRange: '₺',
   sameAs: [site.social.instagramKahve],
-  department: [{
-    '@type': 'LocalBusiness',
-    '@id': `${site.url}/atolye#atolye`,
-    name: site.lanes.atolye.name,
-    description: site.lanes.atolye.descriptor,
-    url: `${site.url}/atolye`,
-    telephone: site.phone.e164,
-    address,
-    geo,
-    openingHoursSpecification: hoursSpec(site.hours.atolye),
-    sameAs: [site.social.instagramAtolye],
-  }],
+  department: [
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${site.url}/atolye#atolye`,
+      name: site.lanes.atolye.name,
+      description: site.lanes.atolye.descriptor,
+      url: `${site.url}/atolye`,
+      telephone: site.phone.e164,
+      address,
+      geo,
+      openingHoursSpecification: hoursSpec(site.hours.atolye),
+      sameAs: [site.social.instagramAtolye],
+    },
+  ],
 };
 const graphs = onizleme ? [] : [place, ...jsonld];
 ---
+
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
@@ -75,4 +100,6 @@ const graphs = onizleme ? [] : [place, ...jsonld];
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content={imageAlt} />
 <meta name="twitter:card" content="summary_large_image" />
-{graphs.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
+{graphs.map((g) => (
+  <script type="application/ld+json" set:html={JSON.stringify(g)} />
+))}

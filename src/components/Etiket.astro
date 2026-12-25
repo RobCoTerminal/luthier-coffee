@@ -12,17 +12,45 @@
  * The swing is in src/lib/etiket.ts, loaded by the layout: a script here would
  * land inside the list and shift its :nth-child.
  */
-interface Props { class?: string; as?: 'article' | 'div' | 'li'; renk?: string; id?: string; yerde?: number }
+interface Props {
+  class?: string;
+  as?: 'article' | 'div' | 'li';
+  renk?: string;
+  id?: string;
+  yerde?: number;
+}
 const { class: cls, as: Tag = 'article', renk = 'kum', id, yerde } = Astro.props;
 const yerdeMi = yerde !== undefined;
 ---
-<Tag class:list={['etiket', { 'etiket--yerde': yerdeMi }, cls]} style={`--halka:var(--${renk})${yerdeMi ? `;--egim:${yerde}deg` : ''}`} id={id}>
+
+<Tag
+  class:list={['etiket', { 'etiket--yerde': yerdeMi }, cls]}
+  style={`--halka:var(--${renk})${yerdeMi ? `;--egim:${yerde}deg` : ''}`}
+  id={id}
+>
   <svg class="etiket__ip" viewBox="0 0 28 52" width="28" height="52" aria-hidden="true">
     <circle cx="14" cy="40" r="8.5" fill="none" stroke="var(--halka)" stroke-width="5" />
-    {yerdeMi
-      ? <path d="M12.6 35.6C11 30 16 25 13 17C11 9 1-2 -10-3S-27 6-20 9M15.4 35.6C18 30 19 24 16 16C13 7 22-3 31 1" fill="none" stroke="var(--ip)" stroke-width="1.3" stroke-linecap="round" />
-      : <><path d="M12.6 35.2C10 29 11.8 16 13.3 5M15.4 35.2C18 28 16.2 17 14.7 5" fill="none" stroke="var(--ip)" stroke-width="1.3" stroke-linecap="round" />
-        <circle cx="14" cy="4.5" r="3" fill="var(--civi)" /><circle cx="13.3" cy="3.7" r="0.9" fill="#fff" opacity="0.45" /></>}
+    {yerdeMi ? (
+      <path
+        d="M12.6 35.6C11 30 16 25 13 17C11 9 1-2 -10-3S-27 6-20 9M15.4 35.6C18 30 19 24 16 16C13 7 22-3 31 1"
+        fill="none"
+        stroke="var(--ip)"
+        stroke-width="1.3"
+        stroke-linecap="round"
+      />
+    ) : (
+      <>
+        <path
+          d="M12.6 35.2C10 29 11.8 16 13.3 5M15.4 35.2C18 28 16.2 17 14.7 5"
+          fill="none"
+          stroke="var(--ip)"
+          stroke-width="1.3"
+          stroke-linecap="round"
+        />
+        <circle cx="14" cy="4.5" r="3" fill="var(--civi)" />
+        <circle cx="13.3" cy="3.7" r="0.9" fill="#fff" opacity="0.45" />
+      </>
+    )}
   </svg>
   <slot />
 </Tag>
@@ -33,22 +61,59 @@ const yerdeMi = yerde !== undefined;
     --ip: var(--mese-koyu);
     --civi: var(--komur);
     --cizgi: var(--mermer-3);
-    position: relative; isolation: isolate;
+    position: relative;
+    isolation: isolate;
     color: var(--murekkep);
-    --bg: var(--tag-bg); --fg: var(--murekkep); --fg-2: var(--murekkep-2); --rule: var(--mermer-3); --accent: var(--terakota-2); --focus: var(--murekkep); --harc: #B4BDA2; --kenar: #6F8076; --yuzey: var(--beyaz);
-    --action: var(--terakota); --action-2: #98401F; --action-3: var(--terakota-3); --ikinci: var(--fistik); --ikinci-2: var(--fistik-2); --ikinci-3: var(--fistik-3);
+    --bg: var(--tag-bg);
+    --fg: var(--murekkep);
+    --fg-2: var(--murekkep-2);
+    --rule: var(--mermer-3);
+    --accent: var(--terakota-2);
+    --focus: var(--murekkep);
+    --harc: #b4bda2;
+    --kenar: #6f8076;
+    --yuzey: var(--beyaz);
+    --action: var(--terakota);
+    --action-2: #98401f;
+    --action-3: var(--terakota-3);
+    --ikinci: var(--fistik);
+    --ikinci-2: var(--fistik-2);
+    --ikinci-3: var(--fistik-3);
     padding: calc(var(--space-l) + 1.1rem) var(--space-m) var(--space-m);
-    display: grid; align-content: start; gap: var(--space-xs);
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
     transform-origin: 50% -16px;
     filter: drop-shadow(0 1px 0 rgb(26 55 49 / 0.14)) drop-shadow(0 7px 5px rgb(26 55 49 / 0.1));
   }
   /* The paper itself, with clipped corners and a hole that is really a hole. */
   .etiket::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tag-bg); border-radius: 0 0 var(--radius) var(--radius);
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--tag-bg);
+    border-radius: 0 0 var(--radius) var(--radius);
     clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px);
-    -webkit-mask: radial-gradient(circle at 50% 22px, transparent 6px, #000 6.6px); mask: radial-gradient(circle at 50% 22px, transparent 6px, #000 6.6px);
+    -webkit-mask: radial-gradient(circle at 50% 22px, transparent 6px, #000 6.6px);
+    mask: radial-gradient(circle at 50% 22px, transparent 6px, #000 6.6px);
   }
-  .etiket__ip { position: absolute; top: -18px; left: 50%; margin-left: -14px; pointer-events: none; overflow: visible; }
-  .etiket--yerde { transform-origin: 50% 50%; rotate: var(--egim); filter: drop-shadow(0 1px 0 rgb(20 22 24 / 0.25)) drop-shadow(0 2px 3px rgb(20 22 24 / 0.2)); }
-  :global(.lane-atolye) .etiket { --ip: var(--kum); --civi: #11151A; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.3)); }
+  .etiket__ip {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    margin-left: -14px;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .etiket--yerde {
+    transform-origin: 50% 50%;
+    rotate: var(--egim);
+    filter: drop-shadow(0 1px 0 rgb(20 22 24 / 0.25)) drop-shadow(0 2px 3px rgb(20 22 24 / 0.2));
+  }
+  :global(.lane-atolye) .etiket {
+    --ip: var(--kum);
+    --civi: #11151a;
+    filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.3));
+  }
 </style>

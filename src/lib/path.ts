@@ -4,4 +4,5 @@
  * the site serves '/atolye' and '/' (html_handling: drop-trailing-slash).
  * Canonical URLs, og:url and aria-current all need the served form.
  */
-export const pagePath = (url: URL) => url.pathname.replace(/(?:\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+export const pagePath = (url: URL) =>
+  url.pathname.replace(/(?:\/index)?\.html$/, '').replace(/\/$/, '') || '/';

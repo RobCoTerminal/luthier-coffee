@@ -11,6 +11,7 @@ import atolyeGitarlar from '~/assets/photos/atolye-gitarlar.jpg';
 import kahveTezgah from '~/assets/photos/kahve-tezgah.jpg';
 import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
 ---
+
 <Base
   title={site.house.name}
   saatler={false}
@@ -19,17 +20,30 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
   <section class="hero wrap">
     <div class="hero__text">
       <p class="eyebrow">Bostanlı · Karşıyaka · İzmir</p>
-      <h1>Aynı oda, <br />iki tezgâh.</h1>
+      <h1>
+        Aynı oda, <br />
+        iki tezgâh.
+      </h1>
     </div>
     <div class="hero__side">
-      <p class="lead">Bir yanda gitarlar ayar bekliyor, öbür yanda kahve demleniyor. Luthier, bir gitar atölyesiyle bir kahve barının aynı odayı paylaştığı yer.</p>
+      <p class="lead">
+        Bir yanda gitarlar ayar bekliyor, öbür yanda kahve demleniyor. Luthier, bir gitar
+        atölyesiyle bir kahve barının aynı odayı paylaştığı yer.
+      </p>
       <OpenStatus />
     </div>
   </section>
 
   <section class="lanes wrap" aria-label="İki tezgâh">
     <a class="lane lane--atolye" href="/atolye">
-      <Photo src={atolyeGitarlar} alt="Atölye: pencerenin önünde asılı dört gitar, altında tezgâhında çalışan usta." sizes="(min-width: 56rem) 50vw, 100vw" ratio="1 / 1" position="50% 8%" eager />
+      <Photo
+        src={atolyeGitarlar}
+        alt="Atölye: pencerenin önünde asılı dört gitar, altında tezgâhında çalışan usta."
+        sizes="(min-width: 56rem) 50vw, 100vw"
+        ratio="1 / 1"
+        position="50% 8%"
+        eager
+      />
       <div class="lane__tag lane-atolye">
         <p class="eyebrow">Atölye</p>
         <h2 class="lane__name">{site.lanes.atolye.name}</h2>
@@ -38,46 +52,78 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
       </div>
     </a>
     <a class="lane lane--kahve" href="/kahve">
-      <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu kahve tezgâhı; meşe tezgâh üstü, espresso makinesi ve kahve rafı." sizes="(min-width: 56rem) 50vw, 100vw" ratio="1 / 1" position="40% 74%" />
+      <Photo
+        src={kahveTezgah}
+        alt="Adaçayı yeşili, oluklu kahve tezgâhı; meşe tezgâh üstü, espresso makinesi ve kahve rafı."
+        sizes="(min-width: 56rem) 50vw, 100vw"
+        ratio="1 / 1"
+        position="40% 74%"
+      />
       <div class="lane__tag lane-kahve">
         <p class="eyebrow">Kahve</p>
-        <h2 class="lane__name" lang="en">{site.lanes.kahve.name}</h2>
+        <h2 class="lane__name" lang="en">
+          {site.lanes.kahve.name}
+        </h2>
         <p>Espresso, filtre kahve, Türk kahvesi ve çay.</p>
         <span class="btn btn--kucuk lane__go">Kahveye geç</span>
       </div>
     </a>
   </section>
 
-  <div class="wrap home-strings"><Strings labels /></div>
+  <div class="wrap home-strings">
+    <Strings labels />
+  </div>
 
   <section class="section wrap ayar">
     <div class="section-head">
       <h2>İkisi de ayar işi.</h2>
-      <p class="lead">Bir gitarı rahat çalınır yapan da, bir kahveyi dengeli yapan da küçük ayarlardır. İki tezgâhta da aynı dikkat.</p>
+      <p class="lead">
+        Bir gitarı rahat çalınır yapan da, bir kahveyi dengeli yapan da küçük ayarlardır. İki
+        tezgâhta da aynı dikkat.
+      </p>
     </div>
     <div class="ayar__grid">
       <Etiket renk="kiremit">
         <p class="eyebrow">Atölyede</p>
         <h3>Tel yüksekliği, sap, entonasyon</h3>
-        <p>Teller klavyeden ne kadar yukarıda, sap ne kadar eğik, akort üst perdelerde tutuyor mu? Milimetrelik farklar, çalarken büyük fark yaratır.</p>
+        <p>
+          Teller klavyeden ne kadar yukarıda, sap ne kadar eğik, akort üst perdelerde tutuyor mu?
+          Milimetrelik farklar, çalarken büyük fark yaratır.
+        </p>
       </Etiket>
       <Etiket renk="zeytin">
         <p class="eyebrow">Barda</p>
         <h3>Öğütme, oran, süre, sıcaklık</h3>
-        <p>Çekirdek ne incelikte öğütülüyor, ne kadar suyla, ne kadar sürede demleniyor? Birkaç saniyelik farklar fincanda hemen anlaşılır.</p>
+        <p>
+          Çekirdek ne incelikte öğütülüyor, ne kadar suyla, ne kadar sürede demleniyor? Birkaç
+          saniyelik farklar fincanda hemen anlaşılır.
+        </p>
       </Etiket>
     </div>
   </section>
 
   <section class="section lane-atolye salon">
     <div class="wrap salon__grid">
-      <Photo src={atolyeSalon} alt="Kahve masaları ve renkli metal sandalyeler; arkada atölye tezgâhında çalışan usta." sizes="(min-width: 56rem) 55vw, 100vw" ratio="4 / 5" position="50% 40%" />
+      <Photo
+        src={atolyeSalon}
+        alt="Kahve masaları ve renkli metal sandalyeler; arkada atölye tezgâhında çalışan usta."
+        sizes="(min-width: 56rem) 55vw, 100vw"
+        ratio="4 / 5"
+        position="50% 40%"
+      />
       <div class="salon__text">
         <h2>Beklerken bir kahve iç.</h2>
-        <p class="lead">Gitarını bırak, ne gerektiğini birlikte konuşalım. Kısa işlerde beklerken kahveni içebilir, tezgâhta neyin yapıldığını izleyebilirsin.</p>
+        <p class="lead">
+          Gitarını bırak, ne gerektiğini birlikte konuşalım. Kısa işlerde beklerken kahveni
+          içebilir, tezgâhta neyin yapıldığını izleyebilirsin.
+        </p>
         <div class="btns">
-          <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp’tan yaz</a>
-          <a class="btn btn--ikinci" href="/atolye#on-kayit">Ön kayıt</a>
+          <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener">
+            WhatsApp’tan yaz
+          </a>
+          <a class="btn btn--ikinci" href="/atolye#on-kayit">
+            Ön kayıt
+          </a>
         </div>
       </div>
     </div>
@@ -93,51 +139,181 @@ import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
       <Hours lane="atolye" title="Atölye" />
       <div class="ig">
         <p class="eyebrow">Instagram</p>
-        <p>Tezgâhta bugün ne var, orada:<br /><a href={site.social.instagramAtolye} rel="noopener">@{site.lanes.atolye.instagram}</a> ve <a href={site.social.instagramKahve} rel="noopener">@{site.lanes.kahve.instagram}</a></p>
+        <p>
+          Tezgâhta bugün ne var, orada:
+          <br />
+          <a href={site.social.instagramAtolye} rel="noopener">
+            @{site.lanes.atolye.instagram}
+          </a>{' '}
+          ve{' '}
+          <a href={site.social.instagramKahve} rel="noopener">
+            @{site.lanes.kahve.instagram}
+          </a>
+        </p>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-xl); align-items: end; padding-block: var(--space-2xl) var(--space-xl); }
-  @media (max-width: 56rem) { .hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-m); } }
-  .hero h1 { font-size: var(--step-7); margin-top: var(--space-s); }
-  .hero__side { display: grid; gap: var(--space-m); padding-bottom: 0.6em; }
-  @media (min-width: 74.01rem) { .hero__side :global(.open-status) { display: none; } } /* the header already says it */
-
-  .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s); }
-  @media (max-width: 40rem) { .lanes { grid-template-columns: minmax(0, 1fr); } }
-  /* The photograph whole, what it is underneath, and the way in along the foot. */
-  .lane { display: flex; flex-direction: column; text-decoration: none; }
-  .lane--atolye :global(.photo) { view-transition-name: foto-atolye; }
-  .lane--kahve :global(.photo) { view-transition-name: foto-kahve; }
-  .lane :global(.photo img) { width: 100%; }
-  .lane__tag { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.35em; padding: 1.35rem min(1.5rem, 6vw) 0; }
-  .lane__name { font-size: min(var(--step-3) * 1.15, 13vw); margin-bottom: 0.35rem; }
-  .lane__go { align-self: end; margin: 1.35rem var(--ek) calc(1.5rem + 2px); }
-  @media (min-width: 40.01rem) { .lane__tag { padding-inline: 1.75rem; grid-template-rows: auto auto 1fr auto; } .lane__go { margin-bottom: 1.75rem; } }
-  /* The whole card is the link, so its tile answers for it. */
-  @media (hover: hover) { .lane:hover .lane__go { background-color: var(--tus-2); transition-duration: var(--dur); } }
-  .lane:active .lane__go {
-    background-color: var(--tus-3); transform: translateY(2px); transition-duration: var(--bas);
-    box-shadow: inset 0 3px 3px -1px rgb(10 24 21 / 0.5), inset 0 0 0 1px rgb(10 24 21 / 0.2), 0 -2px 0 var(--ek) var(--harc);
+  .hero {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: var(--space-xl);
+    align-items: end;
+    padding-block: var(--space-2xl) var(--space-xl);
   }
-  .lane:focus-visible { outline-offset: 4px; }
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-m);
+    }
+  }
+  .hero h1 {
+    font-size: var(--step-7);
+    margin-top: var(--space-s);
+  }
+  .hero__side {
+    display: grid;
+    gap: var(--space-m);
+    padding-bottom: 0.6em;
+  }
+  @media (min-width: 74.01rem) {
+    .hero__side :global(.open-status) {
+      display: none;
+    }
+  } /* the header already says it */
 
-  .home-strings { margin-block: var(--space-2xl) 0; }
+  .lanes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-s);
+  }
+  @media (max-width: 40rem) {
+    .lanes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* The photograph whole, what it is underneath, and the way in along the foot. */
+  .lane {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+  }
+  .lane--atolye :global(.photo) {
+    view-transition-name: foto-atolye;
+  }
+  .lane--kahve :global(.photo) {
+    view-transition-name: foto-kahve;
+  }
+  .lane :global(.photo img) {
+    width: 100%;
+  }
+  .lane__tag {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.35em;
+    padding: 1.35rem min(1.5rem, 6vw) 0;
+  }
+  .lane__name {
+    font-size: min(var(--step-3) * 1.15, 13vw);
+    margin-bottom: 0.35rem;
+  }
+  .lane__go {
+    align-self: end;
+    margin: 1.35rem var(--ek) calc(1.5rem + 2px);
+  }
+  @media (min-width: 40.01rem) {
+    .lane__tag {
+      padding-inline: 1.75rem;
+      grid-template-rows: auto auto 1fr auto;
+    }
+    .lane__go {
+      margin-bottom: 1.75rem;
+    }
+  }
+  /* The whole card is the link, so its tile answers for it. */
+  @media (hover: hover) {
+    .lane:hover .lane__go {
+      background-color: var(--tus-2);
+      transition-duration: var(--dur);
+    }
+  }
+  .lane:active .lane__go {
+    background-color: var(--tus-3);
+    transform: translateY(2px);
+    transition-duration: var(--bas);
+    box-shadow:
+      inset 0 3px 3px -1px rgb(10 24 21 / 0.5),
+      inset 0 0 0 1px rgb(10 24 21 / 0.2),
+      0 -2px 0 var(--ek) var(--harc);
+  }
+  .lane:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .home-strings {
+    margin-block: var(--space-2xl) 0;
+  }
 
   /* on a wide screen the lead sits opposite the headline, as in the opening */
-  @media (min-width: 56.01rem) { .ayar .section-head { grid-template-columns: 1.3fr 1fr; column-gap: var(--space-xl); } .ayar .section-head > * { grid-column: 1; } .ayar .section-head .lead { grid-column: 2; grid-row: 1; align-self: end; } }
-  .ayar__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l) var(--space-m); padding-top: 1rem; }
-  @media (max-width: 48rem) { .ayar__grid { grid-template-columns: minmax(0, 1fr); } }
-  .ayar h3 { font-size: var(--step-2); }
+  @media (min-width: 56.01rem) {
+    .ayar .section-head {
+      grid-template-columns: 1.3fr 1fr;
+      column-gap: var(--space-xl);
+    }
+    .ayar .section-head > * {
+      grid-column: 1;
+    }
+    .ayar .section-head .lead {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: end;
+    }
+  }
+  .ayar__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-l) var(--space-m);
+    padding-top: 1rem;
+  }
+  @media (max-width: 48rem) {
+    .ayar__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .ayar h3 {
+    font-size: var(--step-2);
+  }
 
-  .salon__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-2xl); align-items: center; }
-  @media (max-width: 56rem) { .salon__grid { grid-template-columns: minmax(0, 1fr); } }
-  .salon__text { display: grid; gap: var(--space-m); }
+  .salon__grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  @media (max-width: 56rem) {
+    .salon__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .salon__text {
+    display: grid;
+    gap: var(--space-m);
+  }
 
-  .visit__hours { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-l) var(--space-xl); margin-top: var(--space-xl); }
+  .visit__hours {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-l) var(--space-xl);
+    margin-top: var(--space-xl);
+  }
 
-  .ig > p + p { margin-top: 0.6em; color: var(--fg-2); overflow-wrap: anywhere; }
+  .ig > p + p {
+    margin-top: 0.6em;
+    color: var(--fg-2);
+    overflow-wrap: anywhere;
+  }
 </style>

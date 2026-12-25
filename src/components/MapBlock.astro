@@ -1,71 +1,232 @@
 ---
 import mapSvg from '~/assets/map/bostanli.svg?raw';
 import { site, t } from '~/data/site';
-interface Props { compact?: boolean }
+interface Props {
+  compact?: boolean;
+}
 const { compact = false } = Astro.props;
 ---
+
 <figure class:list={['mapblock', { 'mapblock--compact': compact }]}>
   <div class="mapblock__map" set:html={mapSvg} />
   <figcaption class="mapblock__cap">
     <address {...t('address.street')}>
       <strong>{site.house.name}</strong>
-      {site.address.street}<br />
-      <span class="muted">{site.address.corner}</span><br />
-      {site.address.neighbourhood}, {site.address.postalCode} {site.address.district}/{site.address.city}
+      {site.address.street}
+      <br />
+      <span class="muted">{site.address.corner}</span>
+      <br />
+      {site.address.neighbourhood}, {site.address.postalCode} {site.address.district}/
+      {site.address.city}
     </address>
-    <p class="muted">{site.landmark.name}’ne yürüyerek {site.landmark.walkMinutes} dakika.</p>
+    <p class="muted">
+      {site.landmark.name}’ne yürüyerek {site.landmark.walkMinutes} dakika.
+    </p>
     <div class="mapblock__ac">
-    <p class="mono" id="haritada-ac">Haritada aç</p>
-    <ul class="btns mapblock__links" aria-labelledby="haritada-ac">
-      <li><a class="btn btn--ikinci btn--kucuk" href={site.maps.google} rel="noopener" target="_blank">Google<span class="visually-hidden"> Haritalar</span></a></li>
-      <li><a class="btn btn--ikinci btn--kucuk" href={site.maps.apple} rel="noopener" target="_blank">Apple<span class="visually-hidden"> Haritalar</span></a></li>
-      <li><a class="btn btn--ikinci btn--kucuk" href={site.maps.yandex} rel="noopener" target="_blank">Yandex</a></li>
-    </ul>
+      <p class="mono" id="haritada-ac">
+        Haritada aç
+      </p>
+      <ul class="btns mapblock__links" aria-labelledby="haritada-ac">
+        <li>
+          <a
+            class="btn btn--ikinci btn--kucuk"
+            href={site.maps.google}
+            rel="noopener"
+            target="_blank"
+          >
+            Google<span class="visually-hidden"> Haritalar</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="btn btn--ikinci btn--kucuk"
+            href={site.maps.apple}
+            rel="noopener"
+            target="_blank"
+          >
+            Apple<span class="visually-hidden"> Haritalar</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="btn btn--ikinci btn--kucuk"
+            href={site.maps.yandex}
+            rel="noopener"
+            target="_blank"
+          >
+            Yandex
+          </a>
+        </li>
+      </ul>
     </div>
-    <p class="mapblock__credit">Harita verisi © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap katkıda bulunanlar</a> (ODbL)</p>
+    <p class="mapblock__credit">
+      Harita verisi ©{' '}
+      <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">
+        OpenStreetMap katkıda bulunanlar
+      </a>{' '}
+      (ODbL)
+    </p>
   </figcaption>
 </figure>
 
 <style>
-  .mapblock { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); gap: var(--space-l); align-items: end; }
-  .mapblock--compact { grid-template-columns: minmax(0, 1fr); }
-  @media (max-width: 52rem) { .mapblock { grid-template-columns: minmax(0, 1fr); } }
-  .mapblock__map { overflow: hidden; background: #F4F4EA; border-radius: var(--radius); aspect-ratio: 1200 / 905; }
-  .mapblock__map :global(svg) { width: 100%; height: 100%; display: block; }
-  .mapblock__cap { display: grid; gap: var(--space-s); font-style: normal; }
-  .mapblock__cap address { font-style: normal; line-height: 1.5; }
-  .mapblock__cap strong { font-family: var(--font-display); font-size: var(--step-3); font-weight: 500; line-height: 1.1; display: block; margin-bottom: 0.4rem; }
-  .mapblock__credit { font-size: var(--step-n2); color: var(--fg-2); }
-  .mapblock__credit a { color: inherit; }
-  .mapblock__ac { display: grid; gap: 0.6rem; font-size: var(--step-n1); }
-  .mapblock__ac p { font-weight: 600; }
-  .mapblock__links { list-style: none; }
-  .mapblock__links li { display: flex; flex: 1 1 auto; }
+  .mapblock {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+    gap: var(--space-l);
+    align-items: end;
+  }
+  .mapblock--compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (max-width: 52rem) {
+    .mapblock {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .mapblock__map {
+    overflow: hidden;
+    background: #f4f4ea;
+    border-radius: var(--radius);
+    aspect-ratio: 1200 / 905;
+  }
+  .mapblock__map :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .mapblock__cap {
+    display: grid;
+    gap: var(--space-s);
+    font-style: normal;
+  }
+  .mapblock__cap address {
+    font-style: normal;
+    line-height: 1.5;
+  }
+  .mapblock__cap strong {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 500;
+    line-height: 1.1;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .mapblock__credit {
+    font-size: var(--step-n2);
+    color: var(--fg-2);
+  }
+  .mapblock__credit a {
+    color: inherit;
+  }
+  .mapblock__ac {
+    display: grid;
+    gap: 0.6rem;
+    font-size: var(--step-n1);
+  }
+  .mapblock__ac p {
+    font-weight: 600;
+  }
+  .mapblock__links {
+    list-style: none;
+  }
+  .mapblock__links li {
+    display: flex;
+    flex: 1 1 auto;
+  }
 
   /* map theme */
-  .mapblock__map :global(.map-land) { fill: #F4F4EA; }
-  .mapblock__map :global(.map-sea), .mapblock__map :global(.map-water) { fill: #BCD3CE; }
-  .mapblock__map :global(.map-park) { fill: #C9D7A8; }
-  .mapblock__map :global(.map-bldg) { fill: #E3E7D6; stroke: #CBD3BC; stroke-width: 0.6; }
-  .mapblock__map :global(.map-path) { fill: none; stroke: #FFFFFF; stroke-width: 1.2; stroke-dasharray: 3 3; }
-  .mapblock__map :global(.map-minor) { fill: none; stroke: #FFFFFF; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-  .mapblock__map :global(.map-major) { fill: none; stroke: #FFFFFF; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
-  .mapblock__map :global(.map-pier) { fill: #E3E7D6; stroke: #6F8076; stroke-width: 1; }
-  .mapblock__map :global(.map-street) { font: 500 15px/1 var(--font-etiket); fill: #475B53; dominant-baseline: middle; }
-  .mapblock__map :global(.map-poi) { font: 600 17px/1 var(--font-etiket); fill: var(--lacivert); }
-  .mapblock__map :global(.map-ferry circle) { fill: var(--lacivert); }
-  .mapblock__map :global(.map-sea-label) { font: italic 400 30px/1 var(--font-text); fill: #2C5650; letter-spacing: 0.02em; }
-  .mapblock__map :global(.map-pin-halo) { fill: var(--terakota); opacity: 0.18; }
-  .mapblock__map :global(.map-pin-dot) { fill: var(--terakota); stroke: #FFFFFF; stroke-width: 4; }
-  .mapblock__map :global(.map-pin-label) { font: 700 24px/1 var(--font-text); fill: var(--murekkep); letter-spacing: 0.12em; }
-  .mapblock__map :global(.map-credit) { font: 11px/1 var(--font-text); fill: #475B53; }
+  .mapblock__map :global(.map-land) {
+    fill: #f4f4ea;
+  }
+  .mapblock__map :global(.map-sea),
+  .mapblock__map :global(.map-water) {
+    fill: #bcd3ce;
+  }
+  .mapblock__map :global(.map-park) {
+    fill: #c9d7a8;
+  }
+  .mapblock__map :global(.map-bldg) {
+    fill: #e3e7d6;
+    stroke: #cbd3bc;
+    stroke-width: 0.6;
+  }
+  .mapblock__map :global(.map-path) {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+  }
+  .mapblock__map :global(.map-minor) {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mapblock__map :global(.map-major) {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mapblock__map :global(.map-pier) {
+    fill: #e3e7d6;
+    stroke: #6f8076;
+    stroke-width: 1;
+  }
+  .mapblock__map :global(.map-street) {
+    font: 500 15px/1 var(--font-etiket);
+    fill: #475b53;
+    dominant-baseline: middle;
+  }
+  .mapblock__map :global(.map-poi) {
+    font: 600 17px/1 var(--font-etiket);
+    fill: var(--lacivert);
+  }
+  .mapblock__map :global(.map-ferry circle) {
+    fill: var(--lacivert);
+  }
+  .mapblock__map :global(.map-sea-label) {
+    font: italic 400 30px/1 var(--font-text);
+    fill: #2c5650;
+    letter-spacing: 0.02em;
+  }
+  .mapblock__map :global(.map-pin-halo) {
+    fill: var(--terakota);
+    opacity: 0.18;
+  }
+  .mapblock__map :global(.map-pin-dot) {
+    fill: var(--terakota);
+    stroke: #ffffff;
+    stroke-width: 4;
+  }
+  .mapblock__map :global(.map-pin-label) {
+    font: 700 24px/1 var(--font-text);
+    fill: var(--murekkep);
+    letter-spacing: 0.12em;
+  }
+  .mapblock__map :global(.map-credit) {
+    font: 11px/1 var(--font-text);
+    fill: #475b53;
+  }
 
   /* Phones: the whole 1200×905 drawing would shrink street names to ~4px.
      Crop to the pin, the street and the pier instead (SVG x 150–890, y 30–770);
      labels then render about 1.6× larger. The OSM credit stays in the caption. */
   @media (max-width: 40rem) {
-    .mapblock__map { aspect-ratio: 1; }
-    .mapblock__map :global(svg) { width: 162.2%; height: auto; max-width: none; transform: translate(-12.5%, -3.3%); }
-    .mapblock__map :global(.map-sea-label) { display: none; }
+    .mapblock__map {
+      aspect-ratio: 1;
+    }
+    .mapblock__map :global(svg) {
+      width: 162.2%;
+      height: auto;
+      max-width: none;
+      transform: translate(-12.5%, -3.3%);
+    }
+    .mapblock__map :global(.map-sea-label) {
+      display: none;
+    }
   }
 </style>

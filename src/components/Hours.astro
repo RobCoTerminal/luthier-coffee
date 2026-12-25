@@ -1,26 +1,66 @@
 ---
 import { site, hoursRows, t, barSaatleriBelli, type DayHours } from '~/data/site';
-interface Props { lane: 'atolye' | 'kahve'; title?: string }
+interface Props {
+  lane: 'atolye' | 'kahve';
+  title?: string;
+}
 const { lane, title } = Astro.props;
 const belli = lane === 'atolye' || barSaatleriBelli;
 const rows = hoursRows(site.hours[lane] as readonly DayHours[]);
 ---
+
 <div class="hours" {...(lane === 'kahve' ? t('hours.kahve') : t('hours.atolye'))}>
   {title && <p class="eyebrow">{title}</p>}
   {belli ? (
     <dl>
-      {rows.map((r) => (<div><dt>{r.label}</dt><dd class="num">{r.value}</dd></div>))}
+      {rows.map((r) => (
+        <div>
+          <dt>{r.label}</dt>
+          <dd class="num">{r.value}</dd>
+        </div>
+      ))}
     </dl>
   ) : (
-    <p class="hours__yok">Saatleri yakında buraya yazacağız. Gelmeden önce <a href={`tel:${site.phone.e164}`}>aramakta</a> fayda var.</p>
+    <p class="hours__yok">
+      Saatleri yakında buraya yazacağız. Gelmeden önce{' '}
+      <a href={`tel:${site.phone.e164}`}>aramakta</a> fayda var.
+    </p>
   )}
 </div>
 <style>
-  .hours dl { display: grid; gap: 0.45em; margin-top: 0.7em; }
-  .hours dl > div { display: flex; flex-wrap: wrap; align-items: baseline; }
-  .hours__yok { margin-top: 0.6em; max-width: 30ch; color: var(--fg-2); }
+  .hours dl {
+    display: grid;
+    gap: 0.45em;
+    margin-top: 0.7em;
+  }
+  .hours dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  .hours__yok {
+    margin-top: 0.6em;
+    max-width: 30ch;
+    color: var(--fg-2);
+  }
   /* a leader from the day to the hours */
-  .hours dt { flex: 1 0 auto; display: flex; align-items: baseline; white-space: nowrap; }
-  .hours dt::after { content: ''; flex: 1; min-width: 0.7em; margin-inline: 0.4em; border-bottom: 2px dotted var(--fg-2); opacity: 0.55; }
-  .hours dd { font-family: var(--font-etiket); font-weight: 500; white-space: nowrap; }
+  .hours dt {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+  .hours dt::after {
+    content: '';
+    flex: 1;
+    min-width: 0.7em;
+    margin-inline: 0.4em;
+    border-bottom: 2px dotted var(--fg-2);
+    opacity: 0.55;
+  }
+  .hours dd {
+    font-family: var(--font-etiket);
+    font-weight: 500;
+    white-space: nowrap;
+  }
 </style>

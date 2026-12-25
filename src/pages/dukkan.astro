@@ -5,20 +5,36 @@ import Etiket from '~/components/Etiket.astro';
 import Photo from '~/components/Photo.astro';
 import { site, t } from '~/data/site';
 import { fiyat } from '~/lib/tr';
-const urunler = (await getCollection('urunler', ({ data }) => !data.taslak)).sort((a, b) => a.data.sira - b.data.sira);
+const urunler = (await getCollection('urunler', ({ data }) => !data.taslak)).sort(
+  (a, b) => a.data.sira - b.data.sira,
+);
 // Until a product has a photo, its card shows it set into the floor (scripts/build-zemin.mjs).
-const cizim = import.meta.glob<string>('../assets/zemin/*.svg', { eager: true, query: '?url', import: 'default' });
+const cizim = import.meta.glob<string>('../assets/zemin/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 const cizimi = (id: string) => cizim[`../assets/zemin/${id}.svg`];
 const acik = urunler.some((u) => u.data.durum === 'stokta');
 // Phase 0 of docs/05: no checkout yet → a plain wa.me link with the product
 // name prefilled. When a product gets a `satinAl` URL (e.g. an iyzico Link
 // product link), the button switches to "Satın al" by itself.
-const waSiparis = (ad: string) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Merhaba, “${ad}” için yazıyorum.`)}`;
+const waSiparis = (ad: string) =>
+  `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Merhaba, “${ad}” için yazıyorum.`)}`;
 ---
-<Base title="Dükkân" description="Luthier dükkânı: tezgâhın çekirdekleri, atölyede yapılan deri gitar kayışları ve sade baskılı ürünler. Yakında.">
+
+<Base
+  title="Dükkân"
+  description="Luthier dükkânı: tezgâhın çekirdekleri, atölyede yapılan deri gitar kayışları ve sade baskılı ürünler. Yakında."
+>
   <section class="wrap d-head">
     <h1>{acik ? 'Raflar' : 'Raflar hazırlanıyor.'}</h1>
-    {!acik && <p class="lead" {...t('dukkan.durum')}>Barda demlediğimiz çekirdekler, atölyede kesilen deri kayışlar ve birkaç sade baskı. Hazır olunca burada duyuracağız.</p>}
+    {!acik && (
+      <p class="lead" {...t('dukkan.durum')}>
+        Barda demlediğimiz çekirdekler, atölyede kesilen deri kayışlar ve birkaç sade baskı. Hazır
+        olunca burada duyuracağız.
+      </p>
+    )}
   </section>
 
   <section class="wrap section--tight">
@@ -26,25 +42,64 @@ const waSiparis = (ad: string) => `https://wa.me/${site.whatsapp}?text=${encodeU
       {urunler.map((u, i) => (
         <Etiket as="li" renk={['somon', 'zeytin', 'gok'][i % 3]}>
           <div class="urun__gorsel">
-            {u.data.gorsel
-              ? <Photo src={u.data.gorsel} alt={u.data.gorselAlt ?? u.data.ad} ratio="4 / 3" sizes="(min-width: 64rem) 30vw, 100vw" widths={[480, 800, 1200]} />
-              : cizimi(u.id) && <img src={cizimi(u.id)} alt="" width="800" height="600" loading="lazy" decoding="async" />}
+            {u.data.gorsel ? (
+              <Photo
+                src={u.data.gorsel}
+                alt={u.data.gorselAlt ?? u.data.ad}
+                ratio="4 / 3"
+                sizes="(min-width: 64rem) 30vw, 100vw"
+                widths={[480, 800, 1200]}
+              />
+            ) : (
+              cizimi(u.id) && (
+                <img
+                  src={cizimi(u.id)}
+                  alt=""
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )
+            )}
           </div>
           <h2 class="urun__ad">{u.data.ad}</h2>
           <p>{u.data.ozet}</p>
           {(u.data.gramaj || u.data.kayitNo || u.data.sorumlu) && (
             <dl class="urun__etiket mono">
-              {u.data.gramaj && (<><dt>Net</dt><dd>{u.data.gramaj} g</dd></>)}
-              {u.data.kayitNo && (<><dt>Kayıt no</dt><dd>{u.data.kayitNo}</dd></>)}
-              {u.data.sorumlu && (<><dt>Sorumlu</dt><dd>{u.data.sorumlu}</dd></>)}
+              {u.data.gramaj && (
+                <>
+                  <dt>Net</dt>
+                  <dd>{u.data.gramaj} g</dd>
+                </>
+              )}
+              {u.data.kayitNo && (
+                <>
+                  <dt>Kayıt no</dt>
+                  <dd>{u.data.kayitNo}</dd>
+                </>
+              )}
+              {u.data.sorumlu && (
+                <>
+                  <dt>Sorumlu</dt>
+                  <dd>{u.data.sorumlu}</dd>
+                </>
+              )}
             </dl>
           )}
           <div class="urun__alt">
             <span class:list={['durum sessiz', `durum--${u.data.durum}`]}>{u.data.durum}</span>
             {u.data.fiyat && <span class="mono num">{fiyat(u.data.fiyat)}</span>}
-            {u.data.durum === 'stokta' && (u.data.satinAl
-              ? <a class="btn btn--kucuk" href={u.data.satinAl} rel="noopener">Satın al</a>
-              : <a class="btn btn--ikinci btn--kucuk" href={waSiparis(u.data.ad)} rel="noopener">Mesajla sipariş</a>)}
+            {u.data.durum === 'stokta' &&
+              (u.data.satinAl ? (
+                <a class="btn btn--kucuk" href={u.data.satinAl} rel="noopener">
+                  Satın al
+                </a>
+              ) : (
+                <a class="btn btn--ikinci btn--kucuk" href={waSiparis(u.data.ad)} rel="noopener">
+                  Mesajla sipariş
+                </a>
+              ))}
           </div>
         </Etiket>
       ))}
@@ -53,28 +108,101 @@ const waSiparis = (ad: string) => `https://wa.me/${site.whatsapp}?text=${encodeU
 
   <section class="wrap section d-not">
     <h2 class="h3">{acik ? 'Şimdilik nasıl alırım?' : 'Merak ettiğin bir şey mi var?'}</h2>
-    <p>{acik ? 'Tezgâha uğrayabilir' : 'Tezgâhta sorabilir'} ya da buradan yazabilirsin. {acik ? 'Kayışlar için' : 'Kayış istiyorsan'} boy ve renk tercihini de ekle.</p>
-    <p class="btns"><a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp</a><a class="btn btn--ikinci" href={site.social.instagramKahve} rel="noopener">Instagram</a></p>
+    <p>
+      {acik ? 'Tezgâha uğrayabilir' : 'Tezgâhta sorabilir'} ya da buradan yazabilirsin.{' '}
+      {acik ? 'Kayışlar için' : 'Kayış istiyorsan'} boy ve renk tercihini de ekle.
+    </p>
+    <p class="btns">
+      <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener">
+        WhatsApp
+      </a>
+      <a class="btn btn--ikinci" href={site.social.instagramKahve} rel="noopener">
+        Instagram
+      </a>
+    </p>
   </section>
 </Base>
 
 <style>
-  .d-head { padding-block: var(--space-2xl) var(--space-l); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-m); }
-  .d-head h1 { font-size: var(--step-6); }
-  .urunler { list-style: none; padding: 0; display: grid; gap: var(--space-xl) var(--space-m); padding-top: 1rem; }
-  @media (min-width: 45rem) { .urunler { grid-template-columns: repeat(auto-fit, minmax(max(13rem, 30%), 1fr)); } } /* three across, also on a tablet */
-  .urunler > :global(li) { display: flex; flex-direction: column; }
-  .urun__gorsel { aspect-ratio: 4 / 3; overflow: hidden; background: var(--zemin); margin-bottom: var(--space-xs); }
-  .urun__gorsel img { width: 100%; height: 100%; object-fit: cover; }
-  .urun__ad { font-size: var(--step-2); }
-  .urun__etiket { display: grid; grid-template-columns: auto 1fr; gap: 0.2em 1em; font-size: var(--step-n1); color: var(--fg-2); }
-  .urun__etiket dd { margin: 0; overflow-wrap: anywhere; }
-  .urun__alt { display: flex; align-items: center; gap: var(--space-s); margin-top: auto; padding-top: var(--space-xs); flex-wrap: wrap; }
-  .durum { font-size: 1.0625rem; text-transform: capitalize; }
-  .durum--yakında { color: var(--terakota-2); }
-  .durum--stokta { color: var(--fistik-koyu); }
-  .durum--tükendi { color: var(--murekkep-2); }
-  .d-not { display: grid; gap: var(--space-s); }
-  .d-not .btns { margin-top: 0.4rem; }
-  .d-not > * { max-width: 60ch; }
+  .d-head {
+    padding-block: var(--space-2xl) var(--space-l);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+  }
+  .d-head h1 {
+    font-size: var(--step-6);
+  }
+  .urunler {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-xl) var(--space-m);
+    padding-top: 1rem;
+  }
+  @media (min-width: 45rem) {
+    .urunler {
+      grid-template-columns: repeat(auto-fit, minmax(max(13rem, 30%), 1fr));
+    }
+  } /* three across, also on a tablet */
+  .urunler > :global(li) {
+    display: flex;
+    flex-direction: column;
+  }
+  .urun__gorsel {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--zemin);
+    margin-bottom: var(--space-xs);
+  }
+  .urun__gorsel img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .urun__ad {
+    font-size: var(--step-2);
+  }
+  .urun__etiket {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.2em 1em;
+    font-size: var(--step-n1);
+    color: var(--fg-2);
+  }
+  .urun__etiket dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .urun__alt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: auto;
+    padding-top: var(--space-xs);
+    flex-wrap: wrap;
+  }
+  .durum {
+    font-size: 1.0625rem;
+    text-transform: capitalize;
+  }
+  .durum--yakında {
+    color: var(--terakota-2);
+  }
+  .durum--stokta {
+    color: var(--fistik-koyu);
+  }
+  .durum--tükendi {
+    color: var(--murekkep-2);
+  }
+  .d-not {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .d-not .btns {
+    margin-top: 0.4rem;
+  }
+  .d-not > * {
+    max-width: 60ch;
+  }
 </style>

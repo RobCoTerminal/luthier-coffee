@@ -15,16 +15,23 @@ const fiyatVar = menu.some((g) => g.data.kalemler.some((k) => k.fiyat));
 const cekirdekler = await getCollection('cekirdekler', ({ data }) => !data.taslak);
 
 const menuLd = {
-  '@context': 'https://schema.org', '@type': 'Menu', name: `${site.lanes.kahve.name} menüsü`, inLanguage: 'tr',
+  '@context': 'https://schema.org',
+  '@type': 'Menu',
+  name: `${site.lanes.kahve.name} menüsü`,
+  inLanguage: 'tr',
   hasMenuSection: menu.map((g) => ({
-    '@type': 'MenuSection', name: g.data.baslik,
+    '@type': 'MenuSection',
+    name: g.data.baslik,
     hasMenuItem: g.data.kalemler.map((k) => ({
-      '@type': 'MenuItem', name: k.ad, ...(k.aciklama ? { description: k.aciklama } : {}),
+      '@type': 'MenuItem',
+      name: k.ad,
+      ...(k.aciklama ? { description: k.aciklama } : {}),
       ...(k.fiyat ? { offers: { '@type': 'Offer', price: k.fiyat, priceCurrency: 'TRY' } } : {}),
     })),
   })),
 };
 ---
+
 <Base
   title="Kahve"
   description="Luthier Coffee: Bostanlı’da, gitar atölyesiyle aynı odada bir kahve barı. Espresso, filtre kahve, Türk kahvesi ve çay."
@@ -35,22 +42,44 @@ const menuLd = {
     <div class="k-hero__duvar duvar" aria-hidden="true"></div>
     <div class="wrap k-hero__grid">
       <div class="k-hero__text">
-        <h1>Kahve, <br />gitarların <br />yanında.</h1>
-        <p class="lead">Espresso, filtre ve Türk kahvesi. Bir tezgâhta kahve demlenirken öbüründe bir gitarın ayarı yapılıyor.</p>
+        <h1>
+          Kahve, <br />
+          gitarların <br />
+          yanında.
+        </h1>
+        <p class="lead">
+          Espresso, filtre ve Türk kahvesi. Bir tezgâhta kahve demlenirken öbüründe bir gitarın
+          ayarı yapılıyor.
+        </p>
         <div class="btns">
-          <a class="btn" href="/iletisim">Yol tarifi</a>
-          <a class="btn btn--ikinci" href="#menu">Menüye bak</a>
+          <a class="btn" href="/iletisim">
+            Yol tarifi
+          </a>
+          <a class="btn btn--ikinci" href="#menu">
+            Menüye bak
+          </a>
         </div>
         {barSaatleriBelli && <OpenStatus lane="kahve" />}
       </div>
-      <Photo src={kahveTezgah} alt="Adaçayı yeşili, oluklu ön yüzlü kahve tezgâhı; meşe tezgâh, espresso makinesi, rafta kahve paketleri ve terrazzo zemin." sizes="(min-width: 56rem) 40vw, 100vw" ratio="3 / 4" position="45% 55%" eager />
+      <Photo
+        src={kahveTezgah}
+        alt="Adaçayı yeşili, oluklu ön yüzlü kahve tezgâhı; meşe tezgâh, espresso makinesi, rafta kahve paketleri ve terrazzo zemin."
+        sizes="(min-width: 56rem) 40vw, 100vw"
+        ratio="3 / 4"
+        position="45% 55%"
+        eager
+      />
     </div>
   </section>
 
   <section class="section wrap menu" id="menu">
     <div class="section-head menu__head">
       <h2>Menü</h2>
-      {!fiyatVar && <p class="muted" {...t('kahve.menu')}>Güncel fiyatlar tezgâhtaki tahtada.</p>}
+      {!fiyatVar && (
+        <p class="muted" {...t('kahve.menu')}>
+          Güncel fiyatlar tezgâhtaki tahtada.
+        </p>
+      )}
     </div>
     <Etiket renk="zeytin" class="menu__kagit" as="div">
       <div class="gruplar">
@@ -61,7 +90,12 @@ const menuLd = {
               {g.data.kalemler.map((k) => (
                 <li>
                   <span class="kalem__ad">{k.ad}</span>
-                  {k.fiyat && (<><span class="kalem__dots" aria-hidden="true"></span><span class="kalem__fiyat mono num">{fiyat(k.fiyat)}</span></>)}
+                  {k.fiyat && (
+                    <>
+                      <span class="kalem__dots" aria-hidden="true"></span>
+                      <span class="kalem__fiyat mono num">{fiyat(k.fiyat)}</span>
+                    </>
+                  )}
                   {k.aciklama && <span class="kalem__not sessiz">{k.aciklama}</span>}
                 </li>
               ))}
@@ -84,15 +118,54 @@ const menuLd = {
             <p class="eyebrow">{c.data.kavurucu}</p>
             <h3>{c.data.ad}</h3>
             <dl class="cekirdek__spec mono">
-              {c.data.koken && (<><dt>Köken</dt><dd>{c.data.koken}</dd></>)}
-              {c.data.islem && (<><dt>İşlem</dt><dd>{c.data.islem}</dd></>)}
-              {c.data.kavrum && (<><dt>Kavrum</dt><dd>{c.data.kavrum}</dd></>)}
-              {c.data.kullanim.length > 0 && (<><dt>Demleme</dt><dd>{c.data.kullanim.join(', ')}</dd></>)}
-              {c.data.satista && c.data.gramaj && (<><dt>Paket</dt><dd>{c.data.gramaj} g{c.data.fiyat ? ` · ${fiyat(c.data.fiyat)}` : ''}</dd></>)}
-              {c.data.kayitNo && (<><dt>Kayıt no</dt><dd>{c.data.kayitNo}</dd></>)}
-              {c.data.sorumlu && (<><dt>Sorumlu</dt><dd>{c.data.sorumlu}</dd></>)}
+              {c.data.koken && (
+                <>
+                  <dt>Köken</dt>
+                  <dd>{c.data.koken}</dd>
+                </>
+              )}
+              {c.data.islem && (
+                <>
+                  <dt>İşlem</dt>
+                  <dd>{c.data.islem}</dd>
+                </>
+              )}
+              {c.data.kavrum && (
+                <>
+                  <dt>Kavrum</dt>
+                  <dd>{c.data.kavrum}</dd>
+                </>
+              )}
+              {c.data.kullanim.length > 0 && (
+                <>
+                  <dt>Demleme</dt>
+                  <dd>{c.data.kullanim.join(', ')}</dd>
+                </>
+              )}
+              {c.data.satista && c.data.gramaj && (
+                <>
+                  <dt>Paket</dt>
+                  <dd>
+                    {c.data.gramaj} g{c.data.fiyat ? ` · ${fiyat(c.data.fiyat)}` : ''}
+                  </dd>
+                </>
+              )}
+              {c.data.kayitNo && (
+                <>
+                  <dt>Kayıt no</dt>
+                  <dd>{c.data.kayitNo}</dd>
+                </>
+              )}
+              {c.data.sorumlu && (
+                <>
+                  <dt>Sorumlu</dt>
+                  <dd>{c.data.sorumlu}</dd>
+                </>
+              )}
             </dl>
-            {c.data.notlar.length > 0 && <p class="cekirdek__notlar">{c.data.notlar.join(' · ')}</p>}
+            {c.data.notlar.length > 0 && (
+              <p class="cekirdek__notlar">{c.data.notlar.join(' · ')}</p>
+            )}
           </Etiket>
         ))}
       </div>
@@ -101,52 +174,192 @@ const menuLd = {
 
   <section class="section lane-kahve bar">
     <div class="wrap bar__grid">
-      <Photo src={kahveBar} alt="Barın yakın görünümü: renkli cam mozaik lamba, espresso makinesi, kahve rafı ve sarı Luthier kutusu." sizes="(min-width: 56rem) 60vw, 100vw" ratio="4 / 3" position="50% 50%" />
+      <Photo
+        src={kahveBar}
+        alt="Barın yakın görünümü: renkli cam mozaik lamba, espresso makinesi, kahve rafı ve sarı Luthier kutusu."
+        sizes="(min-width: 56rem) 60vw, 100vw"
+        ratio="4 / 3"
+        position="50% 50%"
+      />
       <div class="bar__text">
         <h2>Vapura yürüme mesafesinde.</h2>
-        <p>{site.address.street}, {site.address.neighbourhood}. {site.landmark.name}’ne yürüyerek yaklaşık {site.landmark.walkMinutes} dakika.</p>
+        <p>
+          {site.address.street}, {site.address.neighbourhood}. {site.landmark.name}’ne yürüyerek
+          yaklaşık {site.landmark.walkMinutes} dakika.
+        </p>
         <Hours lane="kahve" title="Bar saatleri" />
-        <p><a class="btn" href="/iletisim">Yol tarifi ve iletişim</a></p>
+        <p>
+          <a class="btn" href="/iletisim">
+            Yol tarifi ve iletişim
+          </a>
+        </p>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .k-hero { position: relative; padding-block: var(--space-2xl); }
+  .k-hero {
+    position: relative;
+    padding-block: var(--space-2xl);
+  }
   /* The wall comes in behind the photograph and stays clear of the words. */
-  .k-hero__duvar { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 74%); mask-image: linear-gradient(90deg, transparent 38%, #000 74%); }
-  @media (max-width: 56rem) { .k-hero__duvar { inset: auto 0 0; height: 70%; background-size: 40rem auto; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); } }
-  .k-hero__grid { position: relative; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--space-2xl); align-items: center; }
-  @media (max-width: 56rem) { .k-hero__grid { grid-template-columns: minmax(0, 1fr); } }
-  .k-hero :global(.photo) { view-transition-name: foto-kahve; }
-  .k-hero__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-m); justify-items: start; }
-  @media (min-width: 74.01rem) { .k-hero__text :global(.open-status) { display: none; } } /* the header already says it */
-  .k-hero h1 { font-size: var(--step-7); margin-bottom: 0.08em; }
-  @media (min-width: 56.01rem) { .k-hero { padding-block: var(--space-xl); } .k-hero__grid { align-items: start; } .k-hero h1 { font-size: calc(var(--step-7) * 0.88); } } /* three lines: the tiles still come above the fold on a laptop */
+  .k-hero__duvar {
+    position: absolute;
+    inset: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 74%);
+    mask-image: linear-gradient(90deg, transparent 38%, #000 74%);
+  }
+  @media (max-width: 56rem) {
+    .k-hero__duvar {
+      inset: auto 0 0;
+      height: 70%;
+      background-size: 40rem auto;
+      -webkit-mask-image: linear-gradient(transparent, #000 45%);
+      mask-image: linear-gradient(transparent, #000 45%);
+    }
+  }
+  .k-hero__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  @media (max-width: 56rem) {
+    .k-hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .k-hero :global(.photo) {
+    view-transition-name: foto-kahve;
+  }
+  .k-hero__text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+    justify-items: start;
+  }
+  @media (min-width: 74.01rem) {
+    .k-hero__text :global(.open-status) {
+      display: none;
+    }
+  } /* the header already says it */
+  .k-hero h1 {
+    font-size: var(--step-7);
+    margin-bottom: 0.08em;
+  }
+  @media (min-width: 56.01rem) {
+    .k-hero {
+      padding-block: var(--space-xl);
+    }
+    .k-hero__grid {
+      align-items: start;
+    }
+    .k-hero h1 {
+      font-size: calc(var(--step-7) * 0.88);
+    }
+  } /* three lines: the tiles still come above the fold on a laptop */
 
   /* One sheet on one nail, the way a menu hangs. The groups fill its columns by themselves. */
-  .menu__head { gap: 0.6rem; }
-  @media (min-width: 56.01rem) { .menu { display: grid; grid-template-columns: 1fr 2fr; column-gap: var(--space-2xl); align-items: start; } .menu__kagit { margin-top: 1rem; } }
-  .gruplar { column-gap: var(--space-xl); margin-bottom: calc(-1 * var(--space-l)); }
-  @media (min-width: 40rem) { .gruplar { columns: 2; } }
-  .grup { break-inside: avoid; padding-bottom: var(--space-l); }
-  .grup h3 { font-size: var(--step-2); }
-  .kalemler { list-style: none; padding: 0; display: grid; gap: 0.55em; margin-top: 0.7rem; }
+  .menu__head {
+    gap: 0.6rem;
+  }
+  @media (min-width: 56.01rem) {
+    .menu {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      column-gap: var(--space-2xl);
+      align-items: start;
+    }
+    .menu__kagit {
+      margin-top: 1rem;
+    }
+  }
+  .gruplar {
+    column-gap: var(--space-xl);
+    margin-bottom: calc(-1 * var(--space-l));
+  }
+  @media (min-width: 40rem) {
+    .gruplar {
+      columns: 2;
+    }
+  }
+  .grup {
+    break-inside: avoid;
+    padding-bottom: var(--space-l);
+  }
+  .grup h3 {
+    font-size: var(--step-2);
+  }
+  .kalemler {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.55em;
+    margin-top: 0.7rem;
+  }
   /* Flex, not grid: Safari 18 and later keep a grid column at the width it had before the font arrived, and break the names. */
-  .kalemler li + li { border-top: 1px solid var(--rule); padding-top: 0.55em; }
-  .kalemler li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5em; }
-  .kalem__ad { font-family: var(--font-etiket); font-size: var(--step-0); font-weight: 500; }
-  .kalem__dots { flex: 1; border-bottom: 2px dotted var(--fg-2); }
-  .kalem__fiyat { font-size: 0.95em; }
-  .kalem__not { flex: 0 0 100%; font-size: 1rem; line-height: 1.3; margin-top: -0.3em; }
+  .kalemler li + li {
+    border-top: 1px solid var(--rule);
+    padding-top: 0.55em;
+  }
+  .kalemler li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5em;
+  }
+  .kalem__ad {
+    font-family: var(--font-etiket);
+    font-size: var(--step-0);
+    font-weight: 500;
+  }
+  .kalem__dots {
+    flex: 1;
+    border-bottom: 2px dotted var(--fg-2);
+  }
+  .kalem__fiyat {
+    font-size: 0.95em;
+  }
+  .kalem__not {
+    flex: 0 0 100%;
+    font-size: 1rem;
+    line-height: 1.3;
+    margin-top: -0.3em;
+  }
 
-  .cekirdek__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-m); }
-  .cekirdek__spec { display: grid; grid-template-columns: auto 1fr; gap: 0.2em 1em; font-size: var(--step-n1); }
-  .cekirdek__spec dt { color: var(--fg-2); }
+  .cekirdek__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-m);
+  }
+  .cekirdek__spec {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.2em 1em;
+    font-size: var(--step-n1);
+  }
+  .cekirdek__spec dt {
+    color: var(--fg-2);
+  }
 
-  .bar__grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-2xl); align-items: center; }
-  @media (max-width: 56rem) { .bar__grid { grid-template-columns: minmax(0, 1fr); } }
-  .bar__text { display: grid; gap: var(--space-m); }
-  .bar__text :global(.hours) { max-width: 22rem; }
+  .bar__grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  @media (max-width: 56rem) {
+    .bar__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .bar__text {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .bar__text :global(.hours) {
+    max-width: 22rem;
+  }
 </style>

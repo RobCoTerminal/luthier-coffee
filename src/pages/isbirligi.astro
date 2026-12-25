@@ -5,18 +5,48 @@ import Strings from '~/components/Strings.astro';
 import ContactForm from '~/components/ContactForm.astro';
 import { site, t } from '~/data/site';
 const teklifler = [
-  { r: 'kiremit', k: 'Atölyede deneme', m: 'Tel, manyetik, bakım ürünü ya da aksesuar: ürünlerinizi gerçek işlerde kullanır, gördüklerimizi açıkça paylaşırız.' },
-  { r: 'lacivert', k: 'Lansman ve demo günleri', m: 'Yeni bir gitarı, pedalı ya da amfiyi tanıtmak için küçük ve samimi bir oda. Gitarcıların zaten uğradığı bir yer.' },
-  { r: 'zeytin', k: 'Konuk kavurucu', m: 'Kahve markalarıyla dönemsel çekirdek seçkileri, tadım ve demleme buluşmaları.' },
-  { r: 'somon', k: 'Atölye buluşmaları', m: 'Tel değiştirme, temel bakım ve ayar üzerine küçük gruplarla uygulamalı buluşmalar.' },
-  { r: 'gok', k: 'Tezgâhtan içerik', m: 'Gerçek işlerden onarım hikâyeleri, öncesi-sonrası kayıtları, demleme notları.' },
+  {
+    r: 'kiremit',
+    k: 'Atölyede deneme',
+    m: 'Tel, manyetik, bakım ürünü ya da aksesuar: ürünlerinizi gerçek işlerde kullanır, gördüklerimizi açıkça paylaşırız.',
+  },
+  {
+    r: 'lacivert',
+    k: 'Lansman ve demo günleri',
+    m: 'Yeni bir gitarı, pedalı ya da amfiyi tanıtmak için küçük ve samimi bir oda. Gitarcıların zaten uğradığı bir yer.',
+  },
+  {
+    r: 'zeytin',
+    k: 'Konuk kavurucu',
+    m: 'Kahve markalarıyla dönemsel çekirdek seçkileri, tadım ve demleme buluşmaları.',
+  },
+  {
+    r: 'somon',
+    k: 'Atölye buluşmaları',
+    m: 'Tel değiştirme, temel bakım ve ayar üzerine küçük gruplarla uygulamalı buluşmalar.',
+  },
+  {
+    r: 'gok',
+    k: 'Tezgâhtan içerik',
+    m: 'Gerçek işlerden onarım hikâyeleri, öncesi-sonrası kayıtları, demleme notları.',
+  },
 ];
 ---
-<Base title="İş birliği" description="Gitar, müzik ve kahve markalarıyla iş birliği: atölyede ürün denemeleri, lansmanlar, konuk kavurucular ve buluşmalar. Luthier, Bostanlı.">
+
+<Base
+  title="İş birliği"
+  description="Gitar, müzik ve kahve markalarıyla iş birliği: atölyede ürün denemeleri, lansmanlar, konuk kavurucular ve buluşmalar. Luthier, Bostanlı."
+>
   <section class="wrap c-head">
     <p class="eyebrow">Markalar için</p>
-    <h1>Birlikte bir&nbsp;şey <br />yapalım.</h1>
-    <p class="lead">Gitar, müzik ve kahve markalarıyla çalışmaya açığız. Elimizde çalışan bir atölye, bir kahve barı ve ikisinin buluştuğu bir oda var.</p>
+    <h1>
+      Birlikte bir&nbsp;şey <br />
+      yapalım.
+    </h1>
+    <p class="lead">
+      Gitar, müzik ve kahve markalarıyla çalışmaya açığız. Elimizde çalışan bir atölye, bir kahve
+      barı ve ikisinin buluştuğu bir oda var.
+    </p>
   </section>
 
   <section class="zemin section teklif-zemin">
@@ -36,12 +66,35 @@ const teklifler = [
     <div>
       <p class="eyebrow">Kısaca</p>
       <dl class="facts">
-        <div><dt>Yer</dt><dd>{site.address.neighbourhood}, {site.address.district} · {site.address.city}</dd></div>
-        <div><dt>Atölye</dt><dd>Gitar bakımı, ayarı ve onarımı · @{site.lanes.atolye.instagram}</dd></div>
-        <div><dt>Bar</dt><dd>Espresso, filtre, Türk kahvesi · @{site.lanes.kahve.instagram}</dd></div>
-        {site.email.hazir
-          ? <div {...t('email')}><dt>E-posta</dt><dd><a href={`mailto:${site.email.collab}`}>{site.email.collab}</a></dd></div>
-          : <div><dt>Telefon</dt><dd><a href={`tel:${site.phone.e164}`}>{site.phone.display}</a></dd></div>}
+        <div>
+          <dt>Yer</dt>
+          <dd>
+            {site.address.neighbourhood}, {site.address.district} · {site.address.city}
+          </dd>
+        </div>
+        <div>
+          <dt>Atölye</dt>
+          <dd>Gitar bakımı, ayarı ve onarımı · @{site.lanes.atolye.instagram}</dd>
+        </div>
+        <div>
+          <dt>Bar</dt>
+          <dd>Espresso, filtre, Türk kahvesi · @{site.lanes.kahve.instagram}</dd>
+        </div>
+        {site.email.hazir ? (
+          <div {...t('email')}>
+            <dt>E-posta</dt>
+            <dd>
+              <a href={`mailto:${site.email.collab}`}>{site.email.collab}</a>
+            </dd>
+          </div>
+        ) : (
+          <div>
+            <dt>Telefon</dt>
+            <dd>
+              <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
+            </dd>
+          </div>
+        )}
       </dl>
     </div>
     <Strings labels />
@@ -51,7 +104,9 @@ const teklifler = [
     <div class="wrap form-grid">
       <div class="section-head">
         <h2>Fikrinizi anlatın.</h2>
-        <p class="lead">Kısa bir not yeterli. Ne düşündüğünüzü ve zamanlamayı yazın, biz dönelim.</p>
+        <p class="lead">
+          Kısa bir not yeterli. Ne düşündüğünüzü ve zamanlamayı yazın, biz dönelim.
+        </p>
       </div>
       <ContactForm konu="isbirligi" id="isbirligi-form" />
     </div>
@@ -59,20 +114,92 @@ const teklifler = [
 </Base>
 
 <style>
-  .c-head { padding-block: var(--space-2xl) var(--space-xl); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-m); }
-  .c-head h1 { font-size: var(--step-6); }
-  .c-head .eyebrow { margin-bottom: calc(var(--space-s) - var(--space-m)); }
-  .teklif-zemin { --zy: 100%; /* ends on a tile joint */ box-shadow: inset 0 14px 16px -14px rgb(20 22 24 / 0.38); border-bottom: 1px solid var(--derz); }
-  .teklifler { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl) var(--space-m); }
+  .c-head {
+    padding-block: var(--space-2xl) var(--space-xl);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+  }
+  .c-head h1 {
+    font-size: var(--step-6);
+  }
+  .c-head .eyebrow {
+    margin-bottom: calc(var(--space-s) - var(--space-m));
+  }
+  .teklif-zemin {
+    --zy: 100%; /* ends on a tile joint */
+    box-shadow: inset 0 14px 16px -14px rgb(20 22 24 / 0.38);
+    border-bottom: 1px solid var(--derz);
+  }
+  .teklifler {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl) var(--space-m);
+  }
   /* five offers: 2+2+1 (the last spans) on tablets, 3 over 2 on desktop */
-  @media (min-width: 40rem) and (max-width: 63.99rem) { .teklifler { grid-template-columns: repeat(2, 1fr); } .teklifler > :global(li:last-child:nth-child(odd)) { grid-column: 1 / -1; } }
-  @media (min-width: 64rem) { .teklifler { grid-template-columns: repeat(6, 1fr); } .teklifler > :global(li) { grid-column: span 2; } .teklifler > :global(li:nth-child(n+4)) { grid-column: span 3; } }
-  .c-facts { display: grid; gap: var(--space-xl); }
-  .facts { display: grid; gap: 0; margin-top: var(--space-s); max-width: 48rem; }
-  .facts dd { overflow-wrap: anywhere; }
-  .facts > div { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); gap: var(--space-m); padding-block: 0.8em; border-top: 1px solid var(--rule); }
-  @media (max-width: 28rem) { .facts > div { grid-template-columns: minmax(0, 5rem) minmax(0, 1fr); gap: var(--space-s); } }
-  .facts dt { font-family: var(--font-etiket); font-weight: 600; font-size: var(--step-n1); padding-top: 0.2em; }
-  .form-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--space-2xl); align-items: start; }
-  @media (max-width: 56rem) { .form-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-l); } }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .teklifler {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .teklifler > :global(li:last-child:nth-child(odd)) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .teklifler {
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .teklifler > :global(li) {
+      grid-column: span 2;
+    }
+    .teklifler > :global(li:nth-child(n + 4)) {
+      grid-column: span 3;
+    }
+  }
+  .c-facts {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .facts {
+    display: grid;
+    gap: 0;
+    margin-top: var(--space-s);
+    max-width: 48rem;
+  }
+  .facts dd {
+    overflow-wrap: anywhere;
+  }
+  .facts > div {
+    display: grid;
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+    gap: var(--space-m);
+    padding-block: 0.8em;
+    border-top: 1px solid var(--rule);
+  }
+  @media (max-width: 28rem) {
+    .facts > div {
+      grid-template-columns: minmax(0, 5rem) minmax(0, 1fr);
+      gap: var(--space-s);
+    }
+  }
+  .facts dt {
+    font-family: var(--font-etiket);
+    font-weight: 600;
+    font-size: var(--step-n1);
+    padding-top: 0.2em;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  @media (max-width: 56rem) {
+    .form-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-l);
+    }
+  }
 </style>
