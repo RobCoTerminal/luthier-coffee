@@ -11,6 +11,7 @@ npm run teyit      # what still needs the owners' word
 npm run yayin      # what is left before going public
 npm run build      # → dist/
 npm run check      # type-check
+npm run format     # Prettier
 ```
 
 Node 22.23.4+ (Astro 7's minimum; `.nvmrc` pins 22). Deploys to Cloudflare Workers with Static Assets: Workers Builds runs `npm run build` then `npx wrangler deploy` on every push to `main`.
@@ -34,27 +35,21 @@ Node 22.23.4+ (Astro 7's minimum; `.nvmrc` pins 22). Deploys to Cloudflare Worke
 
 ```
 src/
-  data/site.ts         hours, contact, legal identity, the teyit list. Start here
+  data/site.ts         names, hours, contact, legal identity, the teyit list. Start here
+  data/stones.json     the stones traced from the floor
   content/             services (hizmetler), menu, beans (cekirdekler), products (urunler)
   pages/               one file per page
-  components/          Etiket, Strings, FretRule, Zemin, MapBlock, ContactForm, …
-  styles/              tokens.css: colour, type, spacing · global.css: how tiles, bays and stones behave
-  data/taslar.json     the stones traced from the floor
-  lib/tr.ts            Turkish time suffixes (17.00’ye), prices
+  layouts/             the page shell, the legal pages
+  components/          PaperTag, Strings, FretRule, Floor, MapBlock, ContactForm, …
+  scripts/             what runs in the browser: menu, form, strings, tags, rail
+  lib/                 opening hours, Turkish suffixes and prices, links
+  styles/              tokens.css: colour, type, spacing · global.css: tiles, bays, stones
   assets/              photos, subset fonts, the map
 worker/index.ts        /api/form → Cloudflare Email Service
 ops/mta-sts/           MTA-STS policy Worker for the mail domain
 public/                _headers, _redirects, icons, social cards
-scripts/               the floor, fonts, map, icons, social cards, teyit report
+scripts/               build tools: floor, fonts, map, icons, social cards, teyit report, test site
 brand/                 email signature
 ```
-
-## Principles, briefly
-
-- No analytics, no cookies, no third-party requests.
-- Real photos only.
-- *Sen* for customers, *siz* for brands.
-- Nothing unconfirmed published as fact.
-- Every choice here is a default. See [DECISIONS](docs/DECISIONS.md).
 
 Map data © OpenStreetMap contributors (ODbL). Fonts: Libre Caslon Condensed, Libre Caslon Text, Besley, and the ₺ of Vollkorn (SIL OFL 1.1).

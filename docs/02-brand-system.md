@@ -51,7 +51,7 @@ In running Turkish text the person is the ***usta***, not "luthier". *Luthier* i
 | `--kil` | `#E8D6C2` | terracotta, thinned | the sheet you fill in: every form |
 | `--nane` | `#CBDECD` | the oval on the cup | the wordmark's oval, and nothing else. A shade deeper in the footer, `#B9D3C3` |
 | `--murekkep` / `-2` | `#1A3731` / `#475B53` | the deep teal of the cup lettering | text, secondary text, focus ring |
-| `--harc` | `#A9B395` | grout | the joints round everything you can press: `#B4BDA2` on a tag, `#12161A` in the workshop, `#ECEFDD` in the café, `#CBB79F` on clay |
+| `--grout` | `#A9B395` | grout | the joints round everything you can press: `#B4BDA2` on a tag, `#12161A` in the workshop, `#ECEFDD` in the café, `#CBB79F` on clay |
 | `--pano` / `-2` / `-3` | `#2C3238` / `#394047` / `#56605F` | charcoal pegboard | workshop surfaces, raised, hairlines |
 | `--tas` | `#BAC2B4` | | secondary text on charcoal |
 | `--zemin` / `--derz` | `#EBE6DB` / `#D3CBBB` | the floor between the stones, its joints | the floor |
@@ -80,11 +80,11 @@ In running Turkish text the person is the ***usta***, not "luthier". *Luthier* i
 
 | Class | Room | Used for |
 |---|---|---|
-| `.lane-atolye` | charcoal, dark joints | the workshop |
-| `.lane-kahve` | pistachio wall, pale joints, white second tile | the café |
-| `.lane-kagit` | clay | forms |
+| `.lane-workshop` | charcoal, dark joints | the workshop |
+| `.lane-cafe` | pistachio wall, pale joints, white second tile | the café |
+| `.lane-paper` | clay | forms |
 
-A room sets its joints (`--harc`), its second tile (`--ikinci`), its raised surface (`--yuzey`) and the edge of its fields (`--kenar`), so one component works in all of them.
+A room sets its joints (`--grout`), its second tile (`--secondary`), its raised surface (`--surface`) and the edge of its fields (`--edge`), so one component works in all of them.
 
 ## 3. Type
 
@@ -95,7 +95,7 @@ The cup sticker is set in a strong serif with bracketed feet, in capitals. The t
 | Headlines | **Libre Caslon Condensed**, 500 | h1 to h3. Narrow, so long Turkish words stay large on a phone |
 | Everything you press or look up | **Besley**, 500 to 700 | tiles, labels, hours, prices, menu items, the header. A Clarendon, after the one Robert Besley's foundry registered in 1845; Clarendons were cut to stand out in a line of text and became the letter of signs and labels |
 | Reading | **Libre Caslon Text** | paragraphs. Bold capitals for the wordmark |
-| Asides | its **italic** (`.sessiz`) | notes, "yakında", what you type into a form |
+| Asides | its **italic** (`.aside`) | notes, "yakında", what you type into a form |
 
 **Rules**
 - Upper and lower case everywhere. The only capitals are the wordmark's.
@@ -106,7 +106,7 @@ The cup sticker is set in a strong serif with bracketed feet, in capitals. The t
 **Files**
 - All of it is SIL Open Font License and **self-hosted**: no request ever goes to Google Fonts. 129 KB in 11 files.
 - `scripts/build-fonts.py` cuts each face to a Latin file plus a tiny Turkish one (Ğ ğ İ Ş ş). None of them has a ₺, so that one sign is borrowed from Vollkorn (`lira.woff2`).
-- `src/styles/fonts-yedek.css` holds stand-ins measured against Georgia, Times and Noto Serif, so lines don't jump when the real fonts arrive.
+- `src/styles/fonts-fallback.css` holds stand-ins measured against Georgia, Times and Noto Serif, so lines don't jump when the real fonts arrive.
 - `font-variant-ligatures: no-common-ligatures` is on site-wide, because the `fi` ligature swallows the dot that tells *i* from *ı*.
 
 **Scale.** The type scale is fluid. Its ratio moves from **1.25** (a major third) on a phone to **1.333** (a perfect fourth) on a wide screen. Those are the two intervals of standard guitar tuning: fourths everywhere except the major third between G and B. Tokens run `--step-n2` to `--step-7`, with matching `--space-*` steps. Besley has two sizes on tiles: `--step-0`, and 1rem for the small ones.
@@ -119,23 +119,23 @@ Each motif is a component. None is decoration for its own sake: each one is a re
 
 | Motif | Component | Real reference |
 |---|---|---|
-| **The floor** | `Zemin.astro`, `scripts/build-zemin.mjs` | 93 stones traced from the shop's terrazzo, with their real outline, size and colour, laid into three tiles (taken as 60 cm) in the proportions counted on the photos. The tiles are laid turned, the way a tiler would. Only the stones are the floor's; the layout is ours, because the printed pattern belongs to the tile maker. It runs across the top of the footer, under the phone menu, under the offers on `/isbirligi` and under the products on `/dukkan`, drawn true to size: a strap end, spilled beans, a folded shirt. On `/404` one stone is missing. |
-| **Etiket**: the paper tag a luthier ties to a headstock | `Etiket.astro` | The card shape for services, offers, products and the coffee menu: clipped corners, a real hole, a ring in a stone's colour, a string. It hangs from the hole and swings; `yerde` lays it on the floor instead. The same object becomes the bag label and the hang tag (§7). |
+| **The floor** | `Floor.astro`, `scripts/build-floor.mjs` | 93 stones traced from the shop's terrazzo, with their real outline, size and colour, laid into three tiles (taken as 60 cm) in the proportions counted on the photos. The tiles are laid turned, the way a tiler would. Only the stones are the floor's; the layout is ours, because the printed pattern belongs to the tile maker. It runs across the top of the footer, under the phone menu, under the offers on `/isbirligi` and under the products on `/dukkan`, drawn true to size: a strap end, spilled beans, a folded shirt. On `/404` one stone is missing. |
+| **Etiket**: the paper tag a luthier ties to a headstock | `PaperTag.astro` | The card shape for services, offers, products and the coffee menu: clipped corners, a real hole, a ring in a stone's colour, a string. It hangs from the hole and swings; `tilt` lays it on the floor instead. The same object becomes the bag label and the hang tag (§7). |
 | **Six strings** | `Strings.astro` | A section divider whose line weights follow a real 10–46 set (.010 .013 .017 .026 .036 .046). The three wound strings carry a winding texture. Draw a finger or the mouse across and they ring; a thick string swings slower and longer than a thin one. |
 | **Fret rule** | `FretRule.astro` | Fret positions for a 648 mm (25.5″) scale, *L × (1 − 2^(−n/12))*, like a slotting template. |
-| **The wall** | `duvar.svg`, drawn by `scripts/build-zemin.mjs` | The glazed tiles behind the bar, twice as wide as high, joints straight up and down. It stands behind the opening of `/kahve` and is where the buttons come from. |
+| **The wall** | `wall.svg`, drawn by `scripts/build-floor.mjs` | The glazed tiles behind the bar, twice as wide as high, joints straight up and down. It stands behind the opening of `/kahve` and is where the buttons come from. |
 
 ### How things behave
 
-Everything you can press is a glazed tile set in a wall, lit from above. The rules live at the top of the "how things behave" part of `src/styles/global.css`; new parts should reuse them.
+Everything you can press is a glazed tile set in a wall, lit from above. The rules are in `src/styles/global.css`; new parts should reuse them.
 
 | Class | It is | It does |
 |---|---|---|
-| `.btn` | a **tile** in its joint | the glaze deepens under a pointer. Under a finger it goes two pixels into the wall at once (55 ms) with its top edge in shade, and comes back calmly (340 ms). It stays in while it works. The joint never moves. `.btn--ikinci` is pistachio, `.btn--kucuk` is small |
-| `.btns`, `.yatak` | tiles in **one bed** | they share their joints. When they don't fit side by side, each fills its row |
-| `.yuva` | a **bay** with its tile missing | you fill it in: text fields, the tick box. The message box is ruled for writing |
-| `.tas` | a **stone** from the floor | let into something, it means "this one": the current page, a picked instrument, the job you came with, open or closed. It is never the only sign: the current page is also bold, open and closed are written out |
-| `.etiket` | a **paper tag** on a string | swings when it's touched and when the rail stops, not when the page scrolls under a still pointer; its foot moves 5 px at most, and it holds still when you reach for the tile on it |
+| `.btn` | a **tile** in its joint | the glaze deepens under a pointer. Under a finger it goes two pixels into the wall at once (55 ms) with its top edge in shade, and comes back calmly (340 ms). It stays in while it works. The joint never moves. `.btn--secondary` is pistachio, `.btn--small` is small |
+| `.btns`, `.bed` | tiles in **one bed** | they share their joints. When they don't fit side by side, each fills its row |
+| `.bay` | a **bay** with its tile missing | you fill it in: text fields, the tick box. The message box is ruled for writing |
+| `.stone` | a **stone** from the floor | let into something, it means "this one": the current page, a picked instrument, the job you came with, open or closed. It is never the only sign: the current page is also bold, open and closed are written out |
+| `.paper-tag` | a **paper tag** on a string | swings when it's touched and when the rail stops, not when the page scrolls under a still pointer; its foot moves 5 px at most, and it holds still when you reach for the tile on it |
 
 - A press answers a finger at once. Hover effects only exist where there is a mouse.
 - A choice stays pressed in. That is the same picture as a press, on purpose.
@@ -157,7 +157,7 @@ The contact form switches labels by topic for this reason.
 
 | Topic | Rule |
 |---|---|
-| Times | **10.00**, not 10:00. Suffixes follow pronunciation with a typographic apostrophe: *17.00’ye kadar*, *13.00’te*. `src/lib/tr.ts` does this, tested on 26 cases. |
+| Times | **10.00**, not 10:00. Suffixes follow pronunciation with a typographic apostrophe: *17.00’ye kadar*, *13.00’te*. `src/lib/turkish.ts` does this. |
 | Words that are often misspelled | ***İş birliği*** (two words), ***hikâye***, ***tezgâh***, ***mekân***. |
 | Addresses | *Sk.*, *Cd.*, *No:37*; *Bostanlı, 35590 Karşıyaka/İzmir*. |
 | Phone | **0532 620 10 80** |
@@ -180,7 +180,7 @@ Where the English trade word is what players actually say, keep it: *Floyd Rose*
 
 Only real photographs of the room and the work. No stock images and no AI-made images.
 
-**What the site needs next.** `PhotoSlot.astro` draws a placeholder that shows its brief in dev builds; no page uses it yet. To mark a gap, put `<PhotoSlot brief="…" />` where the photo should go. The shots still needed:
+**What the site needs next.** The shots still needed:
 
 1. Storefront from across the street, daylight, door open.
 2. Hands on a guitar mid-setup: feeler gauge or straightedge on the neck.

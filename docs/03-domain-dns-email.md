@@ -35,8 +35,8 @@ All domains live in **one Cloudflare account that the owners own**. The builder 
 
 ## 3. Decisions the owners need to make
 
-1. **Which name leads.** My default is `luthier.coffee`: it matches the cups, it's still unregistered (about $37.20/yr), and it doesn't wait on recovering the `.com`. The research lane argued for `gitarabak.com`: it's older, it's a `.com`, and it reads more credibly to guitar brands. Both work. See D1.
-2. **Mail host.** My default is Google Workspace Business Starter: priced in TRY, groups and aliases included, and what most brands' own mail runs on. It isn't the cheapest. Zoho Mail Lite is US$1/user/month (about ₺51), and Proton Mail Essentials costs about 5× Google but has Swiss jurisdiction and zero-access storage. See D5.
+1. **Which name leads.** The default is `luthier.coffee`; the case for `gitarabak.com` is in [D1](DECISIONS.md).
+2. **Mail host.** The default is Google Workspace Business Starter; Zoho and Proton are compared in [D5](DECISIONS.md).
 3. **How many seats.** One seat plus free aliases is enough to start. Add a second when the café lead needs their own login.
 4. **Registrant name** for every domain: the person or company that legally holds it. Use the business's correct legal name from the start, because changing it later starts a 60-day transfer lock.
 
@@ -129,16 +129,12 @@ The form Worker sends through Cloudflare's **Email Service** `send_email` bindin
 1. **Compute → Email Service → Email Sending → Onboard domain**: onboard the subdomain **`bildirim.luthier.coffee`**, not the apex.
    - Onboarding adds `p=reject` DMARC on whatever domain you onboard, if that domain has none. On a subdomain it can't touch the apex, where Workspace sends real mail ([docs](https://developers.cloudflare.com/email-service/configuration/domains/)).
 2. **Email Routing → Destination addresses**: add `merhaba@`, `atolye@`, `isbirligi@` and click the verification links that arrive in Workspace.
-3. In `wrangler.jsonc`, uncomment the `send_email` block. It already restricts the sender to `form@bildirim.luthier.coffee` and the recipients to those three. In `src/data/site.ts`, set `email.hazir: true`: until then the forms open WhatsApp and no address is printed. Push.
+3. In `wrangler.jsonc`, uncomment the `send_email` block. It already restricts the sender to `form@bildirim.luthier.coffee` and the recipients to those three. In `src/data/site.ts`, set `email.enabled: true`: until then the forms open WhatsApp and no address is printed. Push.
 4. Send one form of each kind from the live site and check that each lands in the right inbox, with *Reply* going to the visitor (when they entered an e-mail address). Then delete the `email` line from `teyit`.
 
 Don't turn on **Email Routing** (inbound) for the apex: it requires Cloudflare MX and would take mail away from Workspace.
 
-The form was tested locally with `wrangler dev` on 18.12.2026:
-- A valid submission sends.
-- Honeypot and too-fast submissions get a fake success and send nothing.
-- Missing consent and missing fields return Turkish errors.
-- Turkish characters survive intact.
+What was tested locally is in [04](04-website.md#forms).
 
 ### Step 7 · MTA-STS and TLS reports (builder, 10 min)
 

@@ -40,43 +40,50 @@ A static Astro site on Cloudflare Workers with Static Assets, plus one small Wor
 | Beans | `src/content/cekirdekler/*.md`. `/kahve#cekirdek` shows origin, process, roast, notes and brew methods; pack size, price, registration number and responsible operator appear once `satista`, `gramaj`, `fiyat`, `kayitNo`, `sorumlu` are filled. `taslak: true` hides a file |
 | Products | `src/content/urunler/*.md`. `durum: stokta` + `satinAl:` URL → "Satın al"; without the URL → "Mesajla sipariş". `gorsel` (a photo in `src/assets/`) replaces the drawing. Coffee bags: fill `gramaj`, `kayitNo`, `sorumlu` before `stokta` (docs/06 B13) |
 | Photos | `src/assets/photos/` (JPEG, sRGB). The build makes all sizes |
-| Colours, type, spacing | `src/styles/tokens.css`. The floor redraws itself in the new colours at the next build; then run `npm run og` and `python3 scripts/build-icons.py && node scripts/build-icons-png.mjs` for the social cards and icons |
-| How tiles, bays, stones and tags behave | "how things behave" in `src/styles/global.css` ([02](02-brand-system.md#how-things-behave)) |
-| Switch the forms from WhatsApp to e-mail | `email.hazir` in `src/data/site.ts` (see [Forms](#forms)) |
+| Colours, type, spacing | `src/styles/tokens.css`. The floor redraws itself in the new colours at the next build; then run `npm run og` and `npm run icons` for the social cards and icons |
+| How tiles, bays, stones and tags behave | `src/styles/global.css` ([02](02-brand-system.md#how-things-behave)) |
+| Switch the forms from WhatsApp to e-mail | `email.enabled` in `src/data/site.ts` (see [Forms](#forms)) |
 
 Then `npm run build`, or push to `main` and Workers Builds deploys.
 
+## Code conventions
+
+- **One language.** Identifiers, classes and files are in English. Turkish stays in the copy, URLs, content fields, palette names (`--kiremit`), the legal fields, and the commands `teyit`, `yayin` and `onizleme`.
+- **Comments say why, not what**, in a line or two: a browser bug, a legal reason, a link to another file.
+- **Where things go.** Shared logic in `src/lib`, scripts over about 25 lines in `src/scripts`, facts in `src/data/site.ts`. Colours come from `tokens.css`; components use its roles (`--action`, `--surface`) rather than the palette where one fits.
+- **Formatting** is Prettier's: `npm run format`. Python follows `ruff format --line-length 100`.
+
 ## The teyit system
 
-Anything not confirmed by the owners is listed in `site.ts → teyit` with a note in Turkish. Pages mark the spot with `t('key')`.
+Anything not confirmed by the owners is listed in `site.ts → teyit` with a note in Turkish. Pages mark the spot with `markTeyit('key')`.
 
 - **`npm run dev`**: unconfirmed spots get a dashed outline, with the note as a tooltip.
 - **`npm run teyit`**: prints the list, where each key is used, draft content, and empty legal fields. A star marks what has to be settled before going public. `--strict` exits non-zero while anything is open.
 - **`npm run yayin`**: only the starred items, the legal fields, and whether the mail switch and the Worker's mail binding agree. Exits 1 while something is left. `npm run deploy` runs it first; `npx wrangler deploy` skips it, for a trial on `workers.dev`.
 - **Production builds** show none of the outlines.
 
-Two lines also decide what visitors see. While they are in the list:
+Two of them also decide what visitors see:
 
-| Line | The site |
+| While | The site |
 |---|---|
-| `hours.kahve` | gives no café hours, tells people to call before coming, shows the workshop's status in the header (and says it is the workshop's), and leaves café hours out of the structured data |
-| `kvkk.aktarim` | describes the transfer abroad in `/kvkk` but doesn't claim the standard contract |
+| `site.hours.cafe` is empty | gives no café hours, tells people to call before coming, shows the workshop's status in the header (and says it is the workshop's), and leaves café hours out of the structured data |
+| `kvkk.aktarim` is in the list | describes the transfer abroad in `/kvkk` but doesn't claim the standard contract |
 
-Delete the line once it's confirmed and the fact is published. **`site.hours.kahve` currently holds the workshop's hours: correct it before deleting the line.**
+Once the café's hours are confirmed, fill in `hours.cafe` and delete its line.
 
 ## Forms
 
-One component (`ContactForm.astro`) serves three topics. Customers get *sen* labels; brands get *siz*. The job picked on a workshop card ("Bu iş için yaz") travels along as a tag (`is`). `site.email.hazir` in `site.ts` decides where a form goes.
+One component (`ContactForm.astro`) serves three topics. Customers get *sen* labels; brands get *siz*. The job picked on a workshop card ("Bu iş için yaz") travels along as a tag (`job`). `site.email.enabled` in `site.ts` decides where a form goes.
 
-**`hazir: false`, as now.** The mailboxes don't exist, so no `@luthier.coffee` address is printed anywhere, and the form writes the visitor's WhatsApp message for them: *"Merhaba, ben Ayşe. … İş: Perde işleri · Enstrüman: Bas gitar"*. On a phone it opens the app, on a computer a new tab. Nothing is sent to this site and the visitor presses send themselves. Without JavaScript the form steps aside for a WhatsApp link and the phone number. `/kvkk` describes this version.
+**`enabled: false`, as now.** The mailboxes don't exist, so no `@luthier.coffee` address is printed anywhere, and the form writes the visitor's WhatsApp message for them: *"Merhaba, ben Ayşe. … İş: Perde işleri · Enstrüman: Bas gitar"*. On a phone it opens the app, on a computer a new tab. Nothing is sent to this site and the visitor presses send themselves. Without JavaScript the form steps aside for a WhatsApp link and the phone number. `/kvkk` describes this version.
 
-**`hazir: true`**, once the inboxes and the mail binding exist ([03](03-domain-dns-email.md) step 6):
+**`enabled: true`**, once the inboxes and the mail binding exist ([03](03-domain-dns-email.md) step 6):
 
 ```
 browser ── POST /api/form ──▶ Worker (worker/index.ts)
-                               ├─ honeypot "web" filled or sent < 2.5 s → fake success, nothing sent
+                               ├─ honeypot "website" filled or sent < 2.5 s → fake success, nothing sent
                                ├─ "okudum" box missing / required field empty → error
-                               ├─ route by konu: genel → merhaba@ · atolye → atolye@ · isbirligi → isbirligi@
+                               ├─ route by topic: general → merhaba@ · workshop → atolye@ · partnership → isbirligi@
                                └─ env.MAILER.send({ from: form@bildirim…, to, replyTo: visitor's e-mail if given, subject, text })
 ```
 
@@ -134,7 +141,7 @@ What a first visit downloads, scrolled to the bottom, text files compressed the 
 
 - 106–126 KB of that is fonts and about 16 KB is the floor, both downloaded once and cached for every page. The rest is mostly photos (AVIF).
 - Scripts are inlined in the page and small; there is no framework in the browser.
-- Layout shift stays under 0.05 on every page at 390 and 1440 px with the fonts held back 1.5 seconds (0.1 is the limit for "good"). Until our fonts arrive the page uses fonts the device already has, stretched to the same width (`src/styles/fonts-yedek.css`), so text barely moves when they do.
+- Layout shift stays under 0.05 on every page at 390 and 1440 px with the fonts held back 1.5 seconds (0.1 is the limit for "good"). Until our fonts arrive the page uses fonts the device already has, stretched to the same width (`src/styles/fonts-fallback.css`), so text barely moves when they do.
 - On the home page only the first photo loads at once; the second waits, which brought the first one in about 0.6 s sooner on a slow phone connection.
 - The map is an inline SVG of about 22 KB compressed, on `/` and `/iletisim`.
 
@@ -165,13 +172,15 @@ The build aims at Chrome 90, Safari 15 and Firefox 102 (`cssTarget` in `astro.co
 | Command | Does |
 |---|---|
 | `npm run dev` / `build` / `preview` | Astro |
-| `npm run check` | Type-check (`astro check`); clean on 22.12.2026 |
+| `npm run check` | Type-check (`astro check`) |
+| `npm run format` | Format the code with Prettier |
 | `npm audit` | On 24.12.2026: 5 warnings (2 high), all one chain, the SVG tool Astro uses while building. Nothing of it reaches visitors, and it only reads our own drawings. npm's only offer is going back to Astro 5: don't; update Astro when it moves |
 | `npm run teyit` | Unconfirmed-facts report |
 | `npm run yayin` | What is left before going public; exits 1 while something is |
-| `npm run onizleme` | Build the test site into `dist-onizleme`; with `-- --gonder` also put it online ([below](#the-test-site)) |
+| `npm run onizleme` | Build the test site into `dist-preview`; with `-- --gonder` also put it online ([below](#the-test-site)) |
 | `npm run deploy` | `yayin`, build, `wrangler deploy` (Workers Builds builds and deploys on push, without the `yayin` check) |
-| `npm run zemin` | Draw the floor from the traced stones and the palette, and the tiled wall for `/kahve`. Runs by itself before `dev` and `build` |
+| `npm run floor` | Draw the floor from the traced stones and the palette, and the tiled wall for `/kahve`. Runs by itself before `dev`, `build` and `og`; the drawings are not in git |
+| `npm run icons` | Redraw the favicon and app icons (needs Python `fonttools` + `brotli`) |
 | `npm run fonts` | Re-subset fonts from `@fontsource` (needs Python `fonttools` + `brotli`) |
 | `npm run map` | Redraw the map: fetches the bounding box once from the OSM API, or pass a saved `.osm` file after `--` |
 | `npm run og` | Re-render the three social cards (`public/og/*.jpg`) with Playwright, which is not in `package.json`: run `npm i --no-save playwright && npx playwright install chromium` first |
@@ -190,6 +199,6 @@ A copy for looking at before the domain exists: <https://robcoterminal.github.io
 See [03 § Step 3](03-domain-dns-email.md#step-3--put-the-site-on-it-builder-15-min). In short:
 1. Connect the repo in Workers Builds: build `npm run build`, deploy `npx wrangler deploy`.
 2. Then uncomment `routes` in `wrangler.jsonc` for the custom domain.
-3. Then uncomment `send_email` once the sending subdomain is onboarded, set `email.hazir: true`, send a test form of each kind, and delete the `email` line from `teyit`.
+3. Then uncomment `send_email` once the sending subdomain is onboarded, set `email.enabled: true`, send a test form of each kind, and delete the `email` line from `teyit`.
 
 Branch previews come free: Workers Builds gives each non-production branch a preview URL, `noindex` by default.

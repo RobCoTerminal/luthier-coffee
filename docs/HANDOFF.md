@@ -1,6 +1,6 @@
 # Handoff
 
-**As of 24.12.2026. Start here.** This page says where things stand; the numbered docs hold the detail.
+**As of 25.12.2026. Start here.** This page says where things stand; the numbered docs hold the detail.
 
 ## In one paragraph
 
@@ -45,6 +45,11 @@ How the two colours share the work: [02](02-brand-system.md#2-colour), D20.
 
 What came of it: [02](02-brand-system.md#3-type), D21.
 
+**The code cleanup (25.12.2026), done:**
+> "Clean up the repo, kill redundancy, make it perfectly clean, expert, professional, industry standard as if it was written by a senior software engineer. Make sure every code work commentary is minimal, clean, sleek."
+
+The site looks and works as before; the code behind it was rewritten. How it's written now: [04](04-website.md#code-conventions).
+
 **Decided by them:** domain and systems on Cloudflare; the repo is public; work goes straight to `main`, no pull requests; the two Google Maps links are the same place. When browser tests ran past an hour and a half: "Maybe it's good to just wrap it up if it's good enough."
 
 **Not decided by them:** everything in [DECISIONS](DECISIONS.md). Those are defaults picked while building, and nobody has ruled on them yet.
@@ -54,15 +59,15 @@ What came of it: [02](02-brand-system.md#3-type), D21.
 | Area | State |
 |---|---|
 | Website | 12 pages in Turkish, on `main`. Not deployed |
-| Test site | <https://robcoterminal.github.io/luthier-coffee/>, 8 pages, for the owners to look at. On 24.12.2026 it matched `main` file for file. It doesn't follow `main` by itself: `npm run onizleme -- --gonder` updates it ([04](04-website.md#the-test-site)). Whether the link has gone to the owner isn't recorded here |
-| Design | The floor is the shop's own, the lettering follows the cup sticker, and buttons are glazed tiles like the wall behind the bar ([02](02-brand-system.md#how-things-behave)). Colours and type are in `src/styles/tokens.css`, behaviour in `src/styles/global.css`, fonts in `src/assets/fonts/`, the drawn floor and wall in `src/assets/zemin/`. Choices behind it: D15, D16, D20, D21 |
+| Test site | <https://robcoterminal.github.io/luthier-coffee/>, 8 pages, for the owners to look at. Updated from `main` on 25.12.2026. It doesn't follow `main` by itself: `npm run onizleme -- --gonder` updates it ([04](04-website.md#the-test-site)). Whether the link has gone to the owner isn't recorded here |
+| Design | The floor is the shop's own, the lettering follows the cup sticker, and buttons are glazed tiles like the wall behind the bar ([02](02-brand-system.md#how-things-behave)). Colours and type are in `src/styles/tokens.css`, behaviour in `src/styles/global.css`, fonts in `src/assets/fonts/`, the drawn floor and wall in `src/assets/floor/` (generated, not in git). Choices behind it: D15, D16, D20, D21 |
 | Wording | Changed with the buttons on 22.12.2026: most small labels above headings are gone, so are the tag codes and two lines that repeated their titles, and a few button labels are new (*Kahveye geç*, *Menüye bak*, *Yol tarifi*). All page text is still ours until the owners say yes |
 | Forms | Open the visitor's WhatsApp with the message written, because no mailbox exists. One switch turns them into e-mail ([04](04-website.md#forms)). The Worker for that is built and tested |
 | Café hours | Not shown until confirmed. The site says to call first |
 | Domain | `luthier.coffee` was unregistered on 18.12.2026. `gitarabak.com` is registered to 23.11.2028 in a GoDaddy and Cloudflare account nobody has identified |
 | Mail | Nothing set up. No `@luthier.coffee` address is printed on the site for now |
 | Cloud environment | `luthier-coffee`, tied to this repo. Its network is limited to code hosts, package registries and `api.openstreetmap.org`, so scripts can't fetch most other sites. Its setup script runs `npm ci` |
-| Repo history | Commit IDs changed on 22.12.2026. A clone from before that needs to be made again |
+| Repo history | Commit IDs changed on 22.12.2026. A clone from before that needs to be made again. Names in the code changed on 25.12.2026, so commit messages from before use the old ones |
 | Where files are | The map of the repo is in the [README](../README.md#layout). Facts live in `src/data/site.ts`, page text in `src/pages/` and `src/content/` |
 
 ## Next, in order
@@ -81,12 +86,19 @@ The runbook is [03](03-domain-dns-email.md): account and domain (steps 1–2), h
 
 ## Checked, and not checked
 
-**The version that is online now** (22.12.2026, unless a date says otherwise):
+**The code cleanup** (25.12.2026), old build against new, in today's Chromium:
+- Computed style, position and text of every element on all 12 pages, in 128 views: six widths, pressed, focused, under a pointer, with the menu open, in forced colours. Nothing moved or changed colour. The same with the forms on e-mail.
+- The phone menu, the forms, the job tags, the strings, the paper tags and the questions behave the same; so does every page without JavaScript.
+- The Worker, in `wrangler dev`: the same answers and mails for 19 kinds of form post, and the same headers and redirects.
+- The fonts, map, icons, social cards and floor drawings come out the same from the rewritten scripts.
+- The same behaviour test in Chrome 90, old against new: no difference.
+
+**The design** (22.12.2026, before the cleanup, unless a date says otherwise):
 - `npm run check` and `npm run build`: no errors, 12 pages.
 - In Chromium, the 8 test pages at 320, 390, 768, 1024, 1366 and 1920 px: no sideways scroll, no page errors, no text under 4.5:1, no headline lines touching. Text at 150% and 200% on a phone: nothing cut off or covered.
 - Real tasks by touch at 390, 360 and 320 px: the phone menu, booking a job from a tag, changing the instrument, sending an empty form, the questions.
 - Every control at 390 px in Safari's engine 2.36, 2.40, 2.46 and 2.48 (about Safari 15.4 to 18) and in Chrome 90, 109 and 158; the phone menu in Firefox 115 and 162. In the same four Safari engines, a first visit with slow fonts on seven pages: nothing moves when the letters arrive.
-- 24.12.2026: the test site is identical to `main`; download sizes and layout shift measured again ([04](04-website.md#performance-measured-24122026-local-preview)).
+- 24.12.2026: download sizes and layout shift measured again ([04](04-website.md#performance-measured-24122026-local-preview)).
 - Keyboard tour at 390 and 1280 px, high contrast mode and the look of the e-mail form in every state: checked by a reviewer just before the last round of fixes, not repeated after it.
 - The opening of `/kahve` changed after the browser run. It was looked at again in Safari's engine 2.36 and 2.48 and in Chromium only.
 - Two oddities that aren't faults of the site: one tap on the row of stones on `/atolye` was missed in 2.36 while four engines ran at once, then worked 12 times out of 12; and the Linux build of 2.36 ignores the weight of variable fonts, so button letters look thin there.
@@ -98,6 +110,7 @@ The runbook is [03](03-domain-dns-email.md): account and domain (steps 1–2), h
 **Reviews:** all by AI. Four of the design pass and three of the lettering and tiles; what held up is fixed.
 
 **Not checked:**
+- The rewritten scripts in Safari's engine and in Firefox.
 - Any real phone, Safari itself (only its engine), and the browsers inside WhatsApp, Instagram and Samsung phones.
 - The new version at desktop width in older browsers, apart from `/kahve`.
 - Browsers older than those above. Chrome 80 and Firefox 78 open the site but it looks wrong in places.
@@ -126,13 +139,7 @@ The runbook is [03](03-domain-dns-email.md): account and domain (steps 1–2), h
 
 ## Running and testing it
 
-```
-npm ci
-npm run dev                      # localhost:4321, unconfirmed items outlined
-npm run teyit                    # open items
-npm run yayin                    # what is left before going public
-npm run check && npm run build
-```
+The commands are in the [README](../README.md) and, in full, in [04](04-website.md#build-scripts).
 
 - **`npm run dev` and `preview` don't apply `public/_headers`.** To test with the real security headers and the form, build, then run `npx wrangler dev` with a copy of `wrangler.jsonc` that has the `send_email` line uncommented. Set `email.hazir: true` in the copy too, or the forms go to WhatsApp. Mail is written to a local file, not sent.
 - Claude's cloud container already has Playwright and Chromium (`require('playwright')`); don't install them again. The old browsers and the scripts that drove them were in a temporary folder and are gone; [04](04-website.md#older-browsers) says where to get the browsers.
