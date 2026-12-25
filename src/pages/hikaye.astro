@@ -2,9 +2,9 @@
 import Base from '~/layouts/Base.astro';
 import Photo from '~/components/Photo.astro';
 import Strings from '~/components/Strings.astro';
-import { t } from '~/data/site';
-import atolyeSalon from '~/assets/photos/atolye-salon.jpg';
-import kahveBar from '~/assets/photos/kahve-bar.jpg';
+import { markTeyit } from '~/lib/teyit';
+import coffeeBar from '~/assets/photos/kahve-bar.jpg';
+import workshopRoom from '~/assets/photos/atolye-salon.jpg';
 ---
 
 <Base
@@ -19,7 +19,7 @@ import kahveBar from '~/assets/photos/kahve-bar.jpg';
       </h1>
     </header>
 
-    <div class="wrap story__body" {...t('hikaye')}>
+    <div class="wrap split story__body" {...markTeyit('hikaye')}>
       <div class="prose story__text">
         <p class="lead">
           Gitarabak, bir müzisyenin atölyesi olarak başladı. Adı da işini anlatıyordu: gitara
@@ -45,14 +45,14 @@ import kahveBar from '~/assets/photos/kahve-bar.jpg';
           <a class="btn" href="/atolye">
             Atölyeye geç
           </a>
-          <a class="btn btn--ikinci" href="/kahve">
+          <a class="btn btn--secondary" href="/kahve">
             Kahveye geç
           </a>
         </p>
       </div>
-      <div class="story__photos">
+      <div>
         <Photo
-          src={atolyeSalon}
+          src={workshopRoom}
           alt="Kahve masaları ve metal sandalyeler; arkada atölye tezgâhı, duvarda asılı gitarlar."
           ratio="4 / 5"
           sizes="(min-width: 56rem) 40vw, 100vw"
@@ -61,7 +61,7 @@ import kahveBar from '~/assets/photos/kahve-bar.jpg';
     </div>
     <div class="wrap story__bar">
       <Photo
-        src={kahveBar}
+        src={coffeeBar}
         alt="Kahve barı: mozaik lamba, espresso makinesi ve kahve rafı."
         ratio="4 / 3"
         position="50% 62%"
@@ -82,14 +82,11 @@ import kahveBar from '~/assets/photos/kahve-bar.jpg';
     font-size: min(var(--step-7), 18vw);
   }
   .story__body {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: var(--space-2xl);
+    --split: 1.1fr 1fr;
     padding-bottom: var(--space-2xl);
   }
   @media (max-width: 56rem) {
     .story__body {
-      grid-template-columns: minmax(0, 1fr);
       padding-bottom: var(--space-l);
     }
   }
@@ -102,6 +99,7 @@ import kahveBar from '~/assets/photos/kahve-bar.jpg';
   .story__bar {
     padding-bottom: var(--space-2xl);
   }
+  /* Photo sets both inline, hence !important. */
   @media (min-width: 56rem) {
     .story__bar :global(.photo) {
       --ratio: 21 / 9 !important;

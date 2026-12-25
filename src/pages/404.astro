@@ -1,83 +1,69 @@
 ---
 import Base from '~/layouts/Base.astro';
-import eksikTas from '~/assets/zemin/eksik-tas.svg?url';
+import missingStone from '~/assets/floor/missing-stone.svg?url';
+
+const links = [
+  { href: '/', label: 'Ana sayfa' },
+  { href: '/atolye', label: 'Atölye' },
+  { href: '/kahve', label: 'Kahve' },
+  { href: '/iletisim', label: 'İletişim' },
+];
 ---
 
 <Base title="Sayfa bulunamadı" description="Aradığın sayfa burada değil." noindex>
-  <section class="wrap section nf">
-    <div class="nf__metin">
+  <section class="wrap section split not-found">
+    <div class="text">
       <h1>Bu sayfa burada değil.</h1>
       <p class="lead">Taşınmış ya da hiç var olmamış olabilir. Buradan devam edebilirsin:</p>
-      <ul class="btns nf__links">
-        <li>
-          <a class="btn" href="/">
-            Ana sayfa
-          </a>
-        </li>
-        <li>
-          <a class="btn btn--ikinci" href="/atolye">
-            Atölye
-          </a>
-        </li>
-        <li>
-          <a class="btn btn--ikinci" href="/kahve">
-            Kahve
-          </a>
-        </li>
-        <li>
-          <a class="btn btn--ikinci" href="/iletisim">
-            İletişim
-          </a>
-        </li>
+      <ul class="btns links">
+        {links.map(({ href, label }, i) => (
+          <li>
+            <a class:list={['btn', { 'btn--secondary': i > 0 }]} href={href}>
+              {label}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
-    <!-- the floor with one stone missing -->
-    <img class="nf__zemin" src={eksikTas} alt="" width="800" height="800" />
+    <img class="stone-gap" src={missingStone} alt="" width="800" height="800" />
   </section>
 </Base>
+
 <style>
-  .nf {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    gap: var(--space-2xl);
+  .not-found {
+    --split: 1.3fr 1fr;
     align-items: center;
   }
-  @media (max-width: 56rem) {
-    .nf {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  .nf__metin {
+  .text {
     display: grid;
     gap: var(--space-m);
   }
-  .nf h1 {
-    font-size: var(--step-6);
+  h1 {
     line-height: 1.12;
   }
-  .nf__links {
+  .links {
     list-style: none;
   }
-  .nf__links li {
-    display: flex;
+  .links li {
     flex: 1 1 auto;
+    display: flex;
   }
+  /* Two by two, so the joints run straight. */
   @media (max-width: 40rem) {
-    .nf__links {
+    .links {
       display: grid;
       grid-template-columns: 1fr 1fr;
       width: 100%;
     }
-  } /* two by two, so the joints run straight */
-  .nf__zemin {
+  }
+  .stone-gap {
     justify-self: end;
     width: 100%;
     max-width: 26rem;
-    height: auto;
     background: var(--zemin);
   }
   @media (max-width: 56rem) {
-    .nf__zemin {
+    .stone-gap {
       justify-self: start;
     }
   }

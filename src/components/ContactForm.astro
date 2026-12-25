@@ -1,209 +1,207 @@
 ---
 /**
- * One form, three purposes, two ways out.
- *
- * With mail set up (site.email.hazir) it posts to /api/form (worker/index.ts),
- * which checks the honeypot and timing, validates, and emails the right inbox.
- * Works without JavaScript: the browser checks the required fields, then a
- * plain POST redirects to /tesekkurler (or /hata). With JS it submits inline
- * and shows the reply in place.
- *
- * Before that it writes the visitor's WhatsApp message for them and opens it
- * there; nothing is sent to this site. That needs JavaScript, so without it
- * the direct links stand in for the form.
+ * Posts to worker/index.ts once site.email.enabled is on. Until then the script opens WhatsApp
+ * with the message written, and visitors without JavaScript get direct links instead.
  */
 import { site } from '~/data/site';
-import { onizleme } from '~/lib/onizleme';
+import { telUrl, whatsappUrl } from '~/lib/links';
+import { previewUrl } from '~/lib/preview';
+
 interface Props {
-  konu?: 'atolye' | 'isbirligi' | 'genel';
-  id?: string;
+  topic: 'general' | 'workshop' | 'partnership';
 }
-const { konu = 'genel', id = 'form' } = Astro.props;
-// Customers are addressed with "sen"; brands (iş birliği) with "siz". See docs/02-brand-system.md.
-const siz = konu === 'isbirligi';
-const posta = site.email.hazir;
-const wa = `https://wa.me/${site.whatsapp}`;
-const L = siz
-  ? {
-      ad: 'Adınız',
-      iletisim: 'Telefon ya da e-posta',
-      mesaj: 'Aklınızdaki iş birliği',
-      wa: 'WhatsApp’tan yazın',
-      ok: 'Mesajınız bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.',
-      err: 'Bir şeyler ters gitti. E-postayla ya da telefonla ulaşabilirsiniz.',
-      ac: 'WhatsApp’ta aç',
-      acildi: `Mesajınız WhatsApp’ta hazır; göndermek için oradaki düğmeye basın. Açılmadıysa bizi arayın: ${site.phone.display}.`,
-      ara: 'Ya da arayın:',
-      bos: {
-        ad: 'Adınızı yazın.',
-        iletisim: 'Size ulaşabilmemiz için telefonunuzu ya da e-postanızı yazın.',
-        marka: 'Marka ya da kurum adını yazın.',
-        mesaj: 'Birkaç cümle yazın.',
-        kvkk: 'Göndermeden önce burayı işaretleyin.',
-      },
-    }
-  : {
-      ad: 'Adın',
-      iletisim: 'Telefon ya da e-posta',
-      mesaj: konu === 'atolye' ? 'Ne oluyor? Sorunu birkaç cümleyle anlat.' : 'Mesajın',
-      wa: 'WhatsApp’tan yaz',
-      ok: 'Mesajın bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.',
-      err: 'Bir şeyler ters gitti. WhatsApp’tan ya da telefonla ulaşabilirsin.',
-      ac: 'WhatsApp’ta aç',
-      acildi: `Mesajın WhatsApp’ta hazır; göndermek için oradaki düğmeye bas. Açılmadıysa bizi ara: ${site.phone.display}.`,
-      ara: 'Ya da ara:',
-      bos: {
-        ad: 'Adını yaz.',
-        iletisim: 'Sana ulaşabilmemiz için telefonunu ya da e-postanı yaz.',
-        marka: '',
-        mesaj: 'Birkaç cümle yaz.',
-        kvkk: 'Göndermeden önce burayı işaretle.',
-      },
-    };
-const enstrumanlar = [
-  ['Elektro gitar', 'Elektro'],
-  ['Akustik gitar', 'Akustik'],
-  ['Klasik gitar', 'Klasik'],
-  ['Bas gitar', 'Bas'],
-  ['Diğer', 'Diğer'],
-];
+const { topic } = Astro.props;
+const emailEnabled = site.email.enabled;
+const phone = site.phone.display;
+
+const informal = {
+  name: 'Adın',
+  message: topic === 'workshop' ? 'Ne oluyor? Sorunu birkaç cümleyle anlat.' : 'Mesajın',
+  whatsapp: 'WhatsApp’tan yaz',
+  call: 'Ya da ara:',
+  whatsappNote:
+    'Yazdıkların WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsün.',
+  privacyNote: 'Kişisel verilerini nasıl işlediğimiz',
+  sent: 'Mesajın bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.',
+  opened: `Mesajın WhatsApp’ta hazır; göndermek için oradaki düğmeye bas. Açılmadıysa bizi ara: ${phone}.`,
+  failed: 'Bir şeyler ters gitti. WhatsApp’tan ya da telefonla ulaşabilirsin.',
+  errors: {
+    name: 'Adını yaz.',
+    contact: 'Sana ulaşabilmemiz için telefonunu ya da e-postanı yaz.',
+    message: 'Birkaç cümle yaz.',
+    notice: 'Göndermeden önce burayı işaretle.',
+  },
+};
+const formal: typeof informal = {
+  name: 'Adınız',
+  message: 'Aklınızdaki iş birliği',
+  whatsapp: 'WhatsApp’tan yazın',
+  call: 'Ya da arayın:',
+  whatsappNote:
+    'Yazdıklarınız WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsünüz.',
+  privacyNote: 'Kişisel verilerinizi nasıl işlediğimiz',
+  sent: 'Mesajınız bize ulaştı, teşekkürler. En kısa zamanda dönüyoruz.',
+  opened: `Mesajınız WhatsApp’ta hazır; göndermek için oradaki düğmeye basın. Açılmadıysa bizi arayın: ${phone}.`,
+  failed: 'Bir şeyler ters gitti. E-postayla ya da telefonla ulaşabilirsiniz.',
+  errors: {
+    name: 'Adınızı yazın.',
+    contact: 'Size ulaşabilmemiz için telefonunuzu ya da e-postanızı yazın.',
+    message: 'Birkaç cümle yazın.',
+    notice: 'Göndermeden önce burayı işaretleyin.',
+  },
+};
+// Customers are addressed with "sen", brands with "siz" (docs/02-brand-system.md).
+const copy = topic === 'partnership' ? formal : informal;
+
+const instruments = {
+  'Elektro gitar': 'Elektro',
+  'Akustik gitar': 'Akustik',
+  'Klasik gitar': 'Klasik',
+  'Bas gitar': 'Bas',
+  Diğer: 'Diğer',
+};
 ---
 
-{!posta && (
+{!emailEnabled && (
   <noscript>
     <p class="btns">
-      <a class="btn" href={wa} rel="noopener">
-        {L.wa}
+      <a class="btn" href={whatsappUrl()} rel="noopener">
+        {copy.whatsapp}
       </a>
-      <a class="btn btn--ikinci" href={`tel:${site.phone.e164}`}>
-        {site.phone.display}
+      <a class="btn btn--secondary" href={telUrl}>
+        {phone}
       </a>
     </p>
   </noscript>
 )}
 <form
-  class:list={['form', { 'form--wa': !posta }]}
-  id={id}
+  class:list={['form', { 'form--whatsapp': !emailEnabled }]}
+  id="form"
   method="post"
   action="/api/form"
   data-form
-  data-wa={posta ? undefined : wa}
-  data-ok={posta ? L.ok : L.acildi}
-  data-err={L.err}
+  data-whatsapp={emailEnabled ? undefined : whatsappUrl()}
+  data-success={emailEnabled ? copy.sent : copy.opened}
+  data-failure={copy.failed}
 >
-  <input type="hidden" name="konu" value={konu} />
-  <input type="hidden" name="t" value="" data-started />
-  <div class="form__hp" aria-hidden="true">
+  <input type="hidden" name="topic" value={topic} />
+  <input type="hidden" name="elapsed" value="" />
+  <div class="form__honeypot" aria-hidden="true">
     <label>
-      Bu alanı boş bırak <input type="text" name="web" tabindex="-1" autocomplete="off" />
+      Bu alanı boş bırak <input type="text" name="website" tabindex="-1" autocomplete="off" />
     </label>
   </div>
 
-  {konu === 'atolye' && (
+  {topic === 'workshop' && (
     <>
-      <p class="form__is yatak" data-is hidden>
-        <input type="hidden" name="is" value="" disabled />
-        <span class="form__is-ad">
-          <i class="tas tas--kiremit" aria-hidden="true"></i>
+      <p class="job bed" data-job-tag hidden>
+        <input type="hidden" name="job" value="" disabled />
+        <span class="job__label">
+          <i class="stone stone--kiremit" aria-hidden="true"></i>
           <span>
-            İş: <b data-is-ad></b>
+            İş: <b data-job-name></b>
           </span>
         </span>
-        <button type="button" class="btn form__is-sil" data-is-sil aria-label="Seçili işi kaldır">
+        <button
+          type="button"
+          class="btn job__remove"
+          data-job-remove
+          aria-label="Seçili işi kaldır"
+        >
           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
             <path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="currentColor" stroke-width="2.2" />
           </svg>
         </button>
       </p>
-      <fieldset class="secim">
+      <fieldset class="choices">
         <legend>Enstrüman</legend>
-        <div class="secim__tuslar yatak">
-          {enstrumanlar.map(([deger, ad]) => (
-            <label class="btn btn--ikinci btn--kucuk">
-              <input type="radio" name="enstruman" value={deger} />
-              <i class="tas tas--kiremit" aria-hidden="true"></i>
-              {ad}
+        <div class="choices__tiles bed">
+          {Object.entries(instruments).map(([value, label]) => (
+            <label class="btn btn--small">
+              <input type="radio" name="instrument" value={value} />
+              <i class="stone stone--kiremit" aria-hidden="true"></i>
+              {label}
             </label>
           ))}
         </div>
       </fieldset>
       <div class="field">
-        <label for={`${id}-model`}>
-          Marka ve model <small class="sessiz">(biliyorsan)</small>
+        <label for="form-model">
+          Marka ve model <small class="aside">(biliyorsan)</small>
         </label>
-        <input class="yuva" name="model" id={`${id}-model`} maxlength="120" />
+        <input class="bay" name="model" id="form-model" maxlength="120" />
       </div>
     </>
   )}
 
-  {konu === 'isbirligi' && (
+  {topic === 'partnership' && (
     <div class="field">
-      <label for={`${id}-marka`}>Marka ya da kurum</label>
+      <label for="form-brand">Marka ya da kurum</label>
       <input
-        class="yuva"
-        name="marka"
-        id={`${id}-marka`}
+        class="bay"
+        name="brand"
+        id="form-brand"
         required
         maxlength="120"
         autocomplete="organization"
-        data-bos={L.bos.marka}
+        data-error="Marka ya da kurum adını yazın."
       />
     </div>
   )}
 
   <div class="field">
-    <label for={`${id}-mesaj`}>{L.mesaj}</label>
+    <label for="form-message">{copy.message}</label>
     <textarea
-      class="yuva"
-      name="mesaj"
-      id={`${id}-mesaj`}
+      class="bay"
+      name="message"
+      id="form-message"
       required
       rows="5"
-      maxlength={posta ? 4000 : 1500}
-      data-bos={L.bos.mesaj}
+      maxlength={emailEnabled ? 4000 : 1500}
+      data-error={copy.errors.message}
     ></textarea>
   </div>
 
-  <div class:list={{ form__row: posta }}>
+  <div class:list={{ form__row: emailEnabled }}>
     <div class="field">
-      <label for={`${id}-ad`}>{L.ad}</label>
+      <label for="form-name">{copy.name}</label>
       <input
-        class="yuva"
-        name="ad"
-        id={`${id}-ad`}
+        class="bay"
+        name="name"
+        id="form-name"
         required
         autocomplete="name"
         maxlength="80"
-        data-bos={L.bos.ad}
+        data-error={copy.errors.name}
       />
     </div>
-    {posta && (
+    {emailEnabled && (
       <div class="field">
-        <label for={`${id}-iletisim`}>{L.iletisim}</label>
+        <label for="form-contact">Telefon ya da e-posta</label>
         <input
-          class="yuva"
-          name="iletisim"
-          id={`${id}-iletisim`}
+          class="bay"
+          name="contact"
+          id="form-contact"
           required
           autocomplete="email"
           maxlength="120"
           inputmode="email"
-          data-bos={L.bos.iletisim}
+          data-error={copy.errors.contact}
         />
       </div>
     )}
   </div>
 
-  {posta ? (
+  {emailEnabled ? (
     <div class="field">
       <label class="check">
         <input
-          class="yuva"
+          class="bay"
           type="checkbox"
-          name="kvkk"
-          value="evet"
+          name="notice"
+          value="yes"
           required
-          data-bos={L.bos.kvkk}
+          data-error={copy.errors.notice}
         />
         <span>
           Mesajıma dönüş yapılabilmesi için bilgilerimin işlenmesine ilişkin{' '}
@@ -215,16 +213,12 @@ const enstrumanlar = [
       </label>
     </div>
   ) : (
-    <p class="form__bilgi muted">
-      {siz
-        ? 'Yazdıklarınız WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsünüz.'
-        : 'Yazdıkların WhatsApp’ta hazır mesaj olarak açılır; göndermeden önce orada görürsün.'}
-      {!onizleme && (
+    <p class="form__note muted">
+      {copy.whatsappNote}
+      {!previewUrl && (
         <>
           {' '}
-          {siz
-            ? 'Kişisel verilerinizi nasıl işlediğimiz'
-            : 'Kişisel verilerini nasıl işlediğimiz'}{' '}
+          {copy.privacyNote}{' '}
           <a href="/kvkk" target="_blank">
             aydınlatma metninde
           </a>
@@ -234,179 +228,29 @@ const enstrumanlar = [
     </p>
   )}
 
-  <p class="form__msg" role="status"></p>
+  <p class="form__status" role="status"></p>
   <div class="form__foot">
     <button type="submit" class="btn">
-      {posta ? 'Gönder' : L.ac}
+      {emailEnabled ? 'Gönder' : 'WhatsApp’ta aç'}
     </button>
-    {posta ? (
-      <p class="form__alt muted">
+    {emailEnabled ? (
+      <p class="muted">
         Ya da{' '}
-        <a href={wa} rel="noopener">
-          {L.wa}
+        <a href={whatsappUrl()} rel="noopener">
+          {copy.whatsapp}
         </a>
         .
       </p>
     ) : (
-      <p class="form__alt muted">
-        {L.ara} <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
+      <p class="muted">
+        {copy.call} <a href={telUrl}>{phone}</a>
       </p>
     )}
   </div>
 </form>
 
 <script>
-  type Alan = HTMLInputElement | HTMLTextAreaElement;
-  document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => {
-    // With JS the script validates, in the page's own words; without it the browser's checks run.
-    form.noValidate = true;
-    // Time on the form, measured here so no clock is compared with the server's.
-    const elapsed = form.querySelector<HTMLInputElement>('[data-started]');
-    let t0 = performance.now();
-    const msg = form.querySelector<HTMLElement>('.form__msg')!;
-    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
-
-    // — a note under each field that still needs something —
-    const alanlar = [...form.querySelectorAll<Alan>('[data-bos]')];
-    const denetle = (el: Alan) => {
-      const bos = el.type === 'checkbox' ? !(el as HTMLInputElement).checked : !el.value.trim();
-      const kutu = el.closest<HTMLElement>('.field')!;
-      let not = kutu.querySelector<HTMLElement>('.field__not');
-      if (bos && !not) {
-        not = Object.assign(document.createElement('span'), {
-          className: 'field__not',
-          id: `${form.id}-${el.name}-not`,
-          textContent: el.dataset.bos,
-        });
-        kutu.appendChild(not);
-        el.setAttribute('aria-describedby', not.id);
-      }
-      if (!bos && not) {
-        not.remove();
-        el.removeAttribute('aria-describedby');
-      }
-      if (bos) el.setAttribute('aria-invalid', 'true');
-      else el.removeAttribute('aria-invalid');
-      return !bos;
-    };
-    alanlar.forEach((el) =>
-      el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
-        if (el.hasAttribute('aria-invalid')) denetle(el);
-      }),
-    );
-
-    // — a job picked on one of the service cards comes along as a tag —
-    const is = form.querySelector<HTMLElement>('[data-is]');
-    if (is) {
-      const gizli = is.querySelector('input')!;
-      const sec = (ad: string) => {
-        is.hidden = !ad;
-        gizli.disabled = !ad;
-        gizli.value = ad;
-        is.querySelector('[data-is-ad]')!.textContent = ad;
-      };
-      document
-        .querySelectorAll<HTMLElement>('[data-is-sec]')
-        .forEach((a) => a.addEventListener('click', () => sec(a.dataset.isSec!)));
-      is.querySelector('[data-is-sil]')!.addEventListener('click', () => {
-        sec('');
-        form.querySelector<HTMLElement>('[name=enstruman]')?.focus();
-      });
-      form.addEventListener('reset', () => sec(''));
-      if (!gizli.disabled && gizli.value) sec(gizli.value); // Firefox keeps the choice on reload: show it again
-    }
-
-    // The answer goes right above the key, where the eye is, and into view if it isn't.
-    const bildir = (durum: 'ok' | 'err') => {
-      msg.dataset.state = durum;
-      msg.textContent = form.dataset[durum] || '';
-      msg.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    };
-
-    const temizle = () => {
-      msg.textContent = '';
-      delete msg.dataset.state;
-    };
-    form.addEventListener('input', temizle);
-
-    // — before the mailboxes exist: the same answers, written as a WhatsApp message —
-    const mesaj = () => {
-      const veri = new FormData(form),
-        v = (ad: string) => String(veri.get(ad) ?? '').trim();
-      const ek = [
-        ['İş', v('is')],
-        ['Enstrüman', v('enstruman')],
-        ['Marka/model', v('model')],
-      ]
-        .filter(([, x]) => x)
-        .map(([k, x]) => `${k}: ${x}`);
-      return [
-        `Merhaba, ben ${v('ad')}${v('marka') ? ` (${v('marka')})` : ''}.`,
-        v('mesaj'),
-        ek.join('\n'),
-      ]
-        .filter(Boolean)
-        .join('\n\n');
-    };
-    const waAc = () => {
-      // On a phone the link hands over to the app and this page stays put; on a computer it gets its own tab.
-      const a = Object.assign(document.createElement('a'), {
-        href: `${form.dataset.wa}?text=${encodeURIComponent(mesaj())}`,
-        rel: 'noopener',
-      });
-      if (!matchMedia('(pointer: coarse)').matches) a.target = '_blank';
-      a.click();
-      bildir('ok');
-    };
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (form.dataset.busy) return;
-      // Sent, emptied, and the key pressed once more: the thank-you stays, no red notes under it.
-      if (
-        msg.dataset.state === 'ok' &&
-        !alanlar.some((el) =>
-          el.type === 'checkbox' ? (el as HTMLInputElement).checked : el.value.trim(),
-        )
-      )
-        return msg.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-      temizle();
-      const eksik = alanlar.filter((el) => !denetle(el));
-      if (eksik.length) {
-        eksik[0].focus();
-        eksik[0].closest('.field')!.scrollIntoView({ block: 'nearest', behavior: 'instant' }); // its question too, not only the box
-        return;
-      }
-      if (form.dataset.wa) {
-        waAc();
-        return;
-      }
-      // aria-disabled, not disabled: the button keeps focus while sending. It also stays pressed.
-      form.dataset.busy = '1';
-      btn.setAttribute('aria-disabled', 'true');
-      btn.textContent = 'Gönderiliyor…';
-      if (elapsed) elapsed.value = String(Math.round(performance.now() - t0));
-      try {
-        const res = await fetch(form.action, {
-          method: 'POST',
-          body: new FormData(form),
-          headers: { accept: 'application/json' },
-        });
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        if (!res.ok) throw new Error(data.error || 'Gönderilemedi');
-        form.reset();
-        bildir('ok');
-      } catch {
-        bildir('err');
-      } finally {
-        delete form.dataset.busy;
-        btn.removeAttribute('aria-disabled');
-        btn.textContent = 'Gönder';
-        if (elapsed) elapsed.value = '';
-        t0 = performance.now();
-      }
-    });
-  });
+  import '~/scripts/contact-form';
 </script>
 
 <style>
@@ -429,32 +273,27 @@ const enstrumanlar = [
     }
   }
 
-  /* A job card: the questions in Clarendon, the answers in italic, the way a
-     pen would fill them in. */
   .field {
     display: grid;
     gap: 0.45em;
     align-content: start;
   }
   .field > label:not(.check),
-  .secim legend {
-    font-family: var(--font-etiket);
+  .choices legend {
+    font-family: var(--font-label);
     font-weight: 600;
     font-size: 1rem;
     line-height: 1.35;
-    color: var(--fg);
     padding: 0;
   }
   .field small {
     font-size: inherit;
-    font-weight: 400;
   }
   .field input:not([type='checkbox']),
   .field textarea {
     width: 100%;
     min-height: 3.25rem;
     padding: 0.7em 0.8em;
-    color: var(--fg);
     font-style: italic;
     font-size: 1.1875rem;
     line-height: 1.4;
@@ -463,7 +302,7 @@ const enstrumanlar = [
       border-color var(--dur) var(--ease);
   }
   @media (hover: hover) {
-    .field .yuva:hover:not(:focus, [aria-invalid='true']) {
+    .field .bay:hover:not(:focus, [aria-invalid='true']) {
       border-color: var(--fg);
     }
   }
@@ -479,112 +318,113 @@ const enstrumanlar = [
       inset 0 3px 4px -2px rgb(10 24 21 / 0.28),
       0 0 0 1px var(--terakota);
   }
-  /* ruled for writing: the lines move with the text */
+  /* Ruled paper: `local` makes the lines scroll with the text. */
   .field textarea {
-    --satir: 2.125rem;
+    --row: 2.125rem;
     display: block;
     resize: vertical;
-    min-height: calc(5 * var(--satir) + 3px);
+    min-height: calc(5 * var(--row) + 3px);
     padding-block: 0;
-    line-height: var(--satir);
+    line-height: var(--row);
     background:
-      linear-gradient(transparent calc(var(--satir) - 1px), rgba(26, 55, 49, 0.26) 0) 0 0 / 100%
-        var(--satir) local,
-      var(--yuzey);
+      linear-gradient(transparent calc(var(--row) - 1px), rgb(26 55 49 / 0.26) 0) 0 0 / 100%
+        var(--row) local,
+      var(--surface);
   }
-  .field :global(.field__not) {
+  .field :global(.field__error) {
     display: flex;
     align-items: baseline;
     gap: 0.5em;
-    font-family: var(--font-etiket);
+    font-family: var(--font-label);
     font-weight: 600;
     font-size: var(--step-n1);
     line-height: 1.35;
     color: var(--terakota-2);
   }
-  .field :global(.field__not)::before {
+  .field :global(.field__error)::before {
     content: '';
     flex: none;
     width: 0.75em;
     height: 0.75em;
     background: var(--terakota);
-    clip-path: var(--sekil-kiremit);
+    clip-path: var(--shape-kiremit);
   }
 
-  /* Five white tiles in one bed. The chosen one is pistachio, pressed in, with a stone let into its corner. */
-  .secim {
+  .choices {
     border: 0;
     padding: 0;
     min-width: 0;
   }
-  .secim__tuslar {
+  .choices__tiles {
     display: flex;
     flex-wrap: wrap;
     margin-top: 0.45em;
   }
-  .secim .btn {
-    --tus: var(--beyaz);
-    --tus-2: #f1f4e6;
-    --tus-3: var(--fistik-2);
-    --tus-fg: var(--murekkep);
+  .choices .btn,
+  .job__remove {
+    --tile: var(--beyaz);
+    --tile-hover: var(--beyaz-2);
+    --tile-fg: var(--murekkep);
+  }
+  .choices .btn {
+    --tile-pressed: var(--fistik-2);
     flex: 1 1 28%;
     min-width: min-content;
     min-height: 3.25rem;
     padding-inline: 1.15em;
   }
   @media (min-width: 40.01rem) {
-    .secim .btn {
+    .choices .btn {
       flex-basis: auto;
     }
   }
-  .secim input {
+  .choices input {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     opacity: 0;
-    margin: 0;
     cursor: pointer;
   }
-  .secim .tas {
+  .choices .stone {
+    --stone-color: var(--terakota);
     position: absolute;
     top: 6px;
     right: 6px;
     width: 0.8rem;
     height: 0.8rem;
-    --renk: var(--terakota);
     opacity: 0;
     transform: scale(1.5);
     transition:
       transform var(--dur) var(--ease),
       opacity 60ms linear;
   }
-  .secim .btn:has(:checked) {
-    --tus: var(--secili);
-    --tus-2: var(--secili);
+  .choices .btn:has(:checked) {
+    --tile: var(--selected);
+    --tile-hover: var(--selected);
     transform: translateY(2px);
-    box-shadow:
-      inset 0 3px 3px -1px rgb(10 24 21 / 0.42),
-      inset 0 0 0 1px rgb(10 24 21 / 0.16);
+    box-shadow: var(--shadow-selected);
   }
-  .secim :checked + .tas {
+  /* Without :has(), so older browsers show the choice too. */
+  .choices :checked + .stone {
     transform: none;
     opacity: 1;
-  } /* outside :has, so older browsers show the choice too */
-  .secim .btn:has(:focus-visible) {
+  }
+  .choices .btn:has(:focus-visible) {
     outline: 3px solid var(--focus);
     outline-offset: 0;
     z-index: 1;
   }
+  /* Those browsers get their focus ring on the radio itself. */
   @supports not selector(:has(a)) {
-    .secim input:focus-visible {
+    .choices input:focus-visible {
       opacity: 1;
       appearance: none;
       -webkit-appearance: none;
       outline: 3px solid var(--focus);
       outline-offset: 0;
     }
-  } /* the ring only: the stone means chosen */
+  }
 
   .check {
     display: grid;
@@ -603,10 +443,9 @@ const enstrumanlar = [
     position: relative;
     width: 1.8rem;
     height: 1.8rem;
-    margin: 0;
     border: 1px solid var(--fg);
     cursor: pointer;
-    transition: background-color var(--birak) var(--ease);
+    transition: background-color var(--release) var(--ease);
   }
   .check input::after {
     content: '';
@@ -628,9 +467,9 @@ const enstrumanlar = [
   }
   .check input:active {
     background: var(--fistik-2);
-    transition-duration: var(--bas);
+    transition-duration: var(--press);
   }
-  /* Backgrounds vanish in forced colours; the stone keeps the system's highlight. */
+  /* The filled box vanishes in forced colours, so the native one returns. */
   @media (forced-colors: active) {
     .check input {
       appearance: auto;
@@ -641,57 +480,51 @@ const enstrumanlar = [
     }
   }
 
-  /* The job you came with: a chosen tile, and a small one to take it back. */
-  .form__is {
+  .job {
     display: flex;
     align-items: stretch;
     justify-self: start;
     max-width: 100%;
-    font-family: var(--font-etiket);
+    font-family: var(--font-label);
     font-weight: 500;
     line-height: 1.25;
   }
-  .form__is[hidden] {
+  .job[hidden] {
     display: none;
   }
-  .form__is b {
+  .job b {
     font-weight: 700;
   }
-  .form__is-ad {
+  .job__label {
     display: flex;
     align-items: center;
     gap: 0.7em;
     min-width: 0;
     padding: 0.5em 1em;
     border-radius: var(--radius);
-    background: var(--secili);
-    box-shadow:
-      inset 0 3px 3px -1px rgb(10 24 21 / 0.42),
-      inset 0 0 0 1px rgb(10 24 21 / 0.16);
+    background: var(--selected);
+    box-shadow: var(--shadow-selected);
   }
-  .form__is .tas {
+  .job .stone {
+    --stone-color: var(--terakota);
     width: 0.95em;
     height: 0.95em;
-    --renk: var(--terakota);
   }
-  .form__is-sil {
-    --tus: var(--beyaz);
-    --tus-2: #f1f4e6;
-    --tus-3: #dde2cf;
-    --tus-fg: var(--murekkep);
+  .job__remove {
+    --tile-pressed: #dde2cf;
     flex: none;
     width: 2.875rem;
     min-height: 2.875rem;
     padding: 0;
   }
 
-  .form__bilgi {
+  .form__note {
     font-size: 1rem;
     line-height: 1.5;
     max-width: 60ch;
   }
   @media (scripting: none) {
-    .form--wa {
+    .form--whatsapp {
       display: none;
     }
   }
@@ -705,26 +538,26 @@ const enstrumanlar = [
   .form__foot .btn {
     min-width: 9.4em;
   }
-  .form__hp {
+  .form__honeypot {
     position: absolute;
     left: -9999px;
     width: 1px;
     height: 1px;
     overflow: hidden;
   }
-  .form__msg {
+  .form__status {
     scroll-margin-block: 6rem 7rem;
     padding: 0.9em 1.1em;
     border-radius: var(--radius);
-    background: var(--secili);
+    background: var(--selected);
     color: var(--murekkep);
   }
-  .form__msg[data-state='err'] {
+  .form__status[data-state='failure'] {
     background: #f6e6da;
     box-shadow: inset 0 0 0 1px var(--terakota);
   }
   /* Stays in the accessibility tree while empty, so the first message is announced. */
-  .form__msg:empty {
+  .form__status:empty {
     position: absolute;
     padding: 0;
   }

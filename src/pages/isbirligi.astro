@@ -1,34 +1,42 @@
 ---
 import Base from '~/layouts/Base.astro';
-import Etiket from '~/components/Etiket.astro';
+import FormSection from '~/components/FormSection.astro';
+import PaperTag from '~/components/PaperTag.astro';
 import Strings from '~/components/Strings.astro';
-import ContactForm from '~/components/ContactForm.astro';
-import { site, t } from '~/data/site';
-const teklifler = [
+import { site } from '~/data/site';
+import { telUrl } from '~/lib/links';
+import { markTeyit } from '~/lib/teyit';
+
+const offers = [
   {
-    r: 'kiremit',
-    k: 'Atölyede deneme',
-    m: 'Tel, manyetik, bakım ürünü ya da aksesuar: ürünlerinizi gerçek işlerde kullanır, gördüklerimizi açıkça paylaşırız.',
+    title: 'Atölyede deneme',
+    text: 'Tel, manyetik, bakım ürünü ya da aksesuar: ürünlerinizi gerçek işlerde kullanır, gördüklerimizi açıkça paylaşırız.',
+    ring: 'kiremit',
+    tilt: -0.5,
   },
   {
-    r: 'lacivert',
-    k: 'Lansman ve demo günleri',
-    m: 'Yeni bir gitarı, pedalı ya da amfiyi tanıtmak için küçük ve samimi bir oda. Gitarcıların zaten uğradığı bir yer.',
+    title: 'Lansman ve demo günleri',
+    text: 'Yeni bir gitarı, pedalı ya da amfiyi tanıtmak için küçük ve samimi bir oda. Gitarcıların zaten uğradığı bir yer.',
+    ring: 'lacivert',
+    tilt: 0.35,
   },
   {
-    r: 'zeytin',
-    k: 'Konuk kavurucu',
-    m: 'Kahve markalarıyla dönemsel çekirdek seçkileri, tadım ve demleme buluşmaları.',
+    title: 'Konuk kavurucu',
+    text: 'Kahve markalarıyla dönemsel çekirdek seçkileri, tadım ve demleme buluşmaları.',
+    ring: 'zeytin',
+    tilt: -0.25,
   },
   {
-    r: 'somon',
-    k: 'Atölye buluşmaları',
-    m: 'Tel değiştirme, temel bakım ve ayar üzerine küçük gruplarla uygulamalı buluşmalar.',
+    title: 'Atölye buluşmaları',
+    text: 'Tel değiştirme, temel bakım ve ayar üzerine küçük gruplarla uygulamalı buluşmalar.',
+    ring: 'somon',
+    tilt: 0.3,
   },
   {
-    r: 'gok',
-    k: 'Tezgâhtan içerik',
-    m: 'Gerçek işlerden onarım hikâyeleri, öncesi-sonrası kayıtları, demleme notları.',
+    title: 'Tezgâhtan içerik',
+    text: 'Gerçek işlerden onarım hikâyeleri, öncesi-sonrası kayıtları, demleme notları.',
+    ring: 'gok',
+    tilt: -0.35,
   },
 ];
 ---
@@ -37,7 +45,7 @@ const teklifler = [
   title="İş birliği"
   description="Gitar, müzik ve kahve markalarıyla iş birliği: atölyede ürün denemeleri, lansmanlar, konuk kavurucular ve buluşmalar. Luthier, Bostanlı."
 >
-  <section class="wrap c-head">
+  <section class="wrap intro">
     <p class="eyebrow">Markalar için</p>
     <h1>
       Birlikte bir&nbsp;şey <br />
@@ -49,20 +57,20 @@ const teklifler = [
     </p>
   </section>
 
-  <section class="zemin section teklif-zemin">
+  <section class="floor section offers-floor">
     <div class="wrap">
-      <ol class="teklifler">
-        {teklifler.map((x, i) => (
-          <Etiket as="li" renk={x.r} yerde={[-0.5, 0.35, -0.25, 0.3, -0.35][i]}>
-            <h2 class="h3">{x.k}</h2>
-            <p>{x.m}</p>
-          </Etiket>
+      <ol class="offers">
+        {offers.map(({ title, text, ring, tilt }) => (
+          <PaperTag as="li" ring={ring} tilt={tilt}>
+            <h2 class="h3">{title}</h2>
+            <p>{text}</p>
+          </PaperTag>
         ))}
       </ol>
     </div>
   </section>
 
-  <section class="section wrap c-facts">
+  <section class="section wrap summary">
     <div>
       <p class="eyebrow">Kısaca</p>
       <dl class="facts">
@@ -74,24 +82,24 @@ const teklifler = [
         </div>
         <div>
           <dt>Atölye</dt>
-          <dd>Gitar bakımı, ayarı ve onarımı · @{site.lanes.atolye.instagram}</dd>
+          <dd>Gitar bakımı, ayarı ve onarımı · @{site.lanes.workshop.instagram}</dd>
         </div>
         <div>
           <dt>Bar</dt>
-          <dd>Espresso, filtre, Türk kahvesi · @{site.lanes.kahve.instagram}</dd>
+          <dd>Espresso, filtre, Türk kahvesi · @{site.lanes.cafe.instagram}</dd>
         </div>
-        {site.email.hazir ? (
-          <div {...t('email')}>
+        {site.email.enabled ? (
+          <div {...markTeyit('email')}>
             <dt>E-posta</dt>
             <dd>
-              <a href={`mailto:${site.email.collab}`}>{site.email.collab}</a>
+              <a href={`mailto:${site.email.partnerships}`}>{site.email.partnerships}</a>
             </dd>
           </div>
         ) : (
           <div>
             <dt>Telefon</dt>
             <dd>
-              <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
+              <a href={telUrl}>{site.phone.display}</a>
             </dd>
           </div>
         )}
@@ -100,76 +108,64 @@ const teklifler = [
     <Strings labels />
   </section>
 
-  <section class="section lane-kagit" id="yaz">
-    <div class="wrap form-grid">
-      <div class="section-head">
-        <h2>Fikrinizi anlatın.</h2>
-        <p class="lead">
-          Kısa bir not yeterli. Ne düşündüğünüzü ve zamanlamayı yazın, biz dönelim.
-        </p>
-      </div>
-      <ContactForm konu="isbirligi" id="isbirligi-form" />
-    </div>
-  </section>
+  <FormSection topic="partnership" title="Fikrinizi anlatın." id="yaz">
+    Kısa bir not yeterli. Ne düşündüğünüzü ve zamanlamayı yazın, biz dönelim.
+  </FormSection>
 </Base>
 
 <style>
-  .c-head {
-    padding-block: var(--space-2xl) var(--space-xl);
+  .intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-m);
+    padding-block: var(--space-2xl) var(--space-xl);
   }
-  .c-head h1 {
-    font-size: var(--step-6);
-  }
-  .c-head .eyebrow {
+  .intro .eyebrow {
     margin-bottom: calc(var(--space-s) - var(--space-m));
   }
-  .teklif-zemin {
-    --zy: 100%; /* ends on a tile joint */
-    box-shadow: inset 0 14px 16px -14px rgb(20 22 24 / 0.38);
+
+  .offers-floor {
+    --floor-y: 100%; /* ends on a tile joint */
     border-bottom: 1px solid var(--derz);
+    box-shadow: var(--shadow-floor);
   }
-  .teklifler {
-    list-style: none;
-    padding: 0;
+  .offers {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xl) var(--space-m);
+    padding: 0;
+    list-style: none;
   }
-  /* five offers: 2+2+1 (the last spans) on tablets, 3 over 2 on desktop */
+  /* Two across, the last one alone. */
   @media (min-width: 40rem) and (max-width: 63.99rem) {
-    .teklifler {
+    .offers {
       grid-template-columns: repeat(2, 1fr);
     }
-    .teklifler > :global(li:last-child:nth-child(odd)) {
+    .offers > :global(li:last-child:nth-child(odd)) {
       grid-column: 1 / -1;
     }
   }
+  /* Three over two. */
   @media (min-width: 64rem) {
-    .teklifler {
+    .offers {
       grid-template-columns: repeat(6, 1fr);
     }
-    .teklifler > :global(li) {
+    .offers > :global(li) {
       grid-column: span 2;
     }
-    .teklifler > :global(li:nth-child(n + 4)) {
+    .offers > :global(li:nth-child(n + 4)) {
       grid-column: span 3;
     }
   }
-  .c-facts {
+
+  .summary {
     display: grid;
     gap: var(--space-xl);
   }
   .facts {
     display: grid;
-    gap: 0;
-    margin-top: var(--space-s);
     max-width: 48rem;
-  }
-  .facts dd {
-    overflow-wrap: anywhere;
+    margin-top: var(--space-s);
   }
   .facts > div {
     display: grid;
@@ -185,21 +181,12 @@ const teklifler = [
     }
   }
   .facts dt {
-    font-family: var(--font-etiket);
-    font-weight: 600;
-    font-size: var(--step-n1);
     padding-top: 0.2em;
+    font-family: var(--font-label);
+    font-size: var(--step-n1);
+    font-weight: 600;
   }
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    gap: var(--space-2xl);
-    align-items: start;
-  }
-  @media (max-width: 56rem) {
-    .form-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-l);
-    }
+  .facts dd {
+    overflow-wrap: anywhere;
   }
 </style>

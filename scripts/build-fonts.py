@@ -1,75 +1,78 @@
-#!/usr/bin/env python3
-"""Cut the Fontsource woff2 files down to what Turkish pages use.
+"""Subset the Fontsource woff2 files to what Turkish pages use, and write src/styles/fonts.css.
 
-Fontsource ships each family as a 'latin' file plus a large 'latin-ext' file.
-Turkish needs only six code points from latin-ext (Ğ ğ İ Ş ş and ₺), so the
-ext file is subset to those and the latin file to printable Latin-1 plus
-punctuation. All OpenType layout features are kept.
-
-None of the three families has a lira sign, so prices borrow ₺ from Vollkorn,
-a serif of about the same weight: one glyph, named into the other families by
-its unicode-range.
-
-Run after changing font packages:  python3 scripts/build-fonts.py
-Needs: pip install fonttools brotli
-Output: src/assets/fonts/*.woff2 and src/styles/fonts.css (both committed).
+Needs: npm install, then pip install fonttools brotli.
 """
 
-import io, shutil
+import io
+import shutil
 from pathlib import Path
+from typing import NamedTuple
+
 from fontTools import subset
 from fontTools.varLib import instancer
 
 ROOT = Path(__file__).resolve().parent.parent
-NM = ROOT / "node_modules"
-OUT = ROOT / "src" / "assets" / "fonts"
-CSS = ROOT / "src" / "styles" / "fonts.css"
+PACKAGES = ROOT / "node_modules"
+FONTS = ROOT / "src/assets/fonts"
+STYLESHEET = ROOT / "src/styles/fonts.css"
 
 LATIN = "U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2009-200B,U+2010-2015,U+2018-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2116,U+2122,U+2212"
-TR_EXT = "U+011E-011F,U+0130,U+015E-015F"
+TURKISH = "U+011E-011F,U+0130,U+015E-015F"
 LIRA = "U+20BA"
 
-# (css family, weight range, style, source stem, output stem)
+
+class Face(NamedTuple):
+    family: str
+    weight: str
+    style: str
+    source: str
+    output: str
+    axes: dict | None = None
+
+
 FACES = [
-    (
-        "Libre Caslon Condensed",
-        "400 700",
-        "normal",
-        "@fontsource-variable/libre-caslon-condensed/files/libre-caslon-condensed-{sub}-wght-normal.woff2",
-        "caslon-condensed",
+    Face(
+        family="Libre Caslon Condensed",
+        weight="400 700",
+        style="normal",
+        source="@fontsource-variable/libre-caslon-condensed/files/libre-caslon-condensed-{subset}-wght-normal.woff2",
+        output="caslon-condensed",
     ),
-    (
-        "Besley",
-        "400 700",
-        "normal",
-        "@fontsource-variable/besley/files/besley-{sub}-wght-normal.woff2",
-        "besley",
+    Face(
+        family="Besley",
+        weight="400 700",
+        style="normal",
+        source="@fontsource-variable/besley/files/besley-{subset}-wght-normal.woff2",
+        output="besley",
+        axes={"wght": (400, 700)},
     ),
-    (
-        "Libre Caslon Text",
-        "400",
-        "normal",
-        "@fontsource/libre-caslon-text/files/libre-caslon-text-{sub}-400-normal.woff2",
-        "caslon-text",
+    Face(
+        family="Libre Caslon Text",
+        weight="400",
+        style="normal",
+        source="@fontsource/libre-caslon-text/files/libre-caslon-text-{subset}-400-normal.woff2",
+        output="caslon-text",
     ),
-    (
-        "Libre Caslon Text",
-        "400",
-        "italic",
-        "@fontsource/libre-caslon-text/files/libre-caslon-text-{sub}-400-italic.woff2",
-        "caslon-text-italic",
+    Face(
+        family="Libre Caslon Text",
+        weight="400",
+        style="italic",
+        source="@fontsource/libre-caslon-text/files/libre-caslon-text-{subset}-400-italic.woff2",
+        output="caslon-text-italic",
     ),
-    (
-        "Libre Caslon Text",
-        "700",
-        "normal",
-        "@fontsource/libre-caslon-text/files/libre-caslon-text-{sub}-700-normal.woff2",
-        "caslon-text-bold",
+    Face(
+        family="Libre Caslon Text",
+        weight="700",
+        style="normal",
+        source="@fontsource/libre-caslon-text/files/libre-caslon-text-{subset}-700-normal.woff2",
+        output="caslon-text-bold",
     ),
 ]
-AXES = {"Besley": {"wght": (400, 700)}}  # narrowed to what the site uses
-LIRA_SRC = "@fontsource-variable/vollkorn/files/vollkorn-latin-ext-wght-normal.woff2"
+
+# None of the families has a lira sign, so all of them borrow Vollkorn's.
+LIRA_SOURCE = "@fontsource-variable/vollkorn/files/vollkorn-latin-ext-wght-normal.woff2"
 LIRA_AXES = {"wght": (400, 700)}
+
 LICENSES = {
     "OFL-LibreCaslonCondensed.txt": "@fontsource-variable/libre-caslon-condensed/LICENSE",
     "OFL-LibreCaslonText.txt": "@fontsource/libre-caslon-text/LICENSE",
@@ -78,85 +81,71 @@ LICENSES = {
 }
 
 
-def parse_ranges(spec):
-    cps = []
-    for part in spec.split(","):
-        part = part.strip().removeprefix("U+")
-        if "-" in part:
-            a, b = part.split("-")
-            cps.extend(range(int(a, 16), int(b, 16) + 1))
-        else:
-            cps.append(int(part, 16))
-    return cps
+def subset_options():
+    options = subset.Options()
+    options.flavor = "woff2"
+    options.layout_features = ["*"]
+    options.layout_scripts = ["*"]
+    options.name_IDs = ["*"]
+    options.name_languages = ["*"]
+    options.notdef_outline = True
+    options.glyph_names = False
+    options.hinting = False
+    return options
 
 
-def cut(src, dst, ranges, axes=None):
-    opts = subset.Options()
-    opts.flavor = "woff2"
-    opts.layout_features = ["*"]
-    opts.layout_scripts = ["*"]
-    opts.name_IDs = ["*"]
-    opts.name_languages = ["*"]
-    opts.notdef_outline = True
-    opts.glyph_names = False
-    opts.hinting = False  # browsers ignore TT hinting on most platforms; saves bytes
-    font = subset.load_font(str(src), opts)
+def write_subset(source, target, unicode_range, axes=None):
+    options = subset_options()
+    font = subset.load_font(str(source), options)
     if axes:
         font = instancer.instantiateVariableFont(font, axes, inplace=True)
-        buf = (
-            io.BytesIO()
-        )  # written out and read back, so glyphs that lost their variations are filled in
-        font.save(buf)
-        buf.seek(0)
-        font = subset.load_font(buf, opts)
-    s = subset.Subsetter(opts)
-    s.populate(unicodes=parse_ranges(ranges))
-    s.subset(font)
-    subset.save_font(font, str(dst), opts)
-    return dst.stat().st_size
+        # Saving and reloading fills in the glyphs that lost their variations.
+        buffer = io.BytesIO()
+        font.save(buffer)
+        buffer.seek(0)
+        font = subset.load_font(buffer, options)
+    subsetter = subset.Subsetter(options)
+    subsetter.populate(unicodes=subset.parse_unicodes(unicode_range))
+    subsetter.subset(font)
+    subset.save_font(font, str(target), options)
+    print(f"{target.name:30s} {target.stat().st_size / 1024:5.1f} KB")
 
 
-def face(family, weight, style, dst, ranges):
-    fmt = "woff2-variations" if " " in weight else "woff2"
-    return (
-        "@font-face {\n"
-        f"  font-family: '{family}';\n"
-        f"  font-style: {style};\n"
-        f"  font-weight: {weight};\n"
-        "  font-display: swap;\n"
-        f"  src: url('../assets/fonts/{dst.name}') format('{fmt}');\n"
-        f"  unicode-range: {ranges};\n"
-        "}"
-    )
+def font_face(face, file, unicode_range):
+    is_variable = " " in face.weight
+    font_format = "woff2-variations" if is_variable else "woff2"
+    return f"""@font-face {{
+  font-family: '{face.family}';
+  font-style: {face.style};
+  font-weight: {face.weight};
+  font-display: swap;
+  src: url('../assets/fonts/{file.name}') format('{font_format}');
+  unicode-range: {unicode_range};
+}}"""
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    css = ["/* Generated by scripts/build-fonts.py. Do not edit by hand. */"]
-    total = files = 0
+    FONTS.mkdir(parents=True, exist_ok=True)
+    rules = ["/* Generated by scripts/build-fonts.py. Do not edit by hand. */"]
 
-    def add(src, dst, ranges, axes=None):
-        nonlocal total, files
-        size = cut(src, dst, ranges, axes)
-        total += size
-        files += 1
-        print(f"{dst.name:34s} {size / 1024:6.1f} KB  (from {src.stat().st_size / 1024:.1f} KB)")
+    for face in FACES:
+        for subset_name, unicode_range, suffix in (
+            ("latin", LATIN, ""),
+            ("latin-ext", TURKISH, "-tr"),
+        ):
+            file = FONTS / f"{face.output}{suffix}.woff2"
+            source = PACKAGES / face.source.format(subset=subset_name)
+            write_subset(source, file, unicode_range, face.axes)
+            rules.append(font_face(face, file, unicode_range))
 
-    for family, weight, style, pattern, stem in FACES:
-        for sub, ranges, suffix in (("latin", LATIN, ""), ("latin-ext", TR_EXT, "-tr")):
-            dst = OUT / f"{stem}{suffix}.woff2"
-            add(NM / pattern.format(sub=sub), dst, ranges, AXES.get(family))
-            css.append(face(family, weight, style, dst, ranges))
-    lira = OUT / "lira.woff2"
-    add(NM / LIRA_SRC, lira, LIRA, LIRA_AXES)
-    # The same weight and style as each real face: a wider range would win the match and hide it.
-    for family, weight, style, *_ in FACES:
-        css.append(face(family, weight, style, lira, LIRA))
-    for name, src in LICENSES.items():
-        shutil.copyfile(NM / src, OUT / name)
-    CSS.parent.mkdir(parents=True, exist_ok=True)
-    CSS.write_text("\n\n".join(css) + "\n")
-    print(f"total {total / 1024:.1f} KB across {files} files -> {CSS.relative_to(ROOT)}")
+    lira = FONTS / "lira.woff2"
+    write_subset(PACKAGES / LIRA_SOURCE, lira, LIRA, LIRA_AXES)
+    # One rule per face: a single rule with a wider weight range would win the match over the family.
+    rules += [font_face(face, lira, LIRA) for face in FACES]
+
+    for name, source in LICENSES.items():
+        shutil.copyfile(PACKAGES / source, FONTS / name)
+    STYLESHEET.write_text("\n\n".join(rules) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

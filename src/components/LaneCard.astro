@@ -1,0 +1,82 @@
+---
+import { site, type Lane } from '~/data/site';
+
+interface Props {
+  lane: Lane;
+  href: string;
+  label: string;
+  description: string;
+  action: string;
+  nameLang?: string;
+}
+const { lane, href, label, description, action, nameLang } = Astro.props;
+---
+
+<a class:list={['card', `card--${lane}`]} href={href}>
+  <slot />
+  <div class:list={['card__text', `lane-${lane}`]}>
+    <p class="eyebrow">{label}</p>
+    <h2 class="card__name" lang={nameLang}>
+      {site.lanes[lane].name}
+    </h2>
+    <p>{description}</p>
+    <span class="btn btn--small card__action">{action}</span>
+  </div>
+</a>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+  }
+  .card:focus-visible {
+    outline-offset: 4px;
+  }
+  .card--workshop :global(.photo) {
+    view-transition-name: photo-workshop;
+  }
+  .card--cafe :global(.photo) {
+    view-transition-name: photo-cafe;
+  }
+  .card__text {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.35em;
+    padding: 1.35rem min(1.5rem, 6vw) 0;
+  }
+  .card__name {
+    margin-bottom: 0.35rem;
+    font-size: min(var(--step-3) * 1.15, 13vw);
+  }
+  .card__action {
+    align-self: end;
+    margin: 1.35rem var(--joint) calc(1.5rem + 2px);
+  }
+  @media (min-width: 40.01rem) {
+    .card__text {
+      grid-template-rows: auto auto 1fr auto;
+      padding-inline: 1.75rem;
+    }
+    .card__action {
+      margin-bottom: 1.75rem;
+    }
+  }
+  /* The whole card is the link, so its tile answers for it. */
+  @media (hover: hover) {
+    .card:hover .card__action {
+      background-color: var(--tile-hover);
+      transition-duration: var(--dur);
+    }
+  }
+  .card:active .card__action {
+    background-color: var(--tile-pressed);
+    box-shadow:
+      var(--shadow-pressed),
+      0 -2px 0 var(--joint) var(--grout);
+    transform: translateY(2px);
+    transition-duration: var(--press);
+  }
+</style>

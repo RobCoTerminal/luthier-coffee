@@ -1,23 +1,33 @@
 import { defineCollection } from 'astro:content';
-import { glob, file } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-/** Atölye hizmetleri: one Markdown file per service group. */
+const markdown = (folder: string) => glob({ pattern: '**/*.md', base: `./src/content/${folder}` });
+
+/** Turkish lira, VAT included. */
+const priceField = z.number().int().positive().optional();
+
+/** Must be on the page before coffee is sold online (docs/06, B13). */
+const coffeeLabel = {
+  gramaj: z.number().int().positive().optional(), // net grams
+  kayitNo: z.string().optional(), // food registration number of the roaster or packer
+  sorumlu: z.string().optional(), // the business it is sold under
+};
+
 const hizmetler = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/hizmetler' }),
+  loader: markdown('hizmetler'),
   schema: z.object({
     baslik: z.string(),
     ozet: z.string(),
     sira: z.number(),
-    kapsam: z.array(z.string()).min(1), // what the job includes
-    sure: z.string().optional(), // e.g. "Aynı gün", "2–5 gün"
-    baslangicFiyati: z.number().int().positive().optional(), // TL, KDV dahil
-    olcu: z.string().optional(), // spec line shown in mono
+    kapsam: z.array(z.string()).min(1),
+    sure: z.string().optional(), // "Aynı gün", "2–5 gün"
+    baslangicFiyati: priceField,
+    olcu: z.string().optional(),
     taslak: z.boolean().default(false),
   }),
 });
 
-/** Kahve menüsü: one YAML file with groups and items. */
 const menu = defineCollection({
   loader: file('./src/content/menu/menu.yaml'),
   schema: z.object({
@@ -28,51 +38,41 @@ const menu = defineCollection({
       z.object({
         ad: z.string(),
         aciklama: z.string().optional(),
-        fiyat: z.number().int().positive().optional(), // TL, KDV dahil
-        etiket: z.array(z.string()).default([]),
+        fiyat: priceField,
       }),
     ),
   }),
 });
 
-/** Çekirdekler: what is on the grinder and on the shelf. */
 const cekirdekler = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/cekirdekler' }),
+  loader: markdown('cekirdekler'),
   schema: z.object({
     ad: z.string(),
     kavurucu: z.string(),
     koken: z.string().optional(),
     islem: z.string().optional(), // yıkanmış, natürel, honey
     kavrum: z.enum(['açık', 'orta', 'koyu']).optional(),
-    notlar: z.array(z.string()).default([]), // tadım notları
+    notlar: z.array(z.string()).default([]),
     kullanim: z.array(z.enum(['espresso', 'filtre', 'türk kahvesi'])).default([]),
-    satista: z.boolean().default(false), // sold by the bag (later)
-    fiyat: z.number().int().positive().optional(),
-    gramaj: z.number().int().positive().optional(),
-    // Needed on the page before beans are sold online (TGK Etiketleme m.12, m.17; docs/06 B13):
-    kayitNo: z.string().optional(), // roaster's / packer's food registration number
-    sorumlu: z.string().optional(), // operator the bag is sold under, if not the roaster
+    satista: z.boolean().default(false), // sold by the bag
+    fiyat: priceField,
+    ...coffeeLabel,
     taslak: z.boolean().default(false),
   }),
 });
 
-/** Ürünler: beans by the bag, straps, merch. Status drives the shop page. */
 const urunler = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/urunler' }),
+  loader: markdown('urunler'),
   schema: ({ image }) =>
     z.object({
       ad: z.string(),
-      tur: z.enum(['kahve', 'kayış', 'giyim', 'aksesuar']),
       durum: z.enum(['yakında', 'stokta', 'tükendi']).default('yakında'),
       ozet: z.string(),
-      fiyat: z.number().int().positive().optional(),
+      fiyat: priceField,
       gorsel: image().optional(),
       gorselAlt: z.string().optional(),
-      // Coffee bags: shown on the card before a bag can be ordered (TGK Etiketleme m.12, m.17; docs/06 B13).
-      gramaj: z.number().int().positive().optional(), // net g
-      kayitNo: z.string().optional(), // roaster's / packer's food registration number
-      sorumlu: z.string().optional(), // operator the bag is sold under
-      satinAl: z.url().optional(), // external checkout link, when a shop exists
+      ...coffeeLabel,
+      satinAl: z.url().optional(), // checkout link
       sira: z.number().default(99),
       taslak: z.boolean().default(false),
     }),

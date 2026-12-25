@@ -1,0 +1,39 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ContactForm from './ContactForm.astro';
+
+interface Props {
+  topic: ComponentProps<typeof ContactForm>['topic'];
+  title: string;
+  id?: string;
+}
+const { topic, title, id } = Astro.props;
+---
+
+<section class="section lane-paper" id={id}>
+  <div class="wrap split form-section">
+    <div class="section-head">
+      <h2>{title}</h2>
+      <p class="lead">
+        <slot />
+      </p>
+    </div>
+    <ContactForm topic={topic} />
+  </div>
+</section>
+
+<style>
+  /* Lands right under the header, with no strip of the page above it. */
+  .section[id] {
+    scroll-margin-top: calc(2px - 0.75rem);
+  }
+  .form-section {
+    --split: 1fr 1.3fr;
+    align-items: start;
+  }
+  @media (max-width: 56rem) {
+    .form-section {
+      gap: var(--space-l);
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+/** Label and value pairs on a paper tag. Rows without a value are left out. */
+interface Props {
+  rows: { label: string; value?: string | number | false }[];
+}
+const rows = Astro.props.rows.filter(({ value }) => value);
+---
+
+{rows.length > 0 && (
+  <dl class="spec-list mono">
+    {rows.map(({ label, value }) => (
+      <>
+        <dt>{label}</dt>
+        <dd>{value}</dd>
+      </>
+    ))}
+  </dl>
+)}
+
+<style>
+  .spec-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.2em 1em;
+    font-size: var(--step-n1);
+  }
+  dt {
+    color: var(--fg-2);
+  }
+</style>

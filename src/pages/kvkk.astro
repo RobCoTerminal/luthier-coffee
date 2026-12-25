@@ -1,10 +1,13 @@
 ---
 import Legal from '~/layouts/Legal.astro';
-import { site, fullAddress, t, teyit } from '~/data/site';
-// Two versions of the same notice: before the mailboxes exist the forms only
-// prepare a WhatsApp message; afterwards they reach us by e-mail (site.email.hazir).
-const posta = site.email.hazir;
-const unvan = site.legal.unvan || `${site.house.name} · ${site.lanes.atolye.name}`; // npm run yayin asks for the legal name
+import { site, teyit } from '~/data/site';
+import { fullAddress, telUrl } from '~/lib/links';
+import { markTeyit } from '~/lib/teyit';
+
+// The notice has two versions: without mailboxes the forms only prepare a WhatsApp message.
+const { enabled: hasEmail } = site.email;
+const { kvkkEposta } = site.legal;
+const controller = site.legal.unvan || `${site.house.name} · ${site.lanes.workshop.name}`;
 ---
 
 <Legal
@@ -20,18 +23,18 @@ const unvan = site.legal.unvan || `${site.house.name} · ${site.lanes.atolye.nam
   </p>
 
   <h2>Veri sorumlusu</h2>
-  <p {...t('legal.unvan')}>
-    {unvan}
+  <p {...markTeyit('legal.unvan')}>
+    {controller}
     <br />
-    {fullAddress()}
+    {fullAddress}
     <br />
-    {posta ? (
+    {hasEmail ? (
       <>
-        E-posta: <a href={`mailto:${site.legal.kvkkEposta}`}>{site.legal.kvkkEposta}</a>
+        E-posta: <a href={`mailto:${kvkkEposta}`}>{kvkkEposta}</a>
       </>
     ) : (
       <>
-        Telefon: <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
+        Telefon: <a href={telUrl}>{site.phone.display}</a>
       </>
     )}
   </p>
@@ -45,7 +48,7 @@ const unvan = site.legal.unvan || `${site.house.name} · ${site.lanes.atolye.nam
       </tr>
     </thead>
     <tbody>
-      {posta ? (
+      {hasEmail ? (
         <>
           <tr>
             <td>Ad, telefon numarası ve/veya e-posta adresi</td>
@@ -78,7 +81,7 @@ const unvan = site.legal.unvan || `${site.house.name} · ${site.lanes.atolye.nam
       </tr>
     </tbody>
   </table>
-  {!posta && (
+  {!hasEmail && (
     <p>
       Sitedeki formlar yazdıklarınızı bize iletmez, WhatsApp’ta hazır bir mesaj olarak açar.
       Bilgileriniz bize ancak o mesajı kendiniz gönderdiğinizde ulaşır.
@@ -112,7 +115,7 @@ const unvan = site.legal.unvan || `${site.house.name} · ${site.lanes.atolye.nam
       hukuki yükümlülük (KVKK m. 5/2-a ve 5/2-ç).
     </li>
   </ul>
-  {posta ? (
+  {hasEmail ? (
     <p>
       Form içerikleri formu gönderdiğinizde, teknik kayıtlar ise siteyi ziyaret ettiğinizde
       elektronik ortamda ve otomatik yollarla toplanır. Bu işlemler açık rızanıza dayanmaz; formdaki
@@ -129,14 +132,14 @@ const unvan = site.legal.unvan || `${site.house.name} · ${site.lanes.atolye.nam
 
   <h2>Verileriniz kimlere aktarılır?</h2>
   <p>
-    {posta
+    {hasEmail
       ? 'Form içerikleri bir veri tabanında tutulmaz; yalnızca işletmemizin e-posta kutularına iletilir.'
       : 'Mesajlarınız yalnızca işletmemizin WhatsApp hesabına ulaşır.'}{' '}
     Verileriniz satılmaz; aşağıda belirtilen hizmet sağlayıcılar ve yasal bir zorunluluk hâlinde
     yetkili kamu kurum ve kuruluşları dışında kimseyle paylaşılmaz.
   </p>
-  <p {...t('kvkk.aktarim')}>
-    {posta
+  <p {...markTeyit('kvkk.aktarim')}>
+    {hasEmail
       ? 'Sitenin barındırılması ve form iletilerinin taşınması için Cloudflare, e-posta hizmeti için Google Workspace kullanılmaktadır. Bu hizmet sağlayıcıların sunucuları yurt dışında bulunduğundan, verileriniz bu hizmetlerin sunulması amacıyla yurt dışına aktarılır.'
       : 'Sitenin barındırılması için Cloudflare kullanılmaktadır. Bu hizmet sağlayıcının sunucuları yurt dışında bulunduğundan, teknik kayıtlar bu hizmetin sunulması amacıyla yurt dışına aktarılır.'}
     {!('kvkk.aktarim' in teyit) &&
@@ -167,9 +170,9 @@ const unvan = site.legal.unvan || `${site.house.name} · ${site.lanes.atolye.nam
   </p>
   <p>
     Başvurularınızı{' '}
-    {posta && (
+    {hasEmail && (
       <>
-        <a href={`mailto:${site.legal.kvkkEposta}`}>{site.legal.kvkkEposta}</a> adresine veya{' '}
+        <a href={`mailto:${kvkkEposta}`}>{kvkkEposta}</a> adresine veya{' '}
       </>
     )}
     yukarıdaki adrese yazılı olarak iletebilirsiniz. Başvurular en geç otuz gün içinde ücretsiz

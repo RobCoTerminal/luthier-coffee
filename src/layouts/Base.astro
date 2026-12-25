@@ -1,19 +1,14 @@
 ---
 import '~/styles/global.css';
-import Header from '~/components/Header.astro';
+import type { ComponentProps } from 'astro/types';
 import Footer from '~/components/Footer.astro';
+import Header from '~/components/Header.astro';
 import Seo from '~/components/Seo.astro';
-import { onizleme } from '~/lib/onizleme';
-interface Props {
-  title: string;
-  description: string;
-  image?: string;
-  noindex?: boolean;
-  jsonld?: Record<string, unknown>[];
-  bodyClass?: string;
-  saatler?: boolean;
-}
-const { title, description, image, noindex, jsonld, bodyClass, saatler } = Astro.props;
+import { previewUrl } from '~/lib/preview';
+
+type Props = ComponentProps<typeof Seo> & { showHours?: boolean };
+
+const { title, description, image, noindex, jsonld, showHours } = Astro.props;
 ---
 
 <!doctype html>
@@ -22,40 +17,41 @@ const { title, description, image, noindex, jsonld, bodyClass, saatler } = Astro
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="only light" />
-    <meta name="theme-color" content="#F2F3EC" />
+    <meta name="theme-color" content="#f2f3ec" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    {!onizleme && <link rel="manifest" href="/site.webmanifest" />}
-    {!onizleme && <link rel="sitemap" href="/sitemap-index.xml" />}
+    {!previewUrl && <link rel="manifest" href="/site.webmanifest" />}
+    {!previewUrl && <link rel="sitemap" href="/sitemap-index.xml" />}
     <Seo title={title} description={description} image={image} noindex={noindex} jsonld={jsonld} />
-    <slot name="head" />
   </head>
-  <body class={bodyClass}>
+  <body>
     <a class="skip" href="#icerik">
       İçeriğe geç
     </a>
-    {onizleme && <p class="deneme">Deneme sürümü. Metinler taslak, site henüz yayında değil.</p>}
+    {previewUrl && (
+      <p class="preview-note">Deneme sürümü. Metinler taslak, site henüz yayında değil.</p>
+    )}
     <Header />
     <main id="icerik" tabindex="-1">
       <slot />
     </main>
-    <Footer saatler={saatler} />
+    <Footer showHours={showHours} />
     <script>
-      import '~/lib/etiket';
+      import '~/scripts/paper-tags';
     </script>
   </body>
 </html>
 
 <style>
-  .deneme {
+  .preview-note {
     padding: 0.55rem var(--gutter);
     background: var(--murekkep);
     color: var(--mermer);
     font-family: var(--font-display);
-    font-weight: 500;
     font-size: 0.9375rem;
+    font-weight: 500;
     line-height: 1.3;
     text-align: center;
     hyphens: manual;

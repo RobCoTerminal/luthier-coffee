@@ -3,8 +3,8 @@ import Base from '~/layouts/Base.astro';
 ---
 
 <Base title="Teşekkürler" description="Mesaj bize ulaştı." noindex>
-  <section class="wrap section ok">
-    <i class="tas ok__tas" aria-hidden="true"></i>
+  <section class="wrap section message">
+    <i class="stone message__stone" aria-hidden="true"></i>
     <p class="eyebrow">Gönderildi</p>
     <h1>Mesaj bize ulaştı.</h1>
     <p class="lead">Teşekkürler. En kısa zamanda dönüyoruz.</p>
@@ -15,15 +15,16 @@ import Base from '~/layouts/Base.astro';
     </p>
   </section>
 </Base>
+
 <style>
-  .ok {
+  .message {
     display: grid;
     gap: var(--space-m);
   }
-  .ok > :global(*) {
+  .message > * {
     max-width: 46rem;
   }
-  .ok__tas {
+  .message__stone {
     width: 3.5rem;
     height: 3.5rem;
   }

@@ -1,8 +1,8 @@
 node_modules/
-dist/
-dist-onizleme/
+dist*/
 .astro/
 .wrangler/
+src/assets/floor/
 .dev.vars
 .env
 .env.*

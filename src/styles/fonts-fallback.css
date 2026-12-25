@@ -1,11 +1,6 @@
-/*
-  Stand-ins for the moment before our fonts arrive on a first visit: serifs the
-  device already has, stretched to the same width and line height, so nothing
-  jumps when the real ones land. The numbers come from the average letter
-  width of this site's own text in each pair of fonts.
-*/
+/* System serifs stretched to our fonts' metrics, so text doesn't jump when those arrive. */
 @font-face {
-  font-family: 'Caslon Yedek';
+  font-family: 'Caslon Fallback';
   src: local('Georgia');
   size-adjust: 106.6%;
   ascent-override: 91%;
@@ -13,7 +8,7 @@
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: 'Caslon Yedek Android';
+  font-family: 'Caslon Fallback Android';
   src: local('Noto Serif'), local('NotoSerif');
   size-adjust: 98.3%;
   ascent-override: 98.7%;
@@ -21,7 +16,7 @@
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: 'Dar Yedek';
+  font-family: 'Condensed Fallback';
   src: local('Times New Roman'), local('TimesNewRomanPSMT');
   size-adjust: 95.4%;
   ascent-override: 108.1%;
@@ -29,7 +24,7 @@
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: 'Dar Yedek Android';
+  font-family: 'Condensed Fallback Android';
   src: local('Noto Serif'), local('NotoSerif');
   size-adjust: 81.1%;
   ascent-override: 127%;
@@ -37,7 +32,7 @@
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: 'Besley Yedek';
+  font-family: 'Besley Fallback';
   font-weight: 400 700;
   src: local('Georgia Bold'), local('Georgia-Bold');
   size-adjust: 101.5%;
@@ -46,7 +41,7 @@
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: 'Besley Yedek Android';
+  font-family: 'Besley Fallback Android';
   font-weight: 400 700;
   src: local('Noto Serif Bold'), local('NotoSerif-Bold');
   size-adjust: 102.6%;

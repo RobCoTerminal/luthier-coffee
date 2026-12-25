@@ -1,149 +1,176 @@
-/**
- * Luthier · edge worker
- *
- * Static pages are served straight from Workers Static Assets. This worker
- * only runs for /api/* (see wrangler.jsonc `run_worker_first`). It takes the
- * contact, repair-intake and collaboration forms, filters bots without any
- * third-party script (honeypot + minimum fill time + size limits), and emails
- * the submission to the right inbox through Cloudflare Email Service's
- * `send_email` binding. On the Workers Free plan that binding can only deliver
- * to verified destination addresses, which here are the business's own
- * inboxes. Form content is never stored and nothing is tracked.
- *
- * The sender is a subdomain (bildirim.luthier.coffee) onboarded to Email
- * Service, so its automatic DMARC record never touches the apex, where
- * Google Workspace sends the business's real mail. See docs/03.
- */
+/** Emails the site's forms, POSTed to /api/form, to the right inbox. Submissions are never stored. */
 
 export interface Env {
   ASSETS: Fetcher;
-  MAILER?: SendEmail; // Email Service binding (configure in wrangler.jsonc)
-  MAIL_FROM: string; // e.g. form@bildirim.luthier.coffee (onboarded sending subdomain)
-  MAIL_TO_GENEL: string; // verified destination addresses
-  MAIL_TO_ATOLYE: string;
-  MAIL_TO_ISBIRLIGI: string;
+  MAILER?: SendEmail;
+  MAIL_FROM: string;
+  MAIL_TO_GENERAL: string;
+  MAIL_TO_WORKSHOP: string;
+  MAIL_TO_PARTNERSHIPS: string;
 }
 
-type Konu = 'genel' | 'atolye' | 'isbirligi';
-const KONU_AD: Record<Konu, string> = {
-  genel: 'Genel mesaj',
-  atolye: 'Atölye ön kaydı',
-  isbirligi: 'İş birliği',
+type Topic = 'general' | 'workshop' | 'partnership';
+type Inbox = 'MAIL_TO_GENERAL' | 'MAIL_TO_WORKSHOP' | 'MAIL_TO_PARTNERSHIPS';
+type Submission = { topic: Topic; values: Record<string, string> };
+
+const TOPICS: Record<Topic, { title: string; inbox: Inbox }> = {
+  general: { title: 'Genel mesaj', inbox: 'MAIL_TO_GENERAL' },
+  workshop: { title: 'Atölye ön kaydı', inbox: 'MAIL_TO_WORKSHOP' },
+  partnership: { title: 'İş birliği', inbox: 'MAIL_TO_PARTNERSHIPS' },
 };
-const FIELDS: Record<string, { label: string; max: number; required?: boolean }> = {
-  ad: { label: 'Ad', max: 80, required: true },
-  iletisim: { label: 'İletişim', max: 120, required: true },
-  is: { label: 'İş', max: 80 }, // picked on a service card
-  enstruman: { label: 'Enstrüman', max: 40 },
-  model: { label: 'Marka / model', max: 120 },
-  marka: { label: 'Marka / kurum', max: 120 },
-  mesaj: { label: 'Mesaj', max: 4000, required: true },
-};
+
+/** In the order they appear in the mail; names match src/components/ContactForm.astro. */
+const FIELDS: { name: string; label: string; max: number; required?: boolean }[] = [
+  { name: 'name', label: 'Ad', max: 80, required: true },
+  { name: 'contact', label: 'İletişim', max: 120, required: true },
+  { name: 'job', label: 'İş', max: 80 },
+  { name: 'instrument', label: 'Enstrüman', max: 40 },
+  { name: 'model', label: 'Marka / model', max: 120 },
+  { name: 'brand', label: 'Marka / kurum', max: 120 },
+  { name: 'message', label: 'Mesaj', max: 4000, required: true },
+];
+
 const MIN_FILL_MS = 2500;
-const MAX_BODY = 20_000;
+const MAX_BODY_BYTES = 20_000;
+const PLAIN_ADDRESS = /^[^\s@"<>,;()[\]\\]+@[^\s@"<>,;()[\]\\]+\.[^\s@"<>,;()[\]\\]+$/;
+
+/** An expected failure, with the message shown to the visitor. */
+class FormError extends Error {
+  constructor(
+    message: string,
+    readonly status = 400,
+  ) {
+    super(message);
+  }
+}
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
-    const url = new URL(req.url);
-    if (url.pathname === '/api/form') return handleForm(req, env);
-    if (url.pathname.startsWith('/api/')) return json({ error: 'Bulunamadı' }, 404);
-    return env.ASSETS.fetch(req);
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/api/form') return handleForm(request, env);
+    if (pathname.startsWith('/api/')) return json({ error: 'Bulunamadı' }, 404);
+    return env.ASSETS.fetch(request);
   },
 } satisfies ExportedHandler<Env>;
 
-async function handleForm(req: Request, env: Env): Promise<Response> {
-  const wantsJson = (req.headers.get('accept') || '').includes('application/json');
-  const fail = (msg: string, status = 400) =>
-    wantsJson ? json({ error: msg }, status) : redirect('/hata');
-  if (req.method !== 'POST') return json({ error: 'Yalnızca POST' }, 405, { allow: 'POST' });
+/** Answers the script with JSON, and a plain form post with a redirect. */
+async function handleForm(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST') return json({ error: 'Yalnızca POST' }, 405, { allow: 'POST' });
 
-  // Cap the body whether or not the client sends a length (chunked requests don't).
-  if (Number(req.headers.get('content-length')) > MAX_BODY) return fail('Mesaj çok uzun', 413);
-  const raw = await readCapped(req, MAX_BODY);
-  if (raw === null) return fail('Mesaj çok uzun', 413);
-
-  let form: FormData;
+  const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
   try {
-    form = await new Response(raw, {
-      headers: { 'content-type': req.headers.get('content-type') ?? '' },
-    }).formData();
-  } catch {
-    return fail('Form okunamadı');
+    const form = await readForm(request);
+    // Bots are told it worked.
+    if (!isBot(form)) await send(validate(form), env);
+    return wantsJson ? json({ ok: true }) : redirect('/tesekkurler');
+  } catch (error) {
+    if (!(error instanceof FormError)) throw error;
+    return wantsJson ? json({ error: error.message }, error.status) : redirect('/hata');
   }
-
-  // Bots: honeypot filled, or the form sent faster than a person could type.
-  // `t` is the time spent on the form in ms, measured in the browser (so no
-  // clock comparison); it is empty without JavaScript and then not checked.
-  const elapsed = Number(form.get('t') || 0);
-  if (String(form.get('web') || '') !== '' || (elapsed > 0 && elapsed < MIN_FILL_MS)) {
-    return wantsJson ? json({ ok: true }) : redirect('/tesekkurler'); // look successful, send nothing
-  }
-  if (form.get('kvkk') !== 'evet') return fail('Aydınlatma metnini okuduğunu işaretlemelisin'); // an acknowledgement, not consent (KVKK Kurul 2026/347)
-
-  const konu = (
-    ['genel', 'atolye', 'isbirligi'].includes(String(form.get('konu'))) ? form.get('konu') : 'genel'
-  ) as Konu;
-  const data: Record<string, string> = {};
-  for (const [key, f] of Object.entries(FIELDS)) {
-    const v = clean(String(form.get(key) ?? ''), f.max);
-    if (f.required && !v) return fail(`${f.label} gerekli`);
-    if (v) data[key] = v;
-  }
-  if (konu === 'isbirligi' && !data.marka) return fail('Marka / kurum gerekli');
-
-  const to =
-    konu === 'atolye'
-      ? env.MAIL_TO_ATOLYE
-      : konu === 'isbirligi'
-        ? env.MAIL_TO_ISBIRLIGI
-        : env.MAIL_TO_GENEL;
-  if (!env.MAILER || !env.MAIL_FROM || !to) {
-    console.error('form: mail binding or addresses not configured');
-    return fail('Form şu an çalışmıyor', 503);
-  }
-
-  // Reply-To only when the contact field holds a plain address (no quotes, brackets or commas).
-  const replyTo = /^[^\s@"<>,;()[\]\\]+@[^\s@"<>,;()[\]\\]+\.[^\s@"<>,;()[\]\\]+$/.test(
-    data.iletisim,
-  )
-    ? data.iletisim
-    : undefined;
-  const lines = Object.entries(FIELDS)
-    .filter(([k]) => data[k])
-    .map(([k, f]) => `${f.label}: ${data[k]}`);
-  const body = [
-    `${KONU_AD[konu]} · luthier.coffee`,
-    '',
-    ...lines,
-    '',
-    `Gönderim: ${istanbulNow()}`,
-  ].join('\n');
-  const subject = `${KONU_AD[konu]}: ${data.ad}${data.marka ? ` (${data.marka})` : ''}`;
-
-  const msg = {
-    from: { name: 'Luthier web', email: env.MAIL_FROM },
-    to,
-    subject: subject.replace(/[\r\n]/g, ' '),
-    text: body,
-  };
-  try {
-    await env.MAILER.send(replyTo ? { ...msg, replyTo } : msg);
-  } catch (err) {
-    // A Reply-To the mail service refuses must not cost the message: retry without it.
-    try {
-      if (!replyTo) throw err;
-      await env.MAILER.send(msg);
-    } catch (err2) {
-      console.error('form: send failed', err2);
-      return fail('Gönderilemedi', 502);
-    }
-  }
-  return wantsJson ? json({ ok: true }) : redirect('/tesekkurler');
 }
 
-/** 18.12.2026 17.20, Istanbul time, TDK style (dot between hour and minute). */
-function istanbulNow() {
-  const p = Object.fromEntries(
+async function readForm(request: Request): Promise<FormData> {
+  const body = await readBody(request);
+  const headers = { 'content-type': request.headers.get('content-type') ?? '' };
+  try {
+    return await new Response(body, { headers }).formData();
+  } catch {
+    throw new FormError('Form okunamadı');
+  }
+}
+
+/** Counts while reading, because chunked requests declare no length. */
+async function readBody(request: Request): Promise<Blob> {
+  const tooLong = new FormError('Mesaj çok uzun', 413);
+  if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) throw tooLong;
+
+  const chunks: BlobPart[] = [];
+  let size = 0;
+  for await (const chunk of request.body ?? []) {
+    size += chunk.byteLength;
+    if (size > MAX_BODY_BYTES) throw tooLong;
+    chunks.push(chunk);
+  }
+  return new Blob(chunks);
+}
+
+/** Honeypot filled, or sent faster than a person types. `elapsed` is empty without JavaScript. */
+function isBot(form: FormData) {
+  const elapsed = Number(form.get('elapsed') || 0);
+  return Boolean(form.get('website')) || (elapsed > 0 && elapsed < MIN_FILL_MS);
+}
+
+function validate(form: FormData): Submission {
+  // An acknowledgement, not consent (KVKK Kurul 2026/347).
+  if (form.get('notice') !== 'yes') {
+    throw new FormError('Aydınlatma metnini okuduğunu işaretlemelisin');
+  }
+
+  const values: Record<string, string> = {};
+  for (const { name, label, max, required } of FIELDS) {
+    const value = clean(String(form.get(name) ?? ''), max);
+    if (required && !value) throw new FormError(`${label} gerekli`);
+    if (value) values[name] = value;
+  }
+
+  const topic = toTopic(form.get('topic'));
+  if (topic === 'partnership' && !values.brand) throw new FormError('Marka / kurum gerekli');
+  return { topic, values };
+}
+
+const toTopic = (value: unknown): Topic =>
+  Object.hasOwn(TOPICS, String(value)) ? (value as Topic) : 'general';
+
+/** Strips control characters, which could otherwise inject mail headers. */
+const clean = (value: string, max: number) =>
+  value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replace(/\r\n?/g, '\n')
+    .trim()
+    .slice(0, max);
+
+function compose({ topic, values }: Submission) {
+  const { title } = TOPICS[topic];
+  const brand = values.brand ? ` (${values.brand})` : '';
+  const lines = FIELDS.filter(({ name }) => values[name]).map(
+    ({ name, label }) => `${label}: ${values[name]}`,
+  );
+  return {
+    subject: `${title}: ${values.name}${brand}`.replace(/[\r\n]/g, ' '),
+    text: [`${title} · luthier.coffee`, '', ...lines, '', `Gönderim: ${istanbulTimestamp()}`].join(
+      '\n',
+    ),
+  };
+}
+
+async function send(submission: Submission, env: Env) {
+  const to = env[TOPICS[submission.topic].inbox];
+  if (!env.MAILER || !env.MAIL_FROM || !to) {
+    console.error('form: mail binding or addresses not configured');
+    throw new FormError('Form şu an çalışmıyor', 503);
+  }
+
+  const mail = { from: { name: 'Luthier web', email: env.MAIL_FROM }, to, ...compose(submission) };
+  const { contact } = submission.values;
+  if (PLAIN_ADDRESS.test(contact)) {
+    try {
+      await env.MAILER.send({ ...mail, replyTo: contact });
+      return;
+    } catch {
+      // The mail service may refuse the Reply-To; send without it below.
+    }
+  }
+  try {
+    await env.MAILER.send(mail);
+  } catch (error) {
+    console.error('form: send failed', error);
+    throw new FormError('Gönderilemedi', 502);
+  }
+}
+
+/** "18.12.2026 17.20" */
+function istanbulTimestamp() {
+  const parts = Object.fromEntries(
     new Intl.DateTimeFormat('tr-TR', {
       timeZone: 'Europe/Istanbul',
       day: '2-digit',
@@ -154,52 +181,19 @@ function istanbulNow() {
       hourCycle: 'h23',
     })
       .formatToParts(new Date())
-      .map((x) => [x.type, x.value]),
+      .map(({ type, value }) => [type, value]),
   );
-  return `${p.day}.${p.month}.${p.year} ${p.hour}.${p.minute}`;
+  return `${parts.day}.${parts.month}.${parts.year} ${parts.hour}.${parts.minute}`;
 }
 
-/** Strip control characters (header-injection safe), trim, cap length. */
-function clean(s: string, max: number) {
-  return s
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
-    .replace(/\r\n?/g, '\n')
-    .trim()
-    .slice(0, max);
-}
-
-/** Read at most `max` bytes of the body; null if it is longer. */
-async function readCapped(req: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
-  if (!req.body) return new Uint8Array();
-  const reader = req.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  const out = new Uint8Array(size);
-  let o = 0;
-  for (const c of chunks) {
-    out.set(c, o);
-    o += c.byteLength;
-  }
-  return out;
-}
-
-const json = (obj: unknown, status = 200, extra: Record<string, string> = {}) =>
-  new Response(JSON.stringify(obj), {
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
-      ...extra,
+      ...headers,
     },
   });
-const redirect = (to: string) => new Response(null, { status: 303, headers: { location: to } });
+
+const redirect = (location: string) => new Response(null, { status: 303, headers: { location } });

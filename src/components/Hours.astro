@@ -1,32 +1,37 @@
 ---
-import { site, hoursRows, t, barSaatleriBelli, type DayHours } from '~/data/site';
+import { site, type Lane } from '~/data/site';
+import { weeklyHours } from '~/lib/hours';
+import { telUrl } from '~/lib/links';
+import { markTeyit } from '~/lib/teyit';
+
 interface Props {
-  lane: 'atolye' | 'kahve';
-  title?: string;
+  lane: Lane;
+  title: string;
 }
+
 const { lane, title } = Astro.props;
-const belli = lane === 'atolye' || barSaatleriBelli;
-const rows = hoursRows(site.hours[lane] as readonly DayHours[]);
+const rows = weeklyHours(site.hours[lane]);
+const confirmed = site.hours[lane].length > 0;
 ---
 
-<div class="hours" {...(lane === 'kahve' ? t('hours.kahve') : t('hours.atolye'))}>
-  {title && <p class="eyebrow">{title}</p>}
-  {belli ? (
+<div class="hours" {...markTeyit(`hours.${lane}`)}>
+  <p class="eyebrow">{title}</p>
+  {confirmed ? (
     <dl>
-      {rows.map((r) => (
+      {rows.map(({ label, value }) => (
         <div>
-          <dt>{r.label}</dt>
-          <dd class="num">{r.value}</dd>
+          <dt>{label}</dt>
+          <dd class="num">{value}</dd>
         </div>
       ))}
     </dl>
   ) : (
-    <p class="hours__yok">
-      Saatleri yakında buraya yazacağız. Gelmeden önce{' '}
-      <a href={`tel:${site.phone.e164}`}>aramakta</a> fayda var.
+    <p class="hours__pending">
+      Saatleri yakında buraya yazacağız. Gelmeden önce <a href={telUrl}>aramakta</a> fayda var.
     </p>
   )}
 </div>
+
 <style>
   .hours dl {
     display: grid;
@@ -38,15 +43,9 @@ const rows = hoursRows(site.hours[lane] as readonly DayHours[]);
     flex-wrap: wrap;
     align-items: baseline;
   }
-  .hours__yok {
-    margin-top: 0.6em;
-    max-width: 30ch;
-    color: var(--fg-2);
-  }
-  /* a leader from the day to the hours */
   .hours dt {
-    flex: 1 0 auto;
     display: flex;
+    flex: 1 0 auto;
     align-items: baseline;
     white-space: nowrap;
   }
@@ -59,8 +58,13 @@ const rows = hoursRows(site.hours[lane] as readonly DayHours[]);
     opacity: 0.55;
   }
   .hours dd {
-    font-family: var(--font-etiket);
+    font-family: var(--font-label);
     font-weight: 500;
     white-space: nowrap;
+  }
+  .hours__pending {
+    max-width: 30ch;
+    margin-top: 0.6em;
+    color: var(--fg-2);
   }
 </style>

@@ -7,6 +7,5 @@ kapsam:
   - Akustik gitarlarda köprü kalkması
   - Gövde ve kapak çatlakları
   - Boya rötuşu
-taslak: false
 ---
 Onarımda ilk iş gitarı görmek. Ne yapılabileceğini, ne kadar süreceğini ve maliyetini tezgâhta birlikte konuşuruz.

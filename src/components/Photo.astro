@@ -1,79 +1,57 @@
 ---
-import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+
 interface Props {
   src: ImageMetadata;
   alt: string;
-  caption?: string;
-  sizes?: string;
-  ratio?: string;
+  ratio: string;
   position?: string;
-  eager?: boolean;
-  class?: string;
+  sizes?: string;
   widths?: number[];
+  eager?: boolean;
 }
+
 const {
   src,
   alt,
-  caption,
-  sizes = '(min-width: 82rem) 50vw, 100vw',
   ratio,
   position = 'center',
-  eager = false,
-  class: cls,
+  sizes = '(min-width: 82rem) 50vw, 100vw',
   widths = [480, 800, 1200, 1600, 2000],
+  eager = false,
 } = Astro.props;
-const usable = widths.filter((w) => w <= src.width);
+const availableWidths = widths.filter((width) => width <= src.width);
 ---
 
-<figure
-  class:list={['photo', cls]}
-  style={ratio ? `--ratio:${ratio}; --pos:${position}` : `--pos:${position}`}
->
+<figure class="photo" style={{ '--ratio': ratio, '--pos': position }}>
   <Picture
     src={src}
     alt={alt}
-    widths={usable.length ? usable : [src.width]}
+    widths={availableWidths.length ? availableWidths : [src.width]}
     sizes={sizes}
     formats={['avif', 'webp']}
     fallbackFormat="jpg"
     quality={72}
     loading={eager ? 'eager' : 'lazy'}
     fetchpriority={eager ? 'high' : 'auto'}
-    decoding="async"
     layout="none"
   />
-  {caption && <figcaption class="mono">{caption}</figcaption>}
 </figure>
 
 <style>
   .photo {
     position: relative;
-    margin: 0;
-  }
-  .photo :global(picture),
-  .photo :global(img) {
-    display: block;
-    width: 100%;
   }
   .photo :global(picture) {
+    width: 100%;
     overflow: hidden;
   }
-  /* The source photos carry a 2 px black frame; the slight scale keeps it outside. */
   .photo :global(img) {
-    height: 100%;
+    width: 100%;
+    aspect-ratio: var(--ratio);
     object-fit: cover;
     object-position: var(--pos);
-    transform: scale(1.007);
-  }
-  .photo[style*='--ratio'] :global(img) {
-    aspect-ratio: var(--ratio);
-    height: auto;
-  }
-  /* photographs are plates: square, no line round them */
-  .photo figcaption {
-    margin-top: 0.7em;
-    font-size: var(--step-n1);
-    color: var(--fg-2);
+    transform: scale(1.007); /* crops the 2 px black frame of the source photos */
   }
 </style>

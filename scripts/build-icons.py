@@ -1,44 +1,67 @@
-#!/usr/bin/env python3
-"""Favicon and app icons: the L of the name (Libre Caslon Text Bold) on the mint of
-the cup sticker, with one stone from the floor in the corner of the letter.
-Colours and the stone's outline are read from src/styles/tokens.css.
-Run: python3 scripts/build-icons.py   (needs fonttools, brotli; sharp via node for PNGs)
+"""Draw public/favicon.svg: the L of the name on the mint of the cup sticker, with a floor stone.
+
+Needs fonttools and brotli. scripts/build-icons-png.mjs makes the PNG and ICO sizes from it.
 """
 
 import re
 from pathlib import Path
-from fontTools.ttLib import TTFont
-from fontTools.pens.svgPathPen import SVGPathPen
+
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
-src = ROOT / "src/assets/fonts/caslon-text-bold.woff2"
-f = TTFont(src)
-gs = f.getGlyphSet()
-name = f.getBestCmap()[ord("L")]
-bp = BoundsPen(gs)
-gs[name].draw(bp)
-x0, y0, x1, y1 = bp.bounds
-pen = SVGPathPen(gs)
-gs[name].draw(pen)
-w, h = x1 - x0, y1 - y0
-S = 64
-pad = 13
-scale = (S - 2 * pad) / h
-tx = (S - w * scale) / 2 - x0 * scale
-ty = pad + y1 * scale  # flip y
-path = pen.getCommands()
-css = (ROOT / "src/styles/tokens.css").read_text()
-renk = lambda ad: re.search(rf"--{ad}:\s*(#[0-9A-Fa-f]{{6}})", css)[1]
-nokta = re.findall(
-    r"([\d.]+)% ([\d.]+)%", re.search(r"--sekil-kiremit:\s*polygon\(([^)]*)\)", css)[1]
-)
-TAS, TX, TY = 15, 36, 15.5  # the stone: size and place in the 64-unit square
-tas = " ".join(f"{TX + float(a) / 100 * TAS:.1f},{TY + float(b) / 100 * TAS:.1f}" for a, b in nokta)
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {S} {S}">
-<rect width="{S}" height="{S}" rx="14" fill="{renk("nane")}"/>
-<path transform="translate({tx:.2f} {ty:.2f}) scale({scale:.5f} {-scale:.5f})" fill="{renk("murekkep")}" d="{path}"/>
-<polygon points="{tas}" fill="{renk("terakota")}" stroke="{renk("terakota")}" stroke-width="1.2" stroke-linejoin="round"/>
-</svg>'''
-(ROOT / "public/favicon.svg").write_text(svg)
-print("favicon.svg", len(svg), "bytes")
+FONT = ROOT / "src/assets/fonts/caslon-text-bold.woff2"
+TOKENS = (ROOT / "src/styles/tokens.css").read_text(encoding="utf-8")
+OUTPUT = ROOT / "public/favicon.svg"
+
+SIZE = 64
+PADDING = 13
+STONE_SIZE, STONE_X, STONE_Y = 15, 36, 15.5
+
+
+def color(name):
+    return re.search(rf"--{name}:\s*(#[0-9a-fA-F]{{6}});", TOKENS)[1]
+
+
+def letter(character):
+    """The glyph's path data, with the transform that centres it in the icon."""
+    font = TTFont(FONT)
+    glyph_set = font.getGlyphSet()
+    glyph = glyph_set[font.getBestCmap()[ord(character)]]
+    bounds, outline = BoundsPen(glyph_set), SVGPathPen(glyph_set)
+    glyph.draw(bounds)
+    glyph.draw(outline)
+
+    x_min, y_min, x_max, y_max = bounds.bounds
+    scale = (SIZE - 2 * PADDING) / (y_max - y_min)
+    x = (SIZE - (x_max - x_min) * scale) / 2 - x_min * scale
+    y = PADDING + y_max * scale
+    transform = f"translate({x:.2f} {y:.2f}) scale({scale:.5f} {-scale:.5f})"
+    return outline.getCommands(), transform
+
+
+def stone_points(name):
+    """The stone's polygon() from tokens.css as SVG points."""
+    polygon = re.search(rf"--shape-{name}:\s*polygon\(([^)]*)\)", TOKENS)[1]
+    return " ".join(
+        f"{STONE_X + float(x) / 100 * STONE_SIZE:.1f},{STONE_Y + float(y) / 100 * STONE_SIZE:.1f}"
+        for x, y in re.findall(r"([\d.]+)% ([\d.]+)%", polygon)
+    )
+
+
+def main():
+    outline, transform = letter("L")
+    OUTPUT.write_text(
+        f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}">
+<rect width="{SIZE}" height="{SIZE}" rx="14" fill="{color("nane")}"/>
+<path transform="{transform}" fill="{color("murekkep")}" d="{outline}"/>
+<polygon points="{stone_points("kiremit")}" fill="{color("terakota")}" stroke="{color("terakota")}" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>""",
+        encoding="utf-8",
+    )
+    print(f"{OUTPUT.name}: {OUTPUT.stat().st_size} bytes")
+
+
+if __name__ == "__main__":
+    main()

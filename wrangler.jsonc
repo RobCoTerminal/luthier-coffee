@@ -1,6 +1,4 @@
 {
-  // Cloudflare Workers with Static Assets. `npm run build` writes ./dist,
-  // `npx wrangler deploy` uploads it. See docs/04-website.md.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "luthier",
   "main": "worker/index.ts",
@@ -13,8 +11,7 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"],
   },
-  // Workers Logs: keep the Worker's own error lines (console.error), not a log
-  // of every request. Set "enabled": false to keep nothing. See docs/04.
+  // Keeps the Worker's own error lines, not a log of every request.
   "observability": {
     "enabled": true,
     "redact_query_string": true,
@@ -22,14 +19,12 @@
   },
   "vars": {
     "MAIL_FROM": "form@bildirim.luthier.coffee",
-    "MAIL_TO_GENEL": "merhaba@luthier.coffee",
-    "MAIL_TO_ATOLYE": "atolye@luthier.coffee",
-    "MAIL_TO_ISBIRLIGI": "isbirligi@luthier.coffee",
+    "MAIL_TO_GENERAL": "merhaba@luthier.coffee",
+    "MAIL_TO_WORKSHOP": "atolye@luthier.coffee",
+    "MAIL_TO_PARTNERSHIPS": "isbirligi@luthier.coffee",
   },
-  // After bildirim.luthier.coffee is onboarded to Email Service (sending) and
-  // the three Workspace inboxes are verified destination addresses, add:
+  // Uncomment once the sender subdomain and the three inboxes are verified (docs/03):
   // "send_email": [{ "name": "MAILER", "allowed_sender_addresses": ["form@bildirim.luthier.coffee"], "allowed_destination_addresses": ["merhaba@luthier.coffee", "atolye@luthier.coffee", "isbirligi@luthier.coffee"] }],
-  // and the custom domain (apex only; www is a proxied DNS record plus a
-  // Single Redirect rule www → apex, see docs/03):
+  // Uncomment to go live on the domain; www is a redirect rule (docs/03):
   // "routes": [{ "pattern": "luthier.coffee", "custom_domain": true }]
 }

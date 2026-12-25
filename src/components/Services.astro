@@ -1,0 +1,232 @@
+---
+import { getCollection, render } from 'astro:content';
+import PaperTag from './PaperTag.astro';
+import { markTeyit } from '~/lib/teyit';
+import { priceTL } from '~/lib/turkish';
+
+const STONES = ['kiremit', 'arduvaz', 'zeytin', 'lacivert', 'somon', 'gok', 'kum'];
+
+const entries = (await getCollection('hizmetler', ({ data }) => !data.taslak)).sort(
+  (a, b) => a.data.sira - b.data.sira,
+);
+const services = await Promise.all(
+  entries.map(async (entry, i) => ({
+    ...entry.data,
+    id: `is-${i + 1}`,
+    stone: STONES[i % STONES.length],
+    Content: (await render(entry)).Content,
+  })),
+);
+---
+
+<nav class="rail-nav" data-rail-nav aria-label="İşler">
+  {services.map(({ id, stone, baslik }, i) => (
+    <a href={`#${id}`} aria-label={baslik} aria-current={i === 0 ? 'true' : undefined}>
+      <span class="stone-slot">
+        <i class:list={['stone', `stone--${stone}`]}></i>
+      </span>
+    </a>
+  ))}
+</nav>
+<ol class="services" data-rail {...markTeyit('atolye.hizmetler')}>
+  {services.map(({ id, stone, Content, ...service }) => (
+    <PaperTag as="li" ring={stone} id={id}>
+      <h3>{service.baslik}</h3>
+      <p>{service.ozet}</p>
+      <ul class="scope">
+        {service.kapsam.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+      <div class="details muted">
+        <Content />
+      </div>
+      <div class="foot">
+        {service.olcu && <p class="measure aside">{service.olcu.replaceAll(' · ', '\u00a0· ')}</p>}
+        {service.baslangicFiyati && (
+          <p class="price mono">{priceTL(service.baslangicFiyati)}’den başlar</p>
+        )}
+        {service.sure && <p class="duration mono">{service.sure}</p>}
+        <a class="btn btn--secondary btn--small ask" href="#form" data-job={service.baslik}>
+          Bu iş için yaz<span class="visually-hidden">: {service.baslik}</span>
+        </a>
+      </div>
+    </PaperTag>
+  ))}
+</ol>
+
+<script>
+  import '~/scripts/service-rail';
+</script>
+
+<style>
+  .services {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl) var(--space-m);
+    padding: 1rem 0 0;
+    list-style: none;
+  }
+  /* Columns, so the buttons line up across a row. */
+  .services > :global(li:not(:last-child)) {
+    display: flex;
+    flex-direction: column;
+  }
+  @media (min-width: 40rem) {
+    .services {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .services > :global(li:last-child:nth-child(2n + 1)) {
+      grid-column: 1 / -1;
+    }
+  }
+  /* Three across. A last tag alone in its row spans it, in two columns. */
+  @media (min-width: 64rem) {
+    .services {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .services > :global(li:last-child:nth-child(2n + 1)) {
+      grid-column: auto;
+    }
+    .services > :global(li:last-child:nth-child(3n + 1)) {
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-xl);
+    }
+    .services > :global(li:last-child:nth-child(3n + 1) > :not(.paper-tag__string)) {
+      grid-column: 1;
+    }
+    .services > :global(li:last-child:nth-child(3n + 1)) > .scope {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: start;
+      padding-top: 0.4em;
+    }
+    .services > :global(li:last-child:nth-child(3n + 1)) > .details {
+      grid-column: 2;
+      grid-row: 3;
+    }
+    .services > :global(li:last-child:nth-child(3n + 1)) > .foot {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: end;
+    }
+  }
+
+  .scope {
+    display: grid;
+    gap: 0.3em;
+    padding: 0;
+    list-style: none;
+  }
+  .scope li {
+    position: relative;
+    padding-left: 1.1em;
+  }
+  .scope li::before {
+    content: '';
+    position: absolute;
+    top: 0.6em;
+    left: 0;
+    width: 0.42em;
+    height: 0.42em;
+    background: var(--ring);
+    clip-path: var(--shape-kiremit);
+  }
+  .foot {
+    display: grid;
+    gap: 0.3em;
+    margin-top: auto;
+  }
+  .foot > p:first-child {
+    padding-top: 0.8em;
+    border-top: 1px solid var(--rule);
+  }
+  .measure {
+    font-size: 1rem;
+  }
+  .price,
+  .duration {
+    font-size: var(--step-n1);
+  }
+  .price {
+    color: var(--terakota-2);
+  }
+  .duration {
+    color: var(--fg-2);
+  }
+  .ask {
+    justify-self: start;
+    margin-top: 0.8em;
+  }
+
+  /* On phones the tags hang from a rail, with one stone for each above it. */
+  .rail-nav {
+    display: none;
+  }
+  @media (max-width: 39.99rem) {
+    .services {
+      --rail: 1.15rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      margin-inline: calc(var(--gutter) * -1);
+      padding: calc(var(--rail) + 13px) var(--gutter) 1.8rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+      background:
+        linear-gradient(#11151a, #0b0e11) 0 calc(var(--rail) + 2px) / 100% 3px no-repeat,
+        linear-gradient(#8c949b, #5a636b) 0 calc(var(--rail) - 3px) / 100% 5px no-repeat;
+    }
+    .services::-webkit-scrollbar {
+      display: none;
+    }
+    .services > :global(li) {
+      flex: 0 0 min(86%, 22rem);
+      display: flex;
+      flex-direction: column;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      scroll-margin-top: 7rem;
+    }
+    .rail-nav {
+      display: flex;
+      margin: calc(var(--space-m) * -1) 0 0 -0.85rem;
+    }
+    .rail-nav a {
+      flex: 0 1 2.9rem;
+      display: grid;
+      place-items: center;
+      height: 2.9rem;
+    }
+    .stone-slot {
+      display: grid;
+      place-items: center;
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+    .rail-nav .stone {
+      width: 1.4rem;
+      height: 1.4rem;
+      transform: scale(0.72);
+      transition: transform var(--dur) var(--ease);
+    }
+    .rail-nav a[aria-current] .stone {
+      transform: none;
+    }
+    .rail-nav a:active .stone {
+      transform: translateY(2px) scale(0.9);
+      transition-duration: var(--press);
+    }
+    /* Lighter than the palette, to stand out from the wall at this size. */
+    .rail-nav .stone--lacivert {
+      --stone-color: #5c7bb6;
+    }
+    .rail-nav .stone--kiremit {
+      --stone-color: #bc6e44;
+    }
+  }
+</style>

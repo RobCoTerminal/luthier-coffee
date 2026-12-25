@@ -4,5 +4,5 @@ dist*/
 package-lock.json
 *.md
 src/assets/
-src/data/taslar.json
+src/data/stones.json
 src/styles/fonts.css

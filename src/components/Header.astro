@@ -1,61 +1,62 @@
 ---
-import Wordmark from './Wordmark.astro';
-import OpenStatus from './OpenStatus.astro';
-import Zemin from './Zemin.astro';
+import { markTeyit } from '~/lib/teyit';
 import { pagePath } from '~/lib/path';
-import { site, t } from '~/data/site';
-// Each page has its own stone from the floor. It marks the current page here,
-// and `not` says what is behind the door in the phone menu.
+import { telUrl, whatsappUrl } from '~/lib/links';
+import Floor from './Floor.astro';
+import OpenStatus from './OpenStatus.astro';
+import Wordmark from './Wordmark.astro';
+
 const nav = [
-  { href: '/atolye', label: 'Atölye', tas: 'kiremit', not: 'bakım, ayar, onarım' },
-  { href: '/kahve', label: 'Kahve', tas: 'zeytin', not: 'menü' },
-  { href: '/hikaye', label: 'Hikâye', tas: 'somon', not: 'neden Luthier' },
-  { href: '/dukkan', label: 'Dükkân', tas: 'gok', not: 'kayış, çekirdek' },
-  { href: '/isbirligi', label: 'İş birliği', tas: 'lacivert', not: 'markalar için' },
-  { href: '/iletisim', label: 'İletişim', tas: 'arduvaz', not: 'harita, saatler' },
+  { href: '/atolye', label: 'Atölye', stone: 'kiremit', note: 'bakım, ayar, onarım' },
+  { href: '/kahve', label: 'Kahve', stone: 'zeytin', note: 'menü' },
+  { href: '/hikaye', label: 'Hikâye', stone: 'somon', note: 'neden Luthier' },
+  { href: '/dukkan', label: 'Dükkân', stone: 'gok', note: 'kayış, çekirdek' },
+  { href: '/isbirligi', label: 'İş birliği', stone: 'lacivert', note: 'markalar için' },
+  { href: '/iletisim', label: 'İletişim', stone: 'arduvaz', note: 'harita, saatler' },
 ];
-const path = pagePath(Astro.url);
-const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
+
+const currentPath = pagePath(Astro.url);
+const ariaCurrent = (href: string) => (href === currentPath ? 'page' : undefined);
 ---
 
-<header class="hdr">
-  <div class="wrap hdr__in">
-    <a href="/" class="hdr__home">
+<header class="header">
+  <div class="wrap header__bar">
+    <a href="/" class="header__home">
       <Wordmark size="sm" />
       <span class="visually-hidden">, ana sayfa</span>
     </a>
-    <nav class="hdr__nav" aria-label="Ana menü">
+    <nav class="header__nav" aria-label="Ana menü">
       <ul>
-        {nav.map((n) => (
+        {nav.map(({ href, label, stone }) => (
           <li>
-            <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
-              <span>{n.label}</span>
-              <i class:list={['tas', `tas--${n.tas}`]} aria-hidden="true"></i>
+            <a href={href} aria-current={ariaCurrent(href)}>
+              <span>{label}</span>
+              <i class={`stone stone--${stone}`} aria-hidden="true" />
             </a>
           </li>
         ))}
       </ul>
     </nav>
-    <div class="hdr__status">
+    <div class="header__status">
       <OpenStatus />
     </div>
     <button
-      class="btn btn--ikinci btn--kucuk hdr__menu"
-      popovertarget="mobil-menu"
+      class="btn btn--secondary btn--small header__toggle"
+      popovertarget="mobile-menu"
       aria-label="Menüyü aç"
     >
-      <svg class="teller" viewBox="0 0 20 15.2" stroke="currentColor" aria-hidden="true">
+      <svg class="header__strings" viewBox="0 0 20 15.2" stroke="currentColor" aria-hidden="true">
         <path d="M0 .5h20" />
         <path d="M0 7.06h20" stroke-width="1.75" />
         <path d="M0 13.83h20" stroke-width="2.75" />
       </svg>
-      <span class="hdr__yazi" aria-hidden="true">
+      <span class="header__toggle-label" aria-hidden="true">
         Menü
       </span>
     </button>
   </div>
   <div
-    id="mobil-menu"
+    id="mobile-menu"
     popover
     class="sheet"
     role="dialog"
@@ -64,163 +65,133 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     autofocus
   >
     <div class="wrap sheet__top">
-      <a href="/" class="hdr__home">
+      <a href="/" class="header__home">
         <Wordmark size="sm" />
         <span class="visually-hidden">, ana sayfa</span>
       </a>
       <button
-        popovertarget="mobil-menu"
+        class="btn btn--secondary btn--small header__toggle"
+        popovertarget="mobile-menu"
         popovertargetaction="hide"
-        class="btn btn--ikinci btn--kucuk hdr__menu"
         aria-label="Menüyü kapat"
       >
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" />
         </svg>
-        <span class="hdr__yazi" aria-hidden="true">
+        <span class="header__toggle-label" aria-hidden="true">
           Kapat
         </span>
       </button>
     </div>
     <nav class="wrap" aria-label="Mobil menü">
       <ul>
-        {nav.map((n, i) => (
-          <li style={`--i:${i}`}>
-            <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
-              <span class:list={['oyuk', `tas--${n.tas}`]} aria-hidden="true">
-                <i class:list={['tas', `tas--${n.tas}`]}></i>
+        {nav.map(({ href, label, stone, note }, index) => (
+          <li style={`--index:${index}`}>
+            <a href={href} aria-current={ariaCurrent(href)}>
+              <span class="stone-slot" aria-hidden="true">
+                <i class={`stone stone--${stone}`} />
               </span>
-              <span class="sheet__ad">{n.label}</span>
-              <span class="sheet__nokta" aria-hidden="true"></span>
-              <span class="sheet__not sessiz">{n.not}</span>
+              <span class="sheet__name">{label}</span>
+              <span class="sheet__leader" aria-hidden="true" />
+              <span class="sheet__note aside">{note}</span>
             </a>
           </li>
         ))}
       </ul>
     </nav>
-    <div class="wrap sheet__alt">
+    <div class="wrap sheet__foot">
       <OpenStatus />
-      <div class="btns sheet__tuslar">
-        <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener" {...t('whatsapp')}>
+      <div class="btns sheet__actions">
+        <a class="btn" href={whatsappUrl()} rel="noopener" {...markTeyit('whatsapp')}>
           WhatsApp
         </a>
-        <a class="btn btn--ikinci" href={`tel:${site.phone.e164}`}>
+        <a class="btn btn--secondary" href={telUrl}>
           Telefon et
         </a>
       </div>
     </div>
-    <Zemin x={1} y={0.42} class="sheet__zemin" />
+    <Floor x={1} y={0.42} class="sheet__floor" />
   </div>
 </header>
 
 <script>
-  const sheet = document.getElementById('mobil-menu');
-  const kok = document.documentElement;
-  // The sheet covers the whole screen: Tab stays inside it, and the page behind stays where it was.
-  const ortu = (open: boolean) => {
-    kok.classList.toggle('menu-acik', open);
-    document
-      .querySelectorAll('.skip, .hdr__in, main, footer')
-      .forEach((el) => el.toggleAttribute('inert', open));
-  };
-  let kapat = () => {};
-  if (sheet && 'popover' in HTMLElement.prototype) {
-    // beforetoggle (not toggle): the menu button must stop being inert before
-    // the popover hands focus back to it.
-    sheet.addEventListener('beforetoggle', (e) => ortu((e as ToggleEvent).newState === 'open'));
-    kapat = () => {
-      if (sheet.matches(':popover-open')) sheet.hidePopover();
-    };
-  } else if (sheet) {
-    // Safari before 17, Chrome before 114, Firefox before 125: the same sheet, opened with a class.
-    const dugme = document.querySelector<HTMLElement>('.hdr__in [popovertarget=mobil-menu]');
-    const ac = (open: boolean) => {
-      sheet.classList.toggle('acik', open);
-      ortu(open);
-      (open ? sheet : dugme)?.focus({ preventScroll: true });
-    };
-    kok.classList.add('popoversiz');
-    document
-      .querySelectorAll('[popovertarget=mobil-menu]')
-      .forEach((b) => b.addEventListener('click', () => ac(!sheet.classList.contains('acik'))));
-    kapat = () => {
-      if (sheet.classList.contains('acik')) ac(false);
-    };
-    addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') kapat();
-    });
-  }
-  // The browser keeps the page as it was for Back: leave it with the menu closed.
-  addEventListener('pagehide', () => kapat());
-  // Turning the phone or widening the window past the desktop nav: close it.
-  matchMedia('(min-width: 56.01rem)').addEventListener('change', (e) => {
-    if (e.matches) kapat();
-  });
-  // iOS only shows :active on a touched element if something listens for touches.
-  document.addEventListener('touchstart', () => {}, { passive: true });
+  import '~/scripts/menu';
 </script>
 
 <style>
-  .hdr {
-    view-transition-name: ust; /* above the photos while a page changes */
+  /* Bar */
+  .header {
+    view-transition-name: header; /* stays above the photos while a page changes */
     position: sticky;
     top: 0;
     z-index: 50;
-    background: var(--mermer);
     border-bottom: 2px solid var(--murekkep);
-    color: var(--murekkep);
+    background: var(--mermer);
   }
-  .hdr__in {
+  .header__bar {
     display: flex;
     align-items: center;
     gap: min(var(--space-l), 4vw);
     min-height: 4.75rem;
+    container-type: inline-size;
   }
-  .hdr__home {
+
+  .header__home {
     display: block;
-    text-decoration: none;
     border-radius: 50%;
+    text-decoration: none;
   }
-  .hdr__home :global(.wordmark) {
-    transition: background-color var(--birak) var(--ease);
+  .header__home :global(.wordmark) {
+    transition: background-color var(--release) var(--ease);
   }
   @media (hover: hover) {
-    .hdr__home:hover :global(.wordmark) {
+    .header__home:hover :global(.wordmark) {
       background: #b9d1c2;
     }
   }
-  .hdr__home:active :global(.wordmark) {
+  .header__home:active :global(.wordmark) {
     background: #a3c1af;
-    transition-duration: var(--bas);
+    transition-duration: var(--press);
   }
-  .hdr__nav {
-    margin-left: auto;
+
+  .header__nav {
     align-self: stretch;
+    margin-left: auto;
   }
-  .hdr__nav ul {
-    list-style: none;
+  @media (max-width: 56rem) {
+    .header__nav {
+      display: none;
+    }
+  }
+  .header__nav ul {
     display: flex;
     height: 100%;
-    padding: 0;
     margin-right: -0.7rem;
+    padding: 0;
+    list-style: none;
   }
-  .hdr__nav a {
+  .header__nav a {
     position: relative;
     display: flex;
     align-items: center;
     height: 100%;
-    text-decoration: none;
-    font-family: var(--font-etiket);
-    font-weight: 500;
-    font-size: 1rem;
-    line-height: 1.2;
     padding: 0 clamp(0.55rem, 0.9vw, 0.85rem);
+    font-family: var(--font-label);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
   }
-  /* The stone sits on the line under its page's name. */
-  .hdr__nav .tas {
+  .header__nav a:active > span {
+    color: var(--terakota-2);
+  }
+  .header__nav a:focus-visible {
+    outline-offset: -6px;
+  }
+  .header__nav .stone {
     position: absolute;
-    left: 50%;
     bottom: -1px;
+    left: 50%;
     width: 1rem;
     height: 1rem;
     margin-left: -0.5rem;
@@ -230,97 +201,92 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
       transform var(--dur) var(--ease),
       opacity 120ms linear;
   }
-  .hdr__nav a[aria-current='page'] {
-    font-weight: 700;
-  } /* some stones are pale on paper, so the word carries it too */
-  .hdr__nav a[aria-current='page'] .tas {
-    opacity: 1;
-    transform: none;
-    view-transition-name: isaret;
-  }
   @media (hover: hover) {
-    .hdr__nav a:hover .tas {
+    .header__nav a:hover .stone {
       opacity: 1;
       transform: none;
     }
   }
-  .hdr__nav a:focus-visible .tas {
+  .header__nav a:focus-visible .stone {
     opacity: 1;
     transform: none;
   }
-  .hdr__nav a:active > span {
-    color: var(--terakota-2);
+  /* Some stones are pale on this background, so the weight marks the page too. */
+  .header__nav a[aria-current='page'] {
+    font-weight: 700;
   }
-  .hdr__nav a:focus-visible {
-    outline-offset: -6px;
+  .header__nav a[aria-current='page'] .stone {
+    view-transition-name: current;
+    opacity: 1;
+    transform: none;
   }
-  /* One line, and only once the clock is read: the whole week's hours don't fit here. */
-  .hdr__status {
-    padding-top: 3px;
-  } /* on the line of the page names */
-  .hdr__status :global(.open-status__text) {
+
+  .header__status {
+    padding-top: 3px; /* optical: level with the page names */
+  }
+  .header__status :global(.open-status__text) {
     text-wrap: nowrap;
   }
-  .hdr__status :global(.open-status:not(.is-live)) {
+  /* The static fallback, a whole week of hours, doesn't fit here. */
+  .header__status :global(.open-status:not(.is-live)) {
     display: none;
   }
-  .hdr__menu {
+  @media (max-width: 74rem) {
+    .header__status {
+      display: none;
+    }
+  }
+  /* The same limit in rem of the bar itself, which also counts enlarged text. */
+  @container (max-width: 66rem) {
+    .header__status {
+      display: none;
+    }
+  }
+
+  .header__toggle {
     display: none;
     flex: none;
+    gap: 0.65em;
     margin-left: auto;
     padding-inline: min(1em, 4.5vw);
-    gap: 0.65em;
   }
-  /* Containers, so enlarged text counts too: the drawing gives way first, the word last. */
+  @media (max-width: 56rem) {
+    .header__toggle {
+      display: inline-flex;
+    }
+  }
+  .header__strings {
+    width: 1.25rem;
+    height: 0.95rem;
+  }
+  /* Out of room, the icon goes first; narrower still, the icon replaces the word. */
   @container (max-width: 19rem) {
-    .hdr__menu svg {
+    .header__toggle svg {
       display: none;
     }
   }
   @container (max-width: 13rem) {
-    .hdr__menu svg {
+    .header__toggle svg {
       display: block;
     }
-    .hdr__yazi {
+    .header__toggle-label {
       display: none;
-    }
-  }
-  /* three strings, thin to thick */
-  .btn .teller {
-    width: 1.25rem;
-    height: 0.95rem;
-  }
-  @media (max-width: 74rem) {
-    .hdr__status {
-      display: none;
-    }
-  }
-  .hdr__in {
-    container-type: inline-size;
-  }
-  @container (max-width: 66rem) {
-    .hdr__status {
-      display: none;
-    }
-  } /* the same limit, counting enlarged text */
-  @media (max-width: 56rem) {
-    .hdr__nav {
-      display: none;
-    }
-    .hdr__menu {
-      display: inline-flex;
     }
   }
 
+  /* Phone menu */
+  :global(.menu-open) {
+    overflow: hidden;
+  }
   .sheet {
     position: fixed;
     inset: 0;
     width: 100%;
-    height: 100dvh;
     max-width: none;
+    height: 100dvh;
     max-height: none;
-    border: 0;
     padding: 0;
+    border: 0;
     background: var(--mermer);
     color: var(--murekkep);
     overflow-y: auto;
@@ -336,16 +302,13 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     flex-direction: column;
     clip-path: inset(0);
     transition-duration: 380ms;
-    animation: perde 380ms var(--ease);
+    animation: unroll 380ms var(--ease);
   }
-  /* A keyframe, not @starting-style: with that rule in the shared stylesheet, Chrome 117 to 121 crash on the second page. */
-  @keyframes perde {
+  /* Not @starting-style: in a shared stylesheet it crashes Chrome 117–121 on the second page. */
+  @keyframes unroll {
     from {
       clip-path: inset(0 0 100% 0);
     }
-  }
-  :global(.menu-acik) {
-    overflow: hidden;
   }
   .sheet:focus {
     outline: none;
@@ -353,29 +316,30 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   .sheet::backdrop {
     background: none;
   }
-  /* The header stays where it was, with the way out in it, however long the list gets. */
+
+  /* Same height as the header, so the bar doesn't move when the sheet opens. */
   .sheet__top {
     position: sticky;
     top: 0;
     z-index: 1;
     display: flex;
+    flex: none;
     align-items: center;
     width: 100%;
     min-height: calc(4.75rem + 2px);
     padding-inline: var(--gutter);
-    flex: none;
-    container-type: inline-size;
-    background: var(--mermer);
     border-bottom: 2px solid var(--murekkep);
+    background: var(--mermer);
+    container-type: inline-size;
   }
+
   .sheet nav {
     container-type: inline-size;
   }
-  /* A list you read down: stone, name, leader, what is there. */
   .sheet ul {
-    list-style: none;
     padding: 0;
     border-bottom: 1px solid var(--mermer-3);
+    list-style: none;
   }
   .sheet li + li {
     border-top: 1px solid var(--mermer-3);
@@ -388,22 +352,28 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     min-height: clamp(3.1rem, 8dvh, 4.3rem);
     text-decoration: none;
   }
-  .sheet__ad {
+  .sheet nav a:active {
+    color: var(--terakota-2);
+  }
+  .sheet nav a:focus-visible {
+    outline-offset: -3px;
+  }
+  .sheet__name {
+    padding-bottom: 0.12em;
     font-family: var(--font-display);
-    font-weight: 500;
     font-size: clamp(1.9rem, 1.3rem + 2.6vw, 2.6rem);
+    font-weight: 500;
     line-height: 1.05;
     letter-spacing: -0.006em;
-    padding-bottom: 0.12em;
   }
-  .sheet__nokta {
+  .sheet__leader {
     flex: 1;
     min-width: 0.5rem;
     border-bottom: 2px dotted var(--murekkep-2);
     opacity: 0.55;
     transform: translateY(0.35rem);
   }
-  .sheet__not {
+  .sheet__note {
     font-size: 1rem;
     white-space: nowrap;
   }
@@ -411,89 +381,85 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     .sheet nav a {
       gap: 0.4rem;
     }
-    .sheet__nokta {
+    .sheet__leader {
       min-width: 0;
     }
-    .sheet__not {
+    .sheet__note {
       font-size: 0.9375rem;
     }
   }
   @container (max-width: 17rem) {
-    .sheet__nokta {
-      display: none;
-    }
     .sheet nav a {
       flex-wrap: wrap;
       row-gap: 0;
       padding-block: 0.5rem;
     }
-    .sheet__ad {
+    .sheet__name {
       flex: 1;
     }
-    .sheet__not {
+    .sheet__leader {
+      display: none;
+    }
+    .sheet__note {
       flex: 0 0 100%;
       padding-left: 2rem;
       font-size: 1rem;
       white-space: normal;
     }
   }
-  /* The stone of each page. Where you are, it is larger and the name bolder, as in the wide header. */
-  .oyuk {
-    flex: none;
+
+  .stone-slot {
     display: grid;
+    flex: none;
     place-items: center;
     width: 1.6rem;
     height: 1.6rem;
   }
-  .oyuk .tas {
+  .stone-slot .stone {
     width: 1.15rem;
     height: 1.15rem;
-    transition: transform var(--birak) var(--ease);
+    transition: transform var(--release) var(--ease);
   }
-  .sheet a[aria-current='page'] .sheet__ad {
+  .sheet a[aria-current='page'] .sheet__name {
     font-weight: 700;
   }
-  .sheet a[aria-current='page'] .tas {
+  .sheet a[aria-current='page'] .stone {
     transform: scale(1.4);
   }
   @media (hover: hover) {
-    .sheet nav a:hover .tas {
+    .sheet nav a:hover .stone {
       transform: scale(1.35);
       transition-duration: var(--dur);
     }
   }
-  .sheet nav a:active {
-    color: var(--terakota-2);
-  }
-  .sheet nav a:active .tas {
+  .sheet nav a:active .stone {
     transform: scale(1.35);
-    transition-duration: var(--bas);
+    transition-duration: var(--press);
   }
-  .sheet nav a:focus-visible {
-    outline-offset: -3px;
-  }
-  .sheet__alt {
+
+  .sheet__foot {
     display: grid;
     gap: var(--space-s);
     padding-block: var(--space-m);
   }
-  .sheet__tuslar {
+  .sheet__actions {
     width: 100%;
   }
-  .sheet__tuslar .btn:first-child {
+  .sheet__actions .btn:first-child {
     flex-grow: 1.6;
   }
-  .sheet__zemin {
+  .sheet__floor {
     flex: 1 0 4rem;
-    box-shadow: inset 0 14px 16px -14px rgb(20 22 24 / 0.38);
+    box-shadow: var(--shadow-floor);
   }
+
   @media (prefers-reduced-motion: no-preference) {
     .sheet:popover-open li,
-    .sheet:popover-open .sheet__alt {
-      animation: yerlesir 420ms var(--ease) backwards;
-      animation-delay: calc(60ms + var(--i, 6) * 28ms);
+    .sheet:popover-open .sheet__foot {
+      animation: settle 420ms var(--ease) backwards;
+      animation-delay: calc(60ms + var(--index, 6) * 28ms);
     }
-    @keyframes yerlesir {
+    @keyframes settle {
       from {
         opacity: 0;
       }
@@ -501,37 +467,36 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   }
 
   @media (forced-colors: active) {
-    .sheet a[aria-current='page'] .sheet__ad {
+    .sheet a[aria-current='page'] .sheet__name {
       text-decoration: underline;
     }
   }
 
-  /* Browsers without popover would show the sheet in the page flow. There the
-     script above opens it; without the script the links wrap under the name. */
+  /* Without popover support menu.ts opens the sheet; without JavaScript too, the nav wraps. */
   @supports not selector(:popover-open) {
     .sheet {
       display: none;
       clip-path: none;
     }
-    .sheet.acik {
+    .sheet.is-open {
       display: flex;
       flex-direction: column;
-      animation: perde 380ms var(--ease);
+      animation: unroll 380ms var(--ease);
     }
-    :global(html:not(.popoversiz)) .hdr__menu {
+    :global(html:not(.no-popover)) .header__toggle {
       display: none;
     }
     @media (max-width: 56rem) {
-      :global(html:not(.popoversiz)) .hdr__in {
+      :global(html:not(.no-popover)) .header__bar {
         flex-wrap: wrap;
         row-gap: 0;
         padding-top: 0.8rem;
       }
-      :global(html:not(.popoversiz)) .hdr__nav {
+      :global(html:not(.no-popover)) .header__nav {
         display: block;
         margin-left: -0.7rem;
       }
-      :global(html:not(.popoversiz)) .hdr__nav ul {
+      :global(html:not(.no-popover)) .header__nav ul {
         flex-wrap: wrap;
       }
     }

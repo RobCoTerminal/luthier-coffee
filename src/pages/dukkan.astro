@@ -1,36 +1,37 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '~/layouts/Base.astro';
-import Etiket from '~/components/Etiket.astro';
+import PaperTag from '~/components/PaperTag.astro';
 import Photo from '~/components/Photo.astro';
-import { site, t } from '~/data/site';
-import { fiyat } from '~/lib/tr';
-const urunler = (await getCollection('urunler', ({ data }) => !data.taslak)).sort(
-  (a, b) => a.data.sira - b.data.sira,
-);
-// Until a product has a photo, its card shows it set into the floor (scripts/build-zemin.mjs).
-const cizim = import.meta.glob<string>('../assets/zemin/*.svg', {
+import SpecList from '~/components/SpecList.astro';
+import { site } from '~/data/site';
+import { instagramUrl, whatsappUrl } from '~/lib/links';
+import { markTeyit } from '~/lib/teyit';
+import { price } from '~/lib/turkish';
+
+const RINGS = ['somon', 'zeytin', 'gok'];
+
+// A product without a photo gets the drawing named after its file (scripts/build-floor.mjs).
+const drawings = import.meta.glob<string>('../assets/floor/*.svg', {
   eager: true,
   query: '?url',
   import: 'default',
 });
-const cizimi = (id: string) => cizim[`../assets/zemin/${id}.svg`];
-const acik = urunler.some((u) => u.data.durum === 'stokta');
-// Phase 0 of docs/05: no checkout yet → a plain wa.me link with the product
-// name prefilled. When a product gets a `satinAl` URL (e.g. an iyzico Link
-// product link), the button switches to "Satın al" by itself.
-const waSiparis = (ad: string) =>
-  `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Merhaba, “${ad}” için yazıyorum.`)}`;
+
+const products = (await getCollection('urunler', ({ data }) => !data.taslak))
+  .sort((a, b) => a.data.sira - b.data.sira)
+  .map(({ id, data }) => ({ ...data, drawing: drawings[`../assets/floor/${id}.svg`] }));
+const isOpen = products.some(({ durum }) => durum === 'stokta');
 ---
 
 <Base
   title="Dükkân"
   description="Luthier dükkânı: tezgâhın çekirdekleri, atölyede yapılan deri gitar kayışları ve sade baskılı ürünler. Yakında."
 >
-  <section class="wrap d-head">
-    <h1>{acik ? 'Raflar' : 'Raflar hazırlanıyor.'}</h1>
-    {!acik && (
-      <p class="lead" {...t('dukkan.durum')}>
+  <section class="wrap intro">
+    <h1>{isOpen ? 'Raflar' : 'Raflar hazırlanıyor.'}</h1>
+    {!isOpen && (
+      <p class="lead" {...markTeyit('dukkan.durum')}>
         Barda demlediğimiz çekirdekler, atölyede kesilen deri kayışlar ve birkaç sade baskı. Hazır
         olunca burada duyuracağız.
       </p>
@@ -38,22 +39,22 @@ const waSiparis = (ad: string) =>
   </section>
 
   <section class="wrap section--tight">
-    <ul class="urunler">
-      {urunler.map((u, i) => (
-        <Etiket as="li" renk={['somon', 'zeytin', 'gok'][i % 3]}>
-          <div class="urun__gorsel">
-            {u.data.gorsel ? (
+    <ul class="products">
+      {products.map((product, i) => (
+        <PaperTag as="li" ring={RINGS[i % RINGS.length]}>
+          <div class="picture">
+            {product.gorsel ? (
               <Photo
-                src={u.data.gorsel}
-                alt={u.data.gorselAlt ?? u.data.ad}
+                src={product.gorsel}
+                alt={product.gorselAlt ?? product.ad}
                 ratio="4 / 3"
                 sizes="(min-width: 64rem) 30vw, 100vw"
                 widths={[480, 800, 1200]}
               />
             ) : (
-              cizimi(u.id) && (
+              product.drawing && (
                 <img
-                  src={cizimi(u.id)}
+                  src={product.drawing}
                   alt=""
                   width="800"
                   height="600"
@@ -63,60 +64,49 @@ const waSiparis = (ad: string) =>
               )
             )}
           </div>
-          <h2 class="urun__ad">{u.data.ad}</h2>
-          <p>{u.data.ozet}</p>
-          {(u.data.gramaj || u.data.kayitNo || u.data.sorumlu) && (
-            <dl class="urun__etiket mono">
-              {u.data.gramaj && (
-                <>
-                  <dt>Net</dt>
-                  <dd>{u.data.gramaj} g</dd>
-                </>
-              )}
-              {u.data.kayitNo && (
-                <>
-                  <dt>Kayıt no</dt>
-                  <dd>{u.data.kayitNo}</dd>
-                </>
-              )}
-              {u.data.sorumlu && (
-                <>
-                  <dt>Sorumlu</dt>
-                  <dd>{u.data.sorumlu}</dd>
-                </>
-              )}
-            </dl>
-          )}
-          <div class="urun__alt">
-            <span class:list={['durum sessiz', `durum--${u.data.durum}`]}>{u.data.durum}</span>
-            {u.data.fiyat && <span class="mono num">{fiyat(u.data.fiyat)}</span>}
-            {u.data.durum === 'stokta' &&
-              (u.data.satinAl ? (
-                <a class="btn btn--kucuk" href={u.data.satinAl} rel="noopener">
+          <h2 class="name">{product.ad}</h2>
+          <p>{product.ozet}</p>
+          <SpecList
+            rows={[
+              { label: 'Net', value: product.gramaj && `${product.gramaj} g` },
+              { label: 'Kayıt no', value: product.kayitNo },
+              { label: 'Sorumlu', value: product.sorumlu },
+            ]}
+          />
+          <div class="foot">
+            <span class:list={['status aside', `status--${product.durum}`]}>{product.durum}</span>
+            {product.fiyat && <span class="mono num">{price(product.fiyat)}</span>}
+            {product.durum === 'stokta' &&
+              (product.satinAl ? (
+                <a class="btn btn--small" href={product.satinAl} rel="noopener">
                   Satın al
                 </a>
               ) : (
-                <a class="btn btn--ikinci btn--kucuk" href={waSiparis(u.data.ad)} rel="noopener">
+                <a
+                  class="btn btn--secondary btn--small"
+                  href={whatsappUrl(`Merhaba, “${product.ad}” için yazıyorum.`)}
+                  rel="noopener"
+                >
                   Mesajla sipariş
                 </a>
               ))}
           </div>
-        </Etiket>
+        </PaperTag>
       ))}
     </ul>
   </section>
 
-  <section class="wrap section d-not">
-    <h2 class="h3">{acik ? 'Şimdilik nasıl alırım?' : 'Merak ettiğin bir şey mi var?'}</h2>
+  <section class="wrap section questions">
+    <h2 class="h3">{isOpen ? 'Şimdilik nasıl alırım?' : 'Merak ettiğin bir şey mi var?'}</h2>
     <p>
-      {acik ? 'Tezgâha uğrayabilir' : 'Tezgâhta sorabilir'} ya da buradan yazabilirsin.{' '}
-      {acik ? 'Kayışlar için' : 'Kayış istiyorsan'} boy ve renk tercihini de ekle.
+      {isOpen ? 'Tezgâha uğrayabilir' : 'Tezgâhta sorabilir'} ya da buradan yazabilirsin.{' '}
+      {isOpen ? 'Kayışlar için' : 'Kayış istiyorsan'} boy ve renk tercihini de ekle.
     </p>
     <p class="btns">
-      <a class="btn" href={`https://wa.me/${site.whatsapp}`} rel="noopener">
+      <a class="btn" href={whatsappUrl()} rel="noopener">
         WhatsApp
       </a>
-      <a class="btn btn--ikinci" href={site.social.instagramKahve} rel="noopener">
+      <a class="btn btn--secondary" href={instagramUrl(site.lanes.cafe.instagram)} rel="noopener">
         Instagram
       </a>
     </p>
@@ -124,85 +114,76 @@ const waSiparis = (ad: string) =>
 </Base>
 
 <style>
-  .d-head {
-    padding-block: var(--space-2xl) var(--space-l);
+  .intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-m);
+    padding-block: var(--space-2xl) var(--space-l);
   }
-  .d-head h1 {
-    font-size: var(--step-6);
-  }
-  .urunler {
-    list-style: none;
-    padding: 0;
+
+  .products {
     display: grid;
     gap: var(--space-xl) var(--space-m);
-    padding-top: 1rem;
+    padding: 1rem 0 0;
+    list-style: none;
   }
+  /* Three across, also on a tablet. */
   @media (min-width: 45rem) {
-    .urunler {
+    .products {
       grid-template-columns: repeat(auto-fit, minmax(max(13rem, 30%), 1fr));
     }
-  } /* three across, also on a tablet */
-  .urunler > :global(li) {
+  }
+  .products > :global(li) {
     display: flex;
     flex-direction: column;
   }
-  .urun__gorsel {
+  .products :global(.spec-list) {
+    color: var(--fg-2);
+  }
+  .products :global(.spec-list dd) {
+    overflow-wrap: anywhere;
+  }
+  .picture {
     aspect-ratio: 4 / 3;
+    margin-bottom: var(--space-xs);
     overflow: hidden;
     background: var(--zemin);
-    margin-bottom: var(--space-xs);
   }
-  .urun__gorsel img {
+  .picture img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  .urun__ad {
+  .name {
     font-size: var(--step-2);
   }
-  .urun__etiket {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.2em 1em;
-    font-size: var(--step-n1);
-    color: var(--fg-2);
-  }
-  .urun__etiket dd {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-  .urun__alt {
+  .foot {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-s);
     margin-top: auto;
     padding-top: var(--space-xs);
-    flex-wrap: wrap;
   }
-  .durum {
+  .status {
     font-size: 1.0625rem;
     text-transform: capitalize;
   }
-  .durum--yakında {
+  .status--yakında {
     color: var(--terakota-2);
   }
-  .durum--stokta {
+  .status--stokta {
     color: var(--fistik-koyu);
   }
-  .durum--tükendi {
-    color: var(--murekkep-2);
-  }
-  .d-not {
+
+  .questions {
     display: grid;
     gap: var(--space-s);
   }
-  .d-not .btns {
-    margin-top: 0.4rem;
-  }
-  .d-not > * {
+  .questions > * {
     max-width: 60ch;
+  }
+  .questions .btns {
+    margin-top: 0.4rem;
   }
 </style>

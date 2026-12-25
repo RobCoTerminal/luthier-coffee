@@ -1,44 +1,43 @@
 ---
-import { site, barSaatleriBelli } from '~/data/site';
+import { cafeHoursConfirmed, site } from '~/data/site';
+import type { OpeningHours } from '~/lib/hours';
+import { instagramUrl, mapUrls } from '~/lib/links';
 import { pagePath } from '~/lib/path';
-import { onizleme } from '~/lib/onizleme';
+import { previewUrl } from '~/lib/preview';
+
 interface Props {
   title: string;
   description: string;
   image?: string;
-  imageAlt?: string;
   noindex?: boolean;
   jsonld?: Record<string, unknown>[];
 }
+
 const {
   title,
   description,
   image = '/og/og-luthier.jpg',
-  imageAlt = 'Luthier: Bostanlı’da kahve barı ve gitar atölyesi',
-  noindex: gizli = false,
+  noindex = false,
   jsonld = [],
 } = Astro.props;
-const noindex = gizli || !!onizleme;
-const canonical = new URL(pagePath(Astro.url), site.url).href;
-const fullTitle =
-  title === site.house.name
-    ? `${site.house.name} · ${site.house.descriptorTr}, Bostanlı`
-    : `${title} · ${site.house.name}`;
-const ogImage = onizleme ? onizleme + image : new URL(image, site.url).href;
+const { house, lanes, phone, url } = site;
 
-const dayMap = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const hoursSpec = (rows: readonly { days: readonly number[]; open: string; close: string }[]) =>
-  rows.map((r) => ({
+const fullTitle =
+  title === house.name
+    ? `${house.name} · ${house.descriptorTr}, Bostanlı`
+    : `${title} · ${house.name}`;
+const canonical = new URL(pagePath(Astro.url), url).href;
+const ogImage = previewUrl ? previewUrl + image : new URL(image, url).href;
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const openingHours = (hours: readonly OpeningHours[]) =>
+  hours.map(({ days, open, close }) => ({
     '@type': 'OpeningHoursSpecification',
-    dayOfWeek: r.days.map((d) => dayMap[d]),
-    opens: r.open,
-    closes: r.close,
+    dayOfWeek: days.map((day) => DAYS[day]),
+    opens: open,
+    closes: close,
   }));
 
-// Two businesses, one room: the café (house brand) and the workshop as its
-// department, each with its real-world name, its own page and Instagram.
-// Mirrors the two Google profiles (docs/08). No aggregateRating: self-hosted
-// reviews aren't eligible and none are shown.
 const address = {
   '@type': 'PostalAddress',
   streetAddress: `${site.address.street}, ${site.address.neighbourhood}`,
@@ -48,58 +47,68 @@ const address = {
   addressCountry: site.address.country,
 };
 const geo = { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng };
-const place = {
+
+// The café with the workshop as its department, matching the two Google profiles (docs/08).
+// No aggregateRating: Google doesn't accept a business's reviews of itself.
+const business = {
   '@context': 'https://schema.org',
   '@type': 'CafeOrCoffeeShop',
-  '@id': `${site.url}/#kahve`,
-  name: site.house.name,
+  '@id': `${url}/#kahve`,
+  name: house.name,
   description: 'Bostanlı’da bir kahve barı; aynı odada bir gitar bakım, onarım ve ayar atölyesi.',
-  url: site.url,
-  telephone: site.phone.e164,
+  url,
+  telephone: phone.e164,
   image: [ogImage],
-  logo: `${site.url}/icon-512.png`,
+  logo: `${url}/icon-512.png`,
   address,
   geo,
-  hasMap: site.maps.google,
-  ...(barSaatleriBelli ? { openingHoursSpecification: hoursSpec(site.hours.kahve) } : {}),
+  hasMap: mapUrls.google,
+  ...(cafeHoursConfirmed && { openingHoursSpecification: openingHours(site.hours.cafe) }),
   servesCuisine: 'Kahve',
-  menu: `${site.url}/kahve#menu`,
-  hasMenu: `${site.url}/kahve#menu`,
+  menu: `${url}/kahve#menu`,
+  hasMenu: `${url}/kahve#menu`,
   priceRange: '₺',
-  sameAs: [site.social.instagramKahve],
+  sameAs: [instagramUrl(lanes.cafe.instagram)],
   department: [
     {
       '@type': 'LocalBusiness',
-      '@id': `${site.url}/atolye#atolye`,
-      name: site.lanes.atolye.name,
-      description: site.lanes.atolye.descriptor,
-      url: `${site.url}/atolye`,
-      telephone: site.phone.e164,
+      '@id': `${url}/atolye#atolye`,
+      name: lanes.workshop.name,
+      description: lanes.workshop.descriptor,
+      url: `${url}/atolye`,
+      telephone: phone.e164,
       address,
       geo,
-      openingHoursSpecification: hoursSpec(site.hours.atolye),
-      sameAs: [site.social.instagramAtolye],
+      openingHoursSpecification: openingHours(site.hours.workshop),
+      sameAs: [instagramUrl(lanes.workshop.instagram)],
     },
   ],
 };
-const graphs = onizleme ? [] : [place, ...jsonld];
+const graphs = previewUrl ? [] : [business, ...jsonld];
 ---
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
-{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+{noindex || previewUrl ? (
+  <meta name="robots" content="noindex" />
+) : (
+  <link rel="canonical" href={canonical} />
+)}
 <meta property="og:type" content="website" />
 <meta property="og:locale" content={site.locale} />
-<meta property="og:site_name" content={site.house.name} />
+<meta property="og:site_name" content={house.name} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
-{onizleme && <meta name="referrer" content="no-referrer" />}
-{!onizleme && <meta property="og:url" content={canonical} />}
+{previewUrl ? (
+  <meta name="referrer" content="no-referrer" />
+) : (
+  <meta property="og:url" content={canonical} />
+)}
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={imageAlt} />
+<meta property="og:image:alt" content="Luthier: Bostanlı’da kahve barı ve gitar atölyesi" />
 <meta name="twitter:card" content="summary_large_image" />
-{graphs.map((g) => (
-  <script type="application/ld+json" set:html={JSON.stringify(g)} />
+{graphs.map((graph) => (
+  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
 ))}

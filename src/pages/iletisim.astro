@@ -1,71 +1,74 @@
 ---
 import Base from '~/layouts/Base.astro';
-import MapBlock from '~/components/MapBlock.astro';
+import FormSection from '~/components/FormSection.astro';
 import Hours from '~/components/Hours.astro';
-import ContactForm from '~/components/ContactForm.astro';
-import { site, t, fullAddress, isDev } from '~/data/site';
+import MapBlock from '~/components/MapBlock.astro';
+import { site } from '~/data/site';
+import { fullAddress, instagramUrl, telUrl, whatsappUrl } from '~/lib/links';
+import { markTeyit } from '~/lib/teyit';
 
-// Künye: who runs the site (6563 m.5). Only filled fields are shown; in dev the
-// empty ones appear outlined so they don't get forgotten (npm run teyit).
-const L = site.legal;
-const kunye = [
-  { k: 'İşletme', v: `${site.house.name} · ${site.lanes.atolye.name}` },
-  { k: L.tur === 'tacir' ? 'Ticaret unvanı' : 'Unvan', v: L.unvan },
-  { k: 'MERSİS no', v: L.tur === 'tacir' ? L.mersis : '' },
+const { email, house, lanes, legal, phone } = site;
+const isCompany = legal.tur === 'tacir';
+
+// The künye required by law no. 6563, art. 5. Empty rows show in dev builds only.
+const imprint = [
+  { label: 'İşletme', value: `${house.name} · ${lanes.workshop.name}` },
+  { label: isCompany ? 'Ticaret unvanı' : 'Unvan', value: legal.unvan },
+  { label: 'MERSİS no', value: isCompany ? legal.mersis : '' },
   {
-    k: 'Vergi dairesi / no',
-    v: L.vergiDairesi && L.vergiNo ? `${L.vergiDairesi} · ${L.vergiNo}` : '',
+    label: 'Vergi dairesi / no',
+    value: legal.vergiDairesi && legal.vergiNo ? `${legal.vergiDairesi} · ${legal.vergiNo}` : '',
   },
-  { k: 'KEP', v: L.kep },
-  { k: 'Adres', v: fullAddress() },
-  { k: 'Telefon', v: site.phone.display },
-  { k: 'E-posta', v: site.email.hazir ? site.email.general : '' },
-].filter((r) => r.v || (isDev && r.k !== 'KEP'));
+  { label: 'KEP', value: legal.kep },
+  { label: 'Adres', value: fullAddress },
+  { label: 'Telefon', value: phone.display },
+  { label: 'E-posta', value: email.enabled ? email.general : '' },
+].filter(({ label, value }) => value || (import.meta.env.DEV && label !== 'KEP'));
 ---
 
 <Base
-  saatler={false}
+  showHours={false}
   title="İletişim"
-  description={`Luthier ve Gitarabak atölyesi: Bostanlı, Karşıyaka. Adres, çalışma saatleri, telefon${site.email.hazir ? ', WhatsApp ve e-posta' : ' ve WhatsApp'}.`}
+  description={`Luthier ve Gitarabak atölyesi: Bostanlı, Karşıyaka. Adres, çalışma saatleri, telefon${email.enabled ? ', WhatsApp ve e-posta' : ' ve WhatsApp'}.`}
 >
-  <section class="wrap i-head">
+  <section class="wrap intro">
     <h1>
       Gel, yaz <br />
       ya da ara.
     </h1>
   </section>
 
-  <section class="wrap i-grid">
-    <dl class="kanallar">
+  <section class="wrap split contact">
+    <dl class="channels">
       <div>
         <dt>Telefon</dt>
         <dd>
-          <a href={`tel:${site.phone.e164}`} class="btn numara">
-            {site.phone.display}
+          <a href={telUrl} class="btn phone">
+            {phone.display}
           </a>
         </dd>
       </div>
-      <div {...t('whatsapp')}>
+      <div {...markTeyit('whatsapp')}>
         <dt>WhatsApp</dt>
         <dd>
-          <a href={`https://wa.me/${site.whatsapp}`} rel="noopener" class="btn btn--ikinci">
+          <a href={whatsappUrl()} rel="noopener" class="btn btn--secondary">
             Mesaj gönder
           </a>
         </dd>
       </div>
-      {site.email.hazir && (
-        <div {...t('email')}>
+      {email.enabled && (
+        <div {...markTeyit('email')}>
           <dt>E-posta</dt>
-          <dd class="satirlar">
+          <dd class="accounts">
             <p>
-              <a href={`mailto:${site.email.general}`}>{site.email.general}</a>
+              <a href={`mailto:${email.general}`}>{email.general}</a>
             </p>
             <p>
-              <a href={`mailto:${site.email.atolye}`}>{site.email.atolye}</a>{' '}
+              <a href={`mailto:${email.workshop}`}>{email.workshop}</a>{' '}
               <span class="muted">· atölye</span>
             </p>
             <p>
-              <a href={`mailto:${site.email.collab}`}>{site.email.collab}</a>{' '}
+              <a href={`mailto:${email.partnerships}`}>{email.partnerships}</a>{' '}
               <span class="muted">· iş birliği</span>
             </p>
           </dd>
@@ -73,25 +76,25 @@ const kunye = [
       )}
       <div>
         <dt>Instagram</dt>
-        <dd class="satirlar">
+        <dd class="accounts">
           <p>
-            <a href={site.social.instagramKahve} rel="noopener">
-              @{site.lanes.kahve.instagram}
+            <a href={instagramUrl(lanes.cafe.instagram)} rel="noopener">
+              @{lanes.cafe.instagram}
             </a>{' '}
             <span class="muted">· kahve</span>
           </p>
           <p>
-            <a href={site.social.instagramAtolye} rel="noopener">
-              @{site.lanes.atolye.instagram}
+            <a href={instagramUrl(lanes.workshop.instagram)} rel="noopener">
+              @{lanes.workshop.instagram}
             </a>{' '}
             <span class="muted">· atölye</span>
           </p>
         </dd>
       </div>
     </dl>
-    <div class="i-hours">
-      <Hours lane="kahve" title="Kahve barı" />
-      <Hours lane="atolye" title="Atölye" />
+    <div class="hours-list">
+      <Hours lane="cafe" title="Kahve barı" />
+      <Hours lane="workshop" title="Atölye" />
     </div>
   </section>
 
@@ -99,28 +102,20 @@ const kunye = [
     <MapBlock />
   </section>
 
-  <section class="section lane-kagit">
-    <div class="wrap form-grid">
-      <div class="section-head">
-        <h2>Bir mesaj bırak.</h2>
-        <p class="lead">
-          Atölye işleri için <a href="/atolye#on-kayit">ön kayıt formunu</a> kullanabilirsin.
-          Markalar <a href="/isbirligi#yaz">iş birliği sayfasından</a> yazabilir.
-        </p>
-      </div>
-      <ContactForm konu="genel" id="genel-form" />
-    </div>
-  </section>
+  <FormSection topic="general" title="Bir mesaj bırak.">
+    Atölye işleri için <a href="/atolye#on-kayit">ön kayıt formunu</a> kullanabilirsin. Markalar{' '}
+    <a href="/isbirligi#yaz">iş birliği sayfasından</a> yazabilir.
+  </FormSection>
 
-  <section class="wrap kunye" aria-labelledby="kunye-baslik">
-    <h2 id="kunye-baslik" class="eyebrow">
+  <section class="wrap imprint" aria-labelledby="imprint-title">
+    <h2 id="imprint-title" class="eyebrow">
       Künye
     </h2>
     <dl>
-      {kunye.map((r) => (
-        <div {...(r.v ? {} : t('legal.unvan'))}>
-          <dt>{r.k}</dt>
-          <dd>{r.v || '—'}</dd>
+      {imprint.map(({ label, value }) => (
+        <div {...(value ? {} : markTeyit('legal.unvan'))}>
+          <dt>{label}</dt>
+          <dd>{value || '—'}</dd>
         </div>
       ))}
     </dl>
@@ -128,80 +123,75 @@ const kunye = [
 </Base>
 
 <style>
-  .i-head {
+  .intro {
     padding-block: var(--space-2xl) var(--space-xl);
   }
-  .i-head h1 {
+  .intro h1 {
     font-size: var(--step-7);
   }
-  .i-grid {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: var(--space-2xl);
+
+  .contact {
+    --split: 1.4fr 1fr;
   }
-  @media (max-width: 56rem) {
-    .i-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  .kanallar {
+  .channels {
     display: grid;
   }
-  .kanallar dd {
-    overflow-wrap: anywhere;
-  }
-  .kanallar > div {
+  .channels > div {
     display: grid;
     grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
     gap: var(--space-m);
     padding-block: var(--space-s);
     border-top: 1px solid var(--rule);
   }
-  .kanallar dt {
-    font-family: var(--font-etiket);
-    font-weight: 600;
-    font-size: var(--step-n1);
-    padding-top: 0.3em;
-  }
-  .kanallar > div:has(.btn) {
-    align-items: center;
-  }
   @media (max-width: 28rem) {
-    .kanallar > div {
+    .channels > div {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-2xs);
     }
   }
-  .kanallar > div:has(.btn) dt {
+  .channels dt {
+    padding-top: 0.3em;
+    font-family: var(--font-label);
+    font-size: var(--step-n1);
+    font-weight: 600;
+  }
+  .channels dd {
+    overflow-wrap: anywhere;
+  }
+  .channels > div:has(.btn) {
+    align-items: center;
+  }
+  .channels > div:has(.btn) dt {
     padding: 0;
   }
-  .numara {
-    font-size: calc(var(--step-1) * 1.08);
-    letter-spacing: 0.01em;
+  .phone {
     min-height: 3.75rem;
     padding-inline: 1.3em;
+    font-size: calc(var(--step-1) * 1.08);
     font-variant-numeric: lining-nums;
+    letter-spacing: 0.01em;
     user-select: text;
     -webkit-user-select: text;
   }
   @media (pointer: coarse) {
-    .satirlar a {
+    .accounts {
+      margin-block: -0.4em;
+    }
+    .accounts a {
       display: inline-block;
       padding-block: 0.55em;
     }
-    .satirlar {
-      margin-block: -0.4em;
-    }
   }
-  .i-hours {
+  .hours-list {
     display: grid;
-    gap: var(--space-l);
     align-content: start;
+    gap: var(--space-l);
   }
-  .kunye {
+
+  .imprint {
     padding-block: var(--space-xl) var(--space-2xl);
   }
-  .kunye dl {
+  .imprint dl {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     gap: var(--space-2xs) var(--space-l);
@@ -209,10 +199,7 @@ const kunye = [
     font-size: var(--step-n1);
     color: var(--fg-2);
   }
-  .kunye dd {
-    overflow-wrap: anywhere;
-  }
-  .kunye dl > div {
+  .imprint dl > div {
     display: grid;
     grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
     gap: var(--space-xs);
@@ -220,24 +207,15 @@ const kunye = [
     border-top: 1px solid var(--rule);
   }
   @media (max-width: 24rem) {
-    .kunye dl > div {
+    .imprint dl > div {
       grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr);
     }
   }
-  .kunye dt {
-    font-family: var(--font-etiket);
+  .imprint dt {
+    font-family: var(--font-label);
     font-weight: 600;
   }
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    gap: var(--space-2xl);
-    align-items: start;
-  }
-  @media (max-width: 56rem) {
-    .form-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-l);
-    }
+  .imprint dd {
+    overflow-wrap: anywhere;
   }
 </style>

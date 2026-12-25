@@ -1,110 +1,104 @@
-#!/usr/bin/env node
 /**
- * npm run teyit — everything on the site that still needs the owners' word.
+ * What the owners have yet to confirm: the `teyit` list, draft content and empty legal fields.
  *
- * Reads the `teyit` list in src/data/site.ts, finds where each key is used,
- * lists draft (taslak) content and empty legal fields. Plain text, no deps.
- * Exit code is 0 either way: this is a to-do list, not a gate. Pass --strict
- * to make it exit 1 while anything is open (useful before launch). Only the
- * legal fields the künye needs count: unvan, tur, vergi dairesi and no, plus
- * MERSİS for a tacir. KEP is due only once the site takes orders (docs/06 B1).
- *
- * npm run yayin — only what has to be settled before the site goes public
- * (`yayindanOnce` in site.ts, the legal fields, and whether the mail switch and
- * the Worker's mail binding agree). Exits 1 while something is open; `npm run
- * deploy` runs it first.
+ *   npm run teyit    everything that is open; with `-- --strict`, exits 1 while anything is
+ *   npm run yayin    only what blocks the launch; exits 1 while anything does
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { launchBlockers, site, teyit } from '../src/data/site.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const siteTs = readFileSync(join(root, 'src/data/site.ts'), 'utf8');
 
-// teyit block: 'key': 'text',   or   key: 'text',
-const block = siteTs.match(/export const teyit[^{]*\{([\s\S]*?)\n\};/)?.[1] ?? '';
-const items = [...block.matchAll(/^\s*'?([\w.]+)'?\s*:\s*'((?:[^'\\]|\\.)*)'/gm)].map((m) => ({
-  key: m[1],
-  text: m[2],
-}));
-
-const walk = (dir) =>
-  readdirSync(dir).flatMap((f) => {
-    const p = join(dir, f);
-    return statSync(p).isDirectory() ? walk(p) : [p];
-  });
-const files = walk(join(root, 'src')).filter((f) => /\.(astro|ts|md|ya?ml)$/.test(f));
-const texts = Object.fromEntries(files.map((f) => [f, readFileSync(f, 'utf8')]));
-
-const usedIn = (key) =>
-  files
-    .filter((f) => {
-      const s = texts[f];
-      return (
-        s.includes(`t('${key}')`) ||
-        s.includes(`data-teyit="${key}"`) ||
-        s.includes(`teyit['${key}']`)
-      );
-    })
-    .map((f) => relative(root, f));
-
-const drafts = files.filter((f) => /^taslak:\s*true/m.test(texts[f])).map((f) => relative(root, f));
-const legal = siteTs.match(/legal:\s*\{([\s\S]*?)\}/)?.[1] ?? '';
-const val = (k) => legal.match(new RegExp(`\\b${k}:\\s*'([^']*)'`))?.[1] ?? '';
-const required = [
-  'unvan',
-  'tur',
-  'vergiDairesi',
-  'vergiNo',
-  ...(val('tur') === 'tacir' ? ['mersis'] : []),
-];
-const emptyLegal = required.filter((k) => !val(k));
-
-const liste = [
-  ...(siteTs.match(/export const yayindanOnce = \[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g),
-].map((m) => m[1]);
-const posta = /^\s*hazir:\s*true/m.test(siteTs);
-const wrangler = readFileSync(join(root, 'wrangler.jsonc'), 'utf8');
-const mailer = /^\s*"send_email"/m.test(wrangler);
-
-if (process.argv.includes('--yayin')) {
-  const kalan = items
-    .filter((x) => liste.includes(x.key))
-    .map((x) => `${x.key}: ${x.text.replace(/\\'/g, "'")}`);
-  if (emptyLegal.length && !items.some((x) => x.key === 'legal.unvan'))
-    kalan.push(`site.ts → legal içinde boş: ${emptyLegal.join(', ')}`);
-  if (posta && !mailer)
-    kalan.push(
-      'email.hazir açık ama wrangler.jsonc içindeki send_email satırı kapalı: formlar hata verir.',
-    );
-  if (posta && items.some((x) => x.key === 'email'))
-    kalan.push(
-      'email.hazir açık ama teyit listesinde “email” duruyor: adreslere birer deneme iletisi gönderin, sonra satırı silin.',
-    );
-  if (!posta && mailer)
-    kalan.push(
-      'send_email bağlı ama email.hazir hâlâ false: formlar WhatsApp’a gitmeyi sürdürüyor.',
-    );
-  if (kalan.length) {
-    console.log(
-      `YAYINDAN ÖNCE · ${kalan.length} iş kaldı\n\n• ${kalan.join('\n• ')}\n\nTamamlanan maddeyi src/data/site.ts içinden silin. Listeyi atlayıp yayınlamak için: npx wrangler deploy`,
-    );
-    process.exit(1);
-  }
-  console.log(`Yayına hazır. Formlar ${posta ? 'e-postayla geliyor' : 'WhatsApp’ta açılıyor'}.`);
-  process.exit(0);
+function emptyLegalFields() {
+  const required = ['unvan', 'tur', 'vergiDairesi', 'vergiNo'];
+  if (site.legal.tur === 'tacir') required.push('mersis');
+  return required.filter((field) => !site.legal[field]);
 }
 
-const out = [];
-out.push(`TEYİT · ${items.length} açık madde (★ yayından önce şart)\n`);
-for (const { key, text } of items) {
-  const where = usedIn(key);
-  out.push(
-    `${liste.includes(key) ? '★' : '•'} ${key}\n  ${text.replace(/\\'/g, "'")}${where.length ? `\n  → ${where.join(', ')}` : ''}`,
+function sourceFiles() {
+  return readdirSync(join(root, 'src'), { recursive: true })
+    .filter((path) => /\.(astro|ts|md|ya?ml)$/.test(path))
+    .sort()
+    .map((path) => ({ path: `src/${path}`, text: readFileSync(join(root, 'src', path), 'utf8') }));
+}
+
+/** Finds markTeyit('hours.cafe'), markTeyit(`hours.${lane}`) and 'hours.cafe' in teyit. */
+function mentions(text, key) {
+  const [group] = key.split('.');
+  return [`markTeyit('${key}')`, `markTeyit(\`${group}.\${`, `'${key}' in teyit`].some((usage) =>
+    text.includes(usage),
   );
 }
-if (drafts.length) out.push(`\nTASLAK içerik (sitede görünmez): \n  ${drafts.join('\n  ')}`);
-if (emptyLegal.length) out.push(`\nBoş yasal alanlar (site.ts → legal): ${emptyLegal.join(', ')}`);
-console.log(out.join('\n'));
 
-if (process.argv.includes('--strict') && (items.length || emptyLegal.length)) process.exit(1);
+/** What still blocks the launch, one line each. */
+function openBlockers() {
+  const blockers = Object.entries(teyit)
+    .filter(([key]) => launchBlockers.includes(key))
+    .map(([key, note]) => `${key}: ${note}`);
+
+  const emptyFields = emptyLegalFields();
+  if (emptyFields.length && !('legal.unvan' in teyit)) {
+    blockers.push(`site.ts → legal içinde boş: ${emptyFields.join(', ')}`);
+  }
+
+  const mailEnabled = site.email.enabled;
+  const mailBound = /^\s*"send_email"/m.test(readFileSync(join(root, 'wrangler.jsonc'), 'utf8'));
+  if (mailEnabled && !mailBound) {
+    blockers.push(
+      'email.enabled açık ama wrangler.jsonc içindeki send_email satırı kapalı: formlar hata verir.',
+    );
+  }
+  if (mailEnabled && 'email' in teyit) {
+    blockers.push(
+      'email.enabled açık ama teyit listesinde “email” duruyor: adreslere birer deneme iletisi gönderin, sonra satırı silin.',
+    );
+  }
+  if (!mailEnabled && mailBound) {
+    blockers.push(
+      'send_email bağlı ama email.enabled hâlâ false: formlar WhatsApp’a gitmeyi sürdürüyor.',
+    );
+  }
+  return blockers;
+}
+
+function checkLaunch() {
+  const blockers = openBlockers();
+  if (blockers.length === 0) {
+    const forms = site.email.enabled ? 'e-postayla geliyor' : 'WhatsApp’ta açılıyor';
+    console.log(`Yayına hazır. Formlar ${forms}.`);
+    return;
+  }
+  console.log(`YAYINDAN ÖNCE · ${blockers.length} iş kaldı\n`);
+  console.log(`• ${blockers.join('\n• ')}\n`);
+  console.log(
+    'Tamamlanan maddeyi src/data/site.ts içinden silin. Listeyi atlayıp yayınlamak için: npx wrangler deploy',
+  );
+  process.exitCode = 1;
+}
+
+function listOpenItems({ strict }) {
+  const files = sourceFiles();
+  const items = Object.entries(teyit);
+
+  console.log(`TEYİT · ${items.length} açık madde (★ yayından önce şart)\n`);
+  for (const [key, note] of items) {
+    const usedIn = files.filter(({ text }) => mentions(text, key)).map(({ path }) => path);
+    console.log(`${launchBlockers.includes(key) ? '★' : '•'} ${key}\n  ${note}`);
+    if (usedIn.length) console.log(`  → ${usedIn.join(', ')}`);
+  }
+
+  const drafts = files.filter(({ text }) => /^taslak:\s*true/m.test(text)).map(({ path }) => path);
+  if (drafts.length) console.log(`\nTASLAK içerik (sitede görünmez): \n  ${drafts.join('\n  ')}`);
+
+  const emptyFields = emptyLegalFields();
+  if (emptyFields.length) {
+    console.log(`\nBoş yasal alanlar (site.ts → legal): ${emptyFields.join(', ')}`);
+  }
+
+  if (strict && (items.length || emptyFields.length)) process.exitCode = 1;
+}
+
+if (process.argv.includes('--yayin')) checkLaunch();
+else listOpenItems({ strict: process.argv.includes('--strict') });

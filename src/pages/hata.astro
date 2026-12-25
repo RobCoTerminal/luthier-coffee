@@ -1,21 +1,21 @@
 ---
-// Fallback for form posts without JavaScript when a check fails or the mail
-// can't be sent (worker/index.ts). Shared by all three forms, so the copy
-// addresses no one in particular: no sen, no siz.
+// The worker sends failed posts here when there is no JavaScript. All three forms share it,
+// so the copy avoids both "sen" and "siz".
 import Base from '~/layouts/Base.astro';
 import { site } from '~/data/site';
+import { telUrl, whatsappUrl } from '~/lib/links';
 ---
 
 <Base title="Gönderilemedi" description="Mesaj gönderilemedi." noindex>
-  <section class="wrap section hata">
+  <section class="wrap section message">
     <p class="eyebrow">Gönderilemedi</p>
     <h1>Mesaj bize ulaşmadı.</h1>
     <p class="lead">
       Bir sorun çıktı. Tarayıcının geri tuşuyla forma dönüp yeniden göndermek ya da{' '}
-      <a href={`https://wa.me/${site.whatsapp}`} rel="noopener">
+      <a href={whatsappUrl()} rel="noopener">
         WhatsApp’tan
       </a>{' '}
-      veya <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a> numarasından ulaşmak mümkün.
+      veya <a href={telUrl}>{site.phone.display}</a> numarasından ulaşmak mümkün.
     </p>
     <p>
       <a class="btn" href="/iletisim">
@@ -24,12 +24,13 @@ import { site } from '~/data/site';
     </p>
   </section>
 </Base>
+
 <style>
-  .hata {
+  .message {
     display: grid;
     gap: var(--space-m);
   }
-  .hata > * {
+  .message > * {
     max-width: 46rem;
   }
 </style>

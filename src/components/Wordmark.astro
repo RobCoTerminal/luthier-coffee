@@ -1,65 +1,56 @@
 ---
-/**
- * Working wordmark. The café's real marks (the script "Luthier" on the yellow
- * box, the oval "LUTHIER · COFFEE & WORKSHOP" cup sticker) replace this as
- * soon as the vector files arrive: drop an SVG into src/assets/brand/ and
- * swap the markup below. See docs/02-brand-system.md.
- */
+// Stands in for the café's own marks until their vector files arrive (docs/02-brand-system.md).
 import { site } from '~/data/site';
+
 interface Props {
-  size?: 'sm' | 'md' | 'lg';
-  descriptor?: boolean;
-  as?: 'span' | 'div';
+  size: 'sm' | 'md';
 }
-const { size = 'md', descriptor = true, as: Tag = 'span' } = Astro.props;
+
+const { size } = Astro.props;
 ---
 
-<Tag class:list={['wordmark', `wordmark--${size}`]}>
+<span class={`wordmark wordmark--${size}`}>
   <span class="wordmark__name" lang="fr">
     {site.house.name}
   </span>
-  {descriptor && (
-    <span class="wordmark__desc" lang="en">
-      {site.house.descriptor}
-    </span>
-  )}
-</Tag>
+  <span class="wordmark__descriptor" lang="en">
+    {site.house.descriptor}
+  </span>
+</span>
 
 <style>
-  /* Set as on the cup sticker: the name almost reaches the edge of the oval. */
   .wordmark {
     display: inline-grid;
     justify-items: center;
-    line-height: 1;
     gap: 0.27em;
     padding: 0.66em 1.42em 0.72em;
     border-radius: 50%;
     background: var(--nane);
     color: var(--murekkep);
-  }
-  .wordmark__name {
-    font-family: var(--font-text);
-    font-weight: 700;
-    font-size: 1.5em;
-    letter-spacing: 0.115em;
-    margin-right: -0.115em;
-    text-transform: uppercase;
-  }
-  .wordmark__desc {
-    font-family: var(--font-text);
-    font-weight: 700;
-    font-size: 0.625em;
-    letter-spacing: 0.055em;
-    margin-right: -0.055em;
-    text-transform: uppercase;
+    line-height: 1;
   }
   .wordmark--sm {
-    font-size: min(1rem, 4.6vw);
-  } /* leaves room for the menu key when text is enlarged */
+    font-size: min(1rem, 4.6vw); /* leaves room for the menu button when text is enlarged */
+  }
   .wordmark--md {
     font-size: min(1.3rem, 6vw);
   }
-  .wordmark--lg {
-    font-size: clamp(1.6rem, 1rem + 2.5vw, 2.6rem);
+  /* The lang attributes above keep Turkish from uppercasing i to İ. */
+  .wordmark__name,
+  .wordmark__descriptor {
+    font-family: var(--font-text);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  /* The negative margins take back the space after the last letter. */
+  .wordmark__name {
+    margin-right: -0.115em;
+    font-size: 1.5em;
+    letter-spacing: 0.115em;
+  }
+  .wordmark__descriptor {
+    margin-right: -0.055em;
+    font-size: 0.625em;
+    letter-spacing: 0.055em;
   }
 </style>
